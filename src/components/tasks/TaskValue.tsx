@@ -16,19 +16,22 @@ const useStyles = makeStyles({
   },
   // Sized like the multi-line text control it stands in for.
   multiline: { minHeight: '120px' },
+  // Keeps the line breaks in long text, such as a consultee's response.
+  preWrap: { whiteSpace: 'pre-wrap' },
 });
 
 interface TaskValueProps {
   /** Empty renders a non-breaking space so the box keeps its height. */
   children?: string;
   multiline?: boolean;
+  preWrap?: boolean;
 }
 
-export default function TaskValue({ children, multiline }: TaskValueProps) {
+export default function TaskValue({ children, multiline, preWrap }: TaskValueProps) {
   const styles = useStyles();
   return (
     <div className={mergeClasses(styles.value, multiline && styles.multiline)}>
-      <Body1>{children || '\u00a0'}</Body1>
+      <Body1 className={preWrap ? styles.preWrap : undefined}>{children || '\u00a0'}</Body1>
     </div>
   );
 }

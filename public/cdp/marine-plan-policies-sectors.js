@@ -12,7 +12,7 @@
   var nav = document.getElementById('mpp-nav');
   var detail = document.getElementById('mpp-detail');
 
-  // ?case=hayling, ?case=brixham, ?case=exmouth or ?case=dart loads that
+  // ?case=hayling, ?case=brixham, ?case=exmouth, ?case=dart or ?case=bude loads that
   // application's own data (marine-plan-policies-<case>.json).
   // With no query it loads the shared marine-plan-policies.json, as before.
   var dataFiles = {
@@ -20,6 +20,7 @@
     brixham: 'marine-plan-policies-brixham.json',
     exmouth: 'marine-plan-policies-exmouth.json',
     dart: 'marine-plan-policies-dart.json',
+    bude: 'marine-plan-policies-bude.json',
   };
   var caseKey = new URLSearchParams(window.location.search).get('case');
   var dataFile = dataFiles[caseKey] || 'marine-plan-policies.json';

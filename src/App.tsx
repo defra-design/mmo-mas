@@ -20,6 +20,11 @@ import ConsultationExtensionRecord from './components/tasks/ConsultationExtensio
 import SiteNoticeTask from './components/tasks/SiteNoticeTask';
 import ReviewPublicNoticeEvidenceTask from './components/tasks/ReviewPublicNoticeEvidenceTask';
 import PublicNoticeEvidenceLocationTask from './components/tasks/PublicNoticeEvidenceLocationTask';
+import ReviewConsultationResponsesTask from './components/tasks/ReviewConsultationResponsesTask';
+import ConsultationResponseRecord from './components/tasks/ConsultationResponseRecord';
+import PublicCommentRecord from './components/tasks/PublicCommentRecord';
+import CommentThemeRecord from './components/tasks/CommentThemeRecord';
+import SummariseConsultationTask from './components/tasks/SummariseConsultationTask';
 import { TaskProvider } from './context/TaskContext';
 import caseEntity from './config/entities/case.json';
 import caseData from './mock-data/cases.json';
@@ -173,6 +178,46 @@ function App() {
                 element={
                   <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
                     <MarineCaseWrapper render={(id) => <PublicNoticeEvidenceLocationTask key={id} caseId={id} />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/review-consultation-responses"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <ReviewConsultationResponsesTask caseId={id} />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/review-consultation-responses/consultees/:consulteeId"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <ConsultationResponseRecord caseId={id} />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/review-consultation-responses/comments/:commentId"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <PublicCommentRecord caseId={id} />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/review-consultation-responses/themes/:themeId"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <CommentThemeRecord caseId={id} />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/summarise-consultation"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <SummariseConsultationTask caseId={id} />} />
                   </Shell>
                 }
               />

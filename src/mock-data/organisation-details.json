@@ -126,6 +126,34 @@
     "createdOn": "16/08/2025 10:07"
   },
   {
+    "id": "bude-harbour-authority",
+    "name": "Bude Harbour Authority",
+    "phone": "01632 960418",
+    "type": "Statutory authority",
+    "buildingNumber": "",
+    "buildingName": "Harbour Office",
+    "street": "The Wharf",
+    "town": "Bude",
+    "county": "Cornwall",
+    "postcode": "EX23 8LG",
+    "country": "United Kingdom of Great Britain and Northern Ireland",
+    "createdOn": "12/05/2025 10:15"
+  },
+  {
+    "id": "bude-stratton-town-council",
+    "name": "Bude-Stratton Town Council",
+    "phone": "01632 960427",
+    "type": "Local authority",
+    "buildingNumber": "",
+    "buildingName": "The Castle",
+    "street": "The Wharf",
+    "town": "Bude",
+    "county": "Cornwall",
+    "postcode": "EX23 8LG",
+    "country": "United Kingdom of Great Britain and Northern Ireland",
+    "createdOn": "12/05/2025 10:22"
+  },
+  {
     "id": "canterbury-city-council",
     "name": "Canterbury City Council",
     "phone": "01632 960478",
@@ -1692,5 +1720,19 @@
     "postcode": "TQ8 8DP",
     "country": "United Kingdom of Great Britain and Northern Ireland",
     "createdOn": "14/03/2025 11:20"
+  },
+  {
+    "id": "atlantic-coast-utilities-ltd",
+    "name": "Atlantic Coast Utilities Ltd",
+    "phone": "01632 960583",
+    "type": "Limited Company (LTD)",
+    "buildingNumber": "7",
+    "buildingName": "Trelawney House",
+    "street": "Kings Hill Industrial Estate",
+    "town": "Bude",
+    "county": "Cornwall",
+    "postcode": "EX23 8QN",
+    "country": "United Kingdom of Great Britain and Northern Ireland",
+    "createdOn": "14/10/2026 09:40"
   }
 ]

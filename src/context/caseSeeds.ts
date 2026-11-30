@@ -4,6 +4,7 @@
 // "Clear saved data" puts every case back to this point.
 import type { CaseState, TaskState } from './TaskContext';
 import {
+  CLOSED_CONSULTATION_CASE_ID,
   CONSULTATION_CASE_ID,
   EVIDENCE_CASE_ID,
   FRESH_CASE_ID,
@@ -24,6 +25,14 @@ import {
   BRIXHAM_SITE_NOTICE,
   BRIXHAM_WFD,
 } from '../utils/brixhamCaseAnswers';
+import {
+  BUDE_CONSULTATION_PERIOD,
+  BUDE_MPP,
+  BUDE_PUBLIC_REGISTER,
+  BUDE_SITE_CHECK,
+  BUDE_SITE_NOTICE,
+  BUDE_WFD,
+} from '../utils/budeCaseAnswers';
 import { EXMOUTH_SITE_CHECK, EXMOUTH_SITE_NOTICE } from '../utils/exmouthCaseAnswers';
 import { TEIGNMOUTH_SITE_CHECK } from '../utils/teignmouthCaseAnswers';
 import { EVIDENCE_LOCATION_COUNT } from '../components/tasks/publicNoticeEvidenceLocations';
@@ -59,6 +68,8 @@ export function blankCase(): CaseState {
     siteNoticeForm: { needsNotice: '', rationale: '', summary: '', groups: '' },
     publicNoticeEvidenceMeta: { locations: noReview() },
     publicNoticeEvidenceResubmissionMeta: { reviews: noReview() },
+    consultationReview: { responses: {}, responseActions: {}, comments: {}, themes: [], completed: false },
+    consultationSummaryForm: { summary: '', completed: false, sentOn: '' },
     saved: {
       siteCheck: true,
       wfdAssessment: true,
@@ -148,11 +159,28 @@ function consultationCase(): CaseState {
   };
 }
 
+// Consultation has closed: every task before it is done, and the responses
+// and comments are in, waiting to be reviewed.
+function closedConsultationCase(): CaseState {
+  const blank = blankCase();
+  return {
+    ...blank,
+    tasks: { ...blank.tasks, ...allDone },
+    siteCheckForm: BUDE_SITE_CHECK,
+    wfdForm: BUDE_WFD,
+    mppForm: BUDE_MPP,
+    prepForConsulteeMeta: { completed: true, consultationPeriod: BUDE_CONSULTATION_PERIOD },
+    publicRegisterForm: BUDE_PUBLIC_REGISTER,
+    siteNoticeForm: BUDE_SITE_NOTICE,
+  };
+}
+
 const seeds: Record<string, () => CaseState> = {
   [FRESH_CASE_ID]: siteCheckedCase,
   [EVIDENCE_CASE_ID]: evidenceCase,
   [RESUBMISSION_CASE_ID]: resubmissionCase,
   [CONSULTATION_CASE_ID]: consultationCase,
+  [CLOSED_CONSULTATION_CASE_ID]: closedConsultationCase,
 };
 
 /** A case's starting state. Cases without a seed start blank. */
