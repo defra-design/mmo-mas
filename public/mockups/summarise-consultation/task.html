@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summarise consultation task</title>
+  <link rel="stylesheet" href="summary.css">
+  <link rel="stylesheet" href="scenarios.css">
+</head>
+<body>
+  <!-- Not part of the design: switches the scenario. -->
+  <form class="scenarios" id="scenarios" aria-label="Mockup controls">
+    <a class="scenarios-back" href="../index.html">Back to design explorations</a>
+    <div class="scenarios-groups">
+      <fieldset>
+        <legend>Scenario</legend>
+        <label><input type="radio" name="scenario" value="cannot-start-yet" checked><span>Cannot start yet</span></label>
+        <label><input type="radio" name="scenario" value="to-do"><span>To do</span></label>
+        <label><input type="radio" name="scenario" value="sent"><span>Done – sent to the applicant</span></label>
+      </fieldset>
+    </div>
+  </form>
+  <header>
+    <span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="brand">Dynamics 365 <span>|</span> Marine Applications System</div>
+    <div class="avatar" aria-label="Sam Evans">SE</div>
+  </header>
+  <div class="shell">
+    <aside aria-label="Application navigation, illustration only">
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">☰</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌂</span>Home</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">◷</span>Recent <span style="margin-left:auto">∨</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♧</span>Pinned <span style="margin-left:auto">∨</span></div>
+      <div class="nav-group">My work</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▦</span>Applications dashboard</div>
+      <div class="nav-group">Customers</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Organisations</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♙</span>Applicants</div>
+      <div class="nav-group">Service</div>
+      <div class="nav-item selected"><span class="nav-icon" aria-hidden="true">▣</span>Marine licence cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Exemption cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Coastal Operations Areas</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Marine Plan Areas</div>
+    </aside>
+    <main>
+      <div data-state="cannot-start-yet">
+      <div class="notification read-only" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span>You cannot start this task until you complete the Review consultation responses task.</span></div>
+      </div>
+      <div data-state="sent" hidden>
+      <div class="notification read-only" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span>This summary was sent to the applicant on 30/11/2026.</span></div>
+      </div>
+      <div class="commands" role="toolbar" aria-label="Task commands, illustration only">
+        <a class="command" href="../index.html" aria-label="Back to design explorations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg></a>
+        <button class="command" type="button" aria-label="Open in new window, illustration only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></button>
+        <span class="divider"></span>
+        <button class="command" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Save and close</button>
+      </div>
+      <section class="card record" aria-labelledby="title">
+        <h1 id="title">Summarise consultation <span>- Saved</span></h1>
+        <div>Task</div>
+      </section>
+      <div data-state="cannot-start-yet">
+      <section class="card" aria-labelledby="summary-heading-cannot-start-yet">
+        <h2 id="summary-heading-cannot-start-yet">Summary for the applicant</h2>
+        <p class="intro">Summarise the advice and comments you received and what you will do about them. The applicant will be able to read this and respond.</p>
+        <div class="row"><div class="label" id="summary-label-cannot-start-yet">Consultation summary</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value summary"></div></div></div>
+      </section>
+      <section class="card" aria-labelledby="complete-heading-cannot-start-yet">
+        <h2 id="complete-heading-cannot-start-yet">Complete task</h2>
+        <p class="complete-line">The summary will be sent to the applicant when you mark the task as complete.</p>
+        <div class="row"><label class="label" for="complete-cannot-start-yet">Select to mark the task as complete</label><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><input class="check" id="complete-cannot-start-yet" type="checkbox" disabled></div></div>
+      </section>
+      </div>
+      <div data-state="to-do" hidden>
+      <section class="card" aria-labelledby="summary-heading-to-do">
+        <h2 id="summary-heading-to-do">Summary for the applicant</h2>
+        <p class="intro">Summarise the advice and comments you received and what you will do about them. The applicant will be able to read this and respond. Your positions are for the case record and are not sent.</p>
+        <div class="columns">
+          <div class="column">
+            <div class="column-label"><span id="positions-label-to-do">Your positions</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+            <div class="value column-box" aria-labelledby="positions-label-to-do">Consultees
+
+Bude Harbour Authority (Condition)
+We agree. We will add conditions to keep the bottom of the Summerleaze slipway clear, move plant when the lifeguards or harbour master ask, and tell the harbour office each Friday when work is planned for the following week.
+
+Bude-Stratton Town Council (Neither)
+Support noted. Nothing further to do.
+
+Environment Agency (EA) (Condition)
+We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.
+
+Historic England (HE) (Advisory)
+No objection. We will add an advisory reminding the licence holder to report any archaeological finds.
+
+Maritime and Coastguard Agency (MCA) (Both)
+We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the MCA to discuss it.
+
+Natural England (NE) (Condition)
+We agree and will add the 4 conditions on plant staying on the sand, concrete and washout, biosecurity, and not using the breaker within 2 hours of high water.
+
+Public comment themes
+
+Beach and car park access (3 comments)
+We will ask the applicant to confirm where the site compound will go and to keep a route to the Sea Pool and along the beach open while work is under way.
+
+Noise and working hours (4 comments)
+We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.
+
+Wildlife and pollution (3 comments)
+Covered by Natural England&#x27;s and the Environment Agency&#x27;s advice, which we will apply through conditions.
+
+Public comments with no theme
+
+Brian Edwards
+Support noted.
+
+Liam Carter
+We will ask the applicant whether the repair changes what is discharged after heavy rain.
+
+Pauline Stacey
+Sewage overflows are not part of this application. We will point the commenter to South West Water and the Environment Agency.</div>
+          </div>
+          <div class="column">
+            <div class="column-label"><span id="summary-label-to-do">Consultation summary</span></div>
+            <textarea class="text column-box" aria-labelledby="summary-label-to-do"></textarea>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-heading-to-do">
+        <h2 id="complete-heading-to-do">Complete task</h2>
+        <p class="complete-line">The summary will be sent to the applicant when you mark the task as complete.</p>
+        <div class="row"><label class="label" for="complete-to-do">Select to mark the task as complete</label><div class="deco"></div><div class="fields"><input class="check" id="complete-to-do" type="checkbox"></div></div>
+      </section>
+      </div>
+      <div data-state="sent" hidden>
+      <section class="card" aria-labelledby="summary-heading-sent">
+        <h2 id="summary-heading-sent">Summary for the applicant</h2>
+        <p class="intro">Summarise the advice and comments you received and what you will do about them. The applicant will be able to read this and respond. Your positions are for the case record and are not sent.</p>
+        <div class="columns">
+          <div class="column">
+            <div class="column-label"><span id="positions-label-sent">Your positions</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+            <div class="value column-box" aria-labelledby="positions-label-sent">Consultees
+
+Bude Harbour Authority (Condition)
+We agree. We will add conditions to keep the bottom of the Summerleaze slipway clear, move plant when the lifeguards or harbour master ask, and tell the harbour office each Friday when work is planned for the following week.
+
+Bude-Stratton Town Council (Neither)
+Support noted. Nothing further to do.
+
+Environment Agency (EA) (Condition)
+We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.
+
+Historic England (HE) (Advisory)
+No objection. We will add an advisory reminding the licence holder to report any archaeological finds.
+
+Maritime and Coastguard Agency (MCA) (Both)
+We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the MCA to discuss it.
+
+Natural England (NE) (Condition)
+We agree and will add the 4 conditions on plant staying on the sand, concrete and washout, biosecurity, and not using the breaker within 2 hours of high water.
+
+Public comment themes
+
+Beach and car park access (3 comments)
+We will ask the applicant to confirm where the site compound will go and to keep a route to the Sea Pool and along the beach open while work is under way.
+
+Noise and working hours (4 comments)
+We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.
+
+Wildlife and pollution (3 comments)
+Covered by Natural England&#x27;s and the Environment Agency&#x27;s advice, which we will apply through conditions.
+
+Public comments with no theme
+
+Brian Edwards
+Support noted.
+
+Liam Carter
+We will ask the applicant whether the repair changes what is discharged after heavy rain.
+
+Pauline Stacey
+Sewage overflows are not part of this application. We will point the commenter to South West Water and the Environment Agency.</div>
+          </div>
+          <div class="column">
+            <div class="column-label"><span id="summary-label-sent">Consultation summary</span><span class="req" aria-label="Required">*</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+            <div class="value column-box">Thank you for your application to repair the Bude outfall pipe on Summerleaze Beach. Consultation closed on 24 November 2026. We consulted 8 organisations and received 13 comments from the public.
+
+Advice from consultees
+Natural England, the Maritime and Coastguard Agency, Historic England and Bude Harbour Authority have no objection. We expect to add licence conditions on plant and vehicles on the beach, concrete and cement washout, biosecurity, working near high water, keeping the slipway clear and telling mariners about the works.
+
+The Environment Agency objects until it has seen a pollution prevention plan. Please send us a plan covering surface water, concrete and cement washout, refuelling and where plant will be kept.
+
+Comments from the public
+Most comments were about noise and working hours, access to the beach, the Sea Pool and the car park, and wildlife. We intend to limit use of the hydraulic breaker to 8am to 6pm on weekdays. Please confirm where the site compound will go, how you will keep a route to the Sea Pool open, and whether the repair changes what is discharged after heavy rain.
+
+What happens next
+Please reply within 21 days. We will then finish our assessment of your application.</div>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-heading-sent">
+        <h2 id="complete-heading-sent">Complete task</h2>
+        <p class="complete-line">The summary will be sent to the applicant when you mark the task as complete.</p>
+        <div class="row"><label class="label" for="complete-sent">Select to mark the task as complete</label><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><input class="check" id="complete-sent" type="checkbox" checked disabled></div></div>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script src="summary.js"></script>
+</body>
+</html>

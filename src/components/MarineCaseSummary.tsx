@@ -29,7 +29,8 @@ import { MoreHorizontalRegular, SendRegular, ArrowExportRegular } from '@fluentu
 import { getAssigneeAvatarColor } from '../utils/avatarColors';
 import { asset } from '../utils/asset';
 import { useCaseTasks } from '../context/TaskContext';
-import { applicationFor, CONSULTATION_CASE_ID } from '../utils/cases';
+import { applicationFor } from '../utils/cases';
+import { hasResponseData } from '../utils/consultationResponses';
 import type { Application } from '../utils/cases';
 import { caseStatus } from '../utils/caseStatus';
 import { RequestTransferDialog, CompleteTransferDialog } from './TransferMcmsDialogs';
@@ -41,7 +42,7 @@ import OrganisationLink from './OrganisationLink';
 import TasksSubgrid from './TasksSubgrid';
 import CdpFrame from './CdpFrame';
 import {
-  CASE_SUBMITTED, consultationFor, showDate,
+  consultationFor, seededSubmitted, showDate,
 } from '../utils/consultationCase';
 import marineCaseDetails from '../mock-data/marine-case-details.json';
 import marineCases from '../mock-data/marine-licence-cases.json';
@@ -352,15 +353,14 @@ export default function MarineCaseSummary({ caseId }: MarineCaseSummaryProps) {
   const requestedTab = navState?.tab ?? new URLSearchParams(location.search).get('tab') ?? undefined;
   // A case in consultation also has the Consultation responses tab. CDP is told
   // when the consultation started, the period and the closing date (it moves
-  // when the caseworker extends it), passed in the hash. Hayling's responses
-  // are part of its CDP page; any other case passes its consultees, none of
-  // whom has responded yet.
-  const consultationCase = caseId === CONSULTATION_CASE_ID;
+  // when the caseworker extends it), passed in the hash. A case with made-up
+  // responses passes its application, and CDP loads them; any other case
+  // passes its consultees, none of whom has responded yet.
   const consultation = consultationFor(caseId, caseTasks);
   const consultationResponsesSrc = consultation && (
     asset('cdp/consultation-responses.html') +
     `#started=${consultation.started}&period=${consultation.periodDays}&closing=${consultation.closing}` +
-    (consultationCase ? '' : '&consultees=' + encodeURIComponent(JSON.stringify(
+    (hasResponseData(applicationFor(caseId)) ? `&case=${applicationFor(caseId)}` : '&consultees=' + encodeURIComponent(JSON.stringify(
       (consultees[caseId] ?? []).map(row => ({
         name: row.organisation.replace(/\s*\([^)]*\)$/, ''),
         type: row.consultationType,
@@ -418,8 +418,8 @@ export default function MarineCaseSummary({ caseId }: MarineCaseSummaryProps) {
     assignedTo: details?.assignedTo || row?.caseOfficer || 'Unallocated',
     caseAge: details?.caseAge ?? row?.caseAge ?? '—',
     applicationType: details?.applicationType ?? 'Marine licence application',
-    // MLA/2026/10006's dates are worked out from today (see consultationCase.ts).
-    submitted: consultationCase ? showDate(CASE_SUBMITTED) : details?.submitted ?? (details ? submittedDate : '—'),
+    // The seeded consultation cases' dates are worked out from today (see consultationCase.ts).
+    submitted: seededSubmitted(caseId) ? showDate(seededSubmitted(caseId)) : details?.submitted ?? (details ? submittedDate : '—'),
     feeBand: details?.feeBand ?? '—',
     applicant: details?.applicant ?? '—',
     organisation: details?.organisation ?? '—',

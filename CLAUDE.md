@@ -244,8 +244,8 @@ these to new grids without being asked:
   preview tick on hover). Clicking a row, away from its link or checkbox, selects just that
   row. The header checkbox selects every shown row and shows a part tick when only some are
   ticked. Selected rows are light blue, and the footer reads `Rows: N  Selected: N`.
-  Subgrids configured without a select column (Tasks, and the Marine plan policies subgrid
-  on the case form) keep none. The Policy assessments subgrid on the MPP task form has one.
+  Subgrids configured without a select column (Tasks, Consultee responses on Review consultation responses,
+  and the Marine plan policies subgrid on the case form) keep none. The Policy assessments subgrid on the MPP task form has one.
 - **Opening.** The primary column's link opens the row's record, and double-clicking the row
   opens the same record. Where a column links to a *different* table (the Organisation lookup
   on Consultees), that link opens the other record instead, and double-click, Edit or the
@@ -255,7 +255,7 @@ these to new grids without being asked:
   The row icon opens the row's record; the header icon does nothing.
 - **Subgrid command bar.** Right-aligned above the grid. With nothing selected it shows the
   create command; with rows selected, Edit and Remove. Edit on one row opens its form; on
-  several it opens the OOB "Edit multiple records" panel (an `OverlayDrawer`), which writes
+  several it opens the OOB bulk edit dialog ("Edit N records", a `Dialog`), which writes
   only the fields filled in. Consultees hides Edit, because batch-editing consultees isn't
   appropriate there; its rows open by double-click or the Navigate icon. Remove asks for
   confirmation in a dialog. Labels follow the GOV.UK style guide: sentence case, "Add …" and

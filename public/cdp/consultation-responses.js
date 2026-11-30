@@ -1,22 +1,26 @@
 // The Consultation responses tab: the consultees' responses and the public's
-// comments as they arrive from CDP, read-only. The built-in data is for
-// MLA/2026/10006, Hayling Island groyne repairs. The application is from the
-// GOV.UK prototype; the consultees, responses and comments are made up for it.
+// comments as they arrive from CDP, read-only. Cases with made-up responses
+// (Hayling, MLA/2026/10006, and the closed-consultation case) load them from
+// consultation-responses-<application>.json; the consultees, responses and
+// comments are made up for the GOV.UK prototype's applications.
 //
 // The case passes in when the consultation started, the consultee period in
 // days and its consultee closing date on the hash
 // (#started=YYYY-MM-DD&period=14&closing=YYYY-MM-DD), as the closing date
-// moves when the caseworker extends it. Any other case that has just started
-// consultation also passes its consultees (&consultees=<JSON list of
+// moves when the caseworker extends it, plus &case=<application> for a case
+// with made-up responses. Any other case that has just started
+// consultation passes its consultees instead (&consultees=<JSON list of
 // { name, type, asked }>): nobody has responded yet and there are no public
 // comments. The case works its dates out from
-// today, so it is always mid-consultation: started 11 days ago, closing in 3.
+// today (Hayling mid-consultation, Bude closed).
 // Responses and comments are dated in days after the start, and only show once
-// that day has come. A consultee who hasn't responded is Overdue once the
-// closing date has passed, and Awaiting response until then.
+// that day has come. Consultees can't respond after the closing date, so one
+// who hasn't is Did not respond once it has passed, and Awaiting response until
+// then. Extending the closing date puts them back to Awaiting response.
 // The design exploration this came from, with its other layout and scenarios,
 // is public/mockups/consultation-responses.
 (function () {
+  var DID_NOT_RESPOND = 'Did not respond';
   // Consultees have 14 days to respond, as in consultation v2. The site notice
   // stays up for 21 days (LCML v4 site notice page), and public comments close
   // 21 days after it goes up, as on public register v1. The notice is taken as
@@ -26,149 +30,41 @@
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 
-  // day: the response came in this many days after the consultation started.
-  // No day: not responded yet. status: a fixed status (No response needed).
-  var CONSULTEES = [
-    {
-      id: 'ne',
-      name: 'Natural England',
-      type: 'Request for advice',
-      asked: 'We would like your advice on whether the repairs are likely to have a significant effect on the Chichester and Langstone Harbours Special Protection Area. Tell us about any timing restrictions you would recommend to protect overwintering brent geese.',
-    },
-    {
-      id: 'ea',
-      name: 'Environment Agency',
-      type: 'Request for advice',
-      asked: 'We would like your advice on whether the works comply with the Water Framework Directive, based on the applicant’s WFD assessment.',
-      day: 8,
-      by: 'Priya Shah',
-      response: [
-        'Thank you for consulting the Environment Agency. We have reviewed the application and the Water Framework Directive assessment (hayling-groynes-wfd-assessment.pdf) and have no objection to the proposal.',
-        'The works are like for like repairs within the footprint of the existing groynes, and the rock armour at groyne 19 is small in scale. We agree with the conclusion of the WFD assessment that the works will not cause deterioration of the Solent coastal water body or stop it reaching good status. We recommend that: • plant is refuelled away from the beach and spill kits are kept on site, as set out in the application • any timber or debris removed is taken off the beach on the same tide.',
-        'The groynes are part of the Hayling Island coastal defence scheme. Please make sure Coastal Partners know the final working dates.'
-      ],
-      // A file the consultee uploaded with their response.
-      document: 'EA-WFD-review-hayling-groynes.pdf'
-    },
-    {
-      id: 'mmo',
-      name: 'Portsmouth Marine Management Organisation Coastal Office',
-      type: 'Request for advice',
-      asked: 'Please tell us about fishing and other uses of the sea in the area, any seasonal restrictions you would recommend, and which MMO office should be the local office for the licence.',
-      day: 7,
-      by: 'Chris Dunn',
-      response: [
-        'The beach between groynes 14 and 19 is used for bait digging for lugworm and ragworm at low water, mainly in winter, and for recreational angling from the beach. There is no commercial fishing from this part of the beach, but small potting boats from Langstone Harbour work the inshore grounds offshore of the groynes. We do not expect the April to June working window to cause problems for local fisheries.',
-        'We are not aware of other projects on this stretch of the frontage. Coastal Partners are planning beach recycling on the eastern seafront in 2027, which should be considered for in-combination effects.',
-        'We recommend the licence includes a condition that the works are carried out between April and June only. The local office for this licence should be the Portsmouth Coastal Office.'
-      ]
-    },
-    {
-      id: 'mca',
-      name: 'Maritime and Coastguard Agency',
-      type: 'Request for advice',
-      asked: 'Tell us whether the rock armour at groyne 19 is likely to be a risk to navigation, and any measures you would recommend.',
-      day: 3,
-      by: 'Alex Byrne',
-      response: [
-        'The MCA has no objection. The works are on the beach and carried out at low water, so we do not expect them to affect navigation.',
-        'The rock armour at the seaward end of groyne 19 will extend up to 6 metres beyond the existing groyne and may be covered at high water. We recommend that the licence holder: • tells the UK Hydrographic Office about the extended structure so that charts can be updated • issues a local notice to mariners through Langstone Harbour Board before the rock is placed • keeps the end of groyne 19 marked as it is now.'
-      ]
-    },
-    {
-      id: 'ifca',
-      name: 'Southern Inshore Fisheries and Conservation Authority',
-      type: 'Request for advice',
-      asked: 'We would like your advice on any effect on fishing and bait digging in the area, and any byelaws that apply.',
-      day: 17,
-      by: 'Sarah Mills',
-      response: [
-        'Apologies for the late response. The works area is within the Southern IFCA district. The Solent bait digging code of conduct applies to the intertidal area off groynes 14 to 19, which is popular with bait diggers in winter and spring.',
-        'We ask that the fenced working areas leave room for bait diggers to reach the lower shore between groynes, and that the rock armour at groyne 19 is not placed on any mussel bed. We have no objection to the proposal.'
-      ]
-    },
-    {
-      id: 'he',
-      name: 'Historic England',
-      type: 'Request for advice',
-      asked: 'Tell us whether there are any heritage assets in the works area, and any measures you would recommend.',
-      day: 12,
-      by: 'Helen Price',
-      response: [
-        'There are no designated heritage assets in the works area, and the National Record of the Historic Environment shows no recorded wrecks or finds on this part of the beach. The timber groynes date from the 1950s and are not of heritage interest.',
-        'We are content with the applicant’s proposal to stop work and report any finds under The Crown Estate’s protocol for archaeological discoveries, and recommend this is a condition of the licence.'
-      ]
-    },
-    {
-      id: 'havant',
-      name: 'Havant Borough Council',
-      type: 'Application notification',
-      status: 'No response needed'
-    },
-    {
-      id: 'rya',
-      name: 'Royal Yachting Association',
-      type: 'Application notification',
-      day: 10,
-      by: 'Mark Ellison',
-      response: [
-        'The RYA is responding for the two watersports clubs that launch from the seafront between groynes 16 and 18. Please could the works on groynes 16 to 18 avoid weekends in May and June, when the clubs run their junior training. We also ask that the rock at the end of groyne 19 is marked so that windsurfers and kitesurfers can see it at high water.'
-      ]
-    }
-  ];
-  // A to Z, as the consultee grid on the Prepare for consultation task sorts
-  // them. The overview table follows this order, and the nav within each group.
-  CONSULTEES.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  // Each application's consultees, responses and comments are in
+  // consultation-responses-<application>.json, passed in as &case=<application>.
+  // In a consultee: day = the response came in this many days after the
+  // consultation started; no day = not responded yet; status = a fixed status
+  // (No response needed). The same file feeds the Review consultation responses
+  // task in MAS, standing in for the integration that copies each response in.
+  var CONSULTEES = [];
+  var COMMENTS = [];
 
-  var COMMENTS = [
-    {
-      name: 'Margaret Ellis',
-      email: 'margaret.ellis@example.com',
-      day: 2,
-      text: 'I own beach hut 212, which is just behind groyne 17. Will we still be able to get to our huts while the work is going on? Some of us are elderly and can’t walk the long way round from the next access point. I’d also like to know if the machines will start at 7:30 in the morning, as the noise carries a long way along the huts.'
-    },
-    {
-      name: 'Dan Okoro',
-      email: 'dan.okoro@example.com',
-      day: 6,
-      text: 'I windsurf off this beach most weekends. The new rock at the end of groyne 19 will be under water at high tide and could be a real hazard for windsurfers and swimmers. Please make sure it is clearly marked with a post or a buoy.'
-    },
-    {
-      name: 'Susan Hart',
-      email: 'susan.hart@example.com',
-      day: 8,
-      text: 'I fully support this. The beach in front of groynes 17 to 19 has dropped a lot in the last few winters and the groynes are falling apart. Please get on with it before the next big storm.'
-    },
-    {
-      name: 'Rob Turner',
-      email: 'rob.turner@example.com',
-      day: 9,
-      text: 'Greenheart is a tropical hardwood. Even if it is FSC certified, I don’t think we should be shipping it from South America to repair groynes. Have recycled plastic or reused timber been considered? I’d like the applicant to explain why they chose greenheart.'
-    },
-    {
-      name: 'Peter Lawson',
-      email: 'secretary@example.com',
-      day: 15,
-      text: 'I’m writing as secretary of the Hayling Island Seafront Beach Huts Association. We met the applicant in the summer and are happy with the timing of the works. Our members ask that the fencing around each groyne leaves a clear path along the top of the beach so huts either side can still be reached, and that the contractor gives us two weeks’ notice of the dates for each groyne.'
+  // A case with made-up responses passes its application and the data is
+  // fetched. Any other case that has just started consultation passes its
+  // consultees: nobody has responded yet and there are no public comments.
+  function loadCase(done) {
+    var app = /[#&]case=([a-z]+)/.exec(location.hash);
+    if (app) {
+      fetch('consultation-responses-' + app[1] + '.json')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          CONSULTEES = data.consultees;
+          COMMENTS = data.comments;
+          // A to Z, as the consultee grid on Prepare for consultation sorts
+          // them. The overview table follows this order, and the nav too.
+          CONSULTEES.sort(function (a, b) { return a.name.localeCompare(b.name); });
+          done();
+        });
+      return;
     }
-  ];
-
-  // A case other than Hayling: its own consultees, with no responses yet.
-  var HAYLING_CONSULTEES = CONSULTEES;
-  var HAYLING_COMMENTS = COMMENTS;
-  function loadCase() {
     var match = /[#&]consultees=([^&]*)/.exec(location.hash);
     var passed = null;
     try { passed = match && JSON.parse(decodeURIComponent(match[1])); } catch (e) { passed = null; }
-    if (Array.isArray(passed)) {
-      CONSULTEES = passed.map(function (c, i) {
-        return { id: 'c' + i, name: c.name, type: c.type, asked: c.asked || '' };
-      });
-      COMMENTS = [];
-    } else {
-      CONSULTEES = HAYLING_CONSULTEES;
-      COMMENTS = HAYLING_COMMENTS;
-    }
+    CONSULTEES = (Array.isArray(passed) ? passed : []).map(function (c, i) {
+      return { id: 'c' + i, name: c.name, type: c.type, asked: c.asked || '' };
+    });
+    COMMENTS = [];
+    done();
   }
 
   var page = document.getElementById('page');
@@ -179,12 +75,12 @@
     });
   }
 
-  // Responded once the response's day has come. Anyone still waiting is
-  // Overdue once the closing date has passed.
+  // Responded once the response's day has come, as long as that was by the
+  // closing date. Anyone still waiting once it has passed did not respond.
   function statusOf(c) {
     if (c.status) return c.status;
-    if (arrived(c)) return 'Responded';
-    return today() > closing() ? 'Overdue' : 'Awaiting response';
+    if (arrived(c) && addDays(started(), c.day) <= closing()) return 'Responded';
+    return today() > closing() ? DID_NOT_RESPOND : 'Awaiting response';
   }
   function arrived(item) {
     return item.day != null && addDays(started(), item.day) <= today();
@@ -226,7 +122,7 @@
   }
 
   function tag(status) {
-    var mod = { 'Awaiting response': 'awaiting', Responded: 'responded', Overdue: 'overdue' }[status];
+    var mod = { 'Awaiting response': 'awaiting', Responded: 'responded', 'Did not respond': 'overdue' }[status];
     return '<span class="tag' + (mod ? ' tag--' + mod : '') + '">' + esc(status) + '</span>';
   }
 
@@ -260,7 +156,7 @@
     function count(list) {
       return list.filter(function (c) { return statusOf(c) === 'Responded'; }).length + ' of ' + list.length + ' responded';
     }
-    var overdue = advice.filter(function (c) { return statusOf(c) === 'Overdue'; }).length;
+    var overdue = advice.filter(function (c) { return statusOf(c) === DID_NOT_RESPOND; }).length;
     var due = closing() !== originalClosing()
       ? esc(longDate(closing())) + ' (extended from ' + esc(longDate(originalClosing())) + ')'
       : esc(longDate(originalClosing()));
@@ -270,7 +166,7 @@
       field('Consultation started', esc(longDate(started()))) +
       field('Consultee closing date', due) +
       field('Public comments close', esc(longDate(addDays(started(), COMMENTS_DAYS)))) +
-      field('Requests for advice', esc(count(advice)) + (overdue ? ', ' + overdue + ' overdue' : '')) +
+      field('Requests for advice', esc(count(advice)) + (overdue ? ', ' + overdue + ' did not respond' : '')) +
       field('Application notifications', esc(count(notified))) +
       field('Public comments', commentsFor().length + ' received') +
       '</dl>';
@@ -318,17 +214,17 @@
   // The nav/detail pattern from Marine plan policies and Other permissions.
   function withNav() {
     // Names only, as the overview table shows who has responded. The one
-    // exception is Overdue, the case where the caseworker may need to act.
+    // exception is Did not respond, the case where the caseworker may need to act.
     function link(target, label, overdue) {
       return '<button type="button" class="mpp__link" data-target="' + target + '">' + esc(label) +
-        (overdue ? '<span class="consult__overdue">Overdue</span>' : '') + '</button>';
+        (overdue ? '<span class="consult__overdue">' + DID_NOT_RESPOND + '</span>' : '') + '</button>';
     }
     function group(title, type) {
       var list = CONSULTEES.filter(function (c) { return c.type === type; });
       if (!list.length) return '';
       return '<div class="mpp__group"><h2 class="mpp__group-title">' + title + '</h2>' +
         list.map(function (c) {
-          return link('pane-' + c.id, c.name, statusOf(c) === 'Overdue');
+          return link('pane-' + c.id, c.name, statusOf(c) === DID_NOT_RESPOND);
         }).join('') + '</div>';
     }
     var nav = '<nav class="mpp__nav" aria-label="Consultation responses">' +
@@ -370,10 +266,11 @@
   });
 
   function render() {
-    loadCase();
-    page.innerHTML = withNav();
-    selectPane('pane-overview', false);
-    window.scrollTo(0, 0);
+    loadCase(function () {
+      page.innerHTML = withNav();
+      selectPane('pane-overview', false);
+      window.scrollTo(0, 0);
+    });
   }
 
   window.addEventListener('hashchange', render);

@@ -61,7 +61,7 @@ it to new grids without being asked. In short:
   another table (e.g. Organisation on Consultees) opens that record instead, and the row
   then gets a last **Navigate** icon column for its own record.
 - **Subgrid command bar:** create command with nothing selected; Edit and Remove with rows
-  selected. Edit on several rows is the OOB "Edit multiple records" panel, not a custom
+  selected. Edit on several rows is the OOB bulk edit dialog ("Edit N records"), not a custom
   form. Remove is the OOB Delete command relabelled in the command designer (no code).
 - Related records are added and edited on their own full-page main form, opened from the
   subgrid, not inline in the grid.

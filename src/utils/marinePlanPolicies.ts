@@ -8,6 +8,7 @@ import haylingData from '../mock-data/marine-plan-policies-hayling.json';
 import brixhamData from '../mock-data/marine-plan-policies-brixham.json';
 import exmouthData from '../mock-data/marine-plan-policies-exmouth.json';
 import dartData from '../mock-data/marine-plan-policies-dart.json';
+import budeData from '../mock-data/marine-plan-policies-bude.json';
 import { applicationFor } from './cases';
 import type { Application } from './cases';
 
@@ -51,6 +52,7 @@ const data: Record<Application, RawData> = {
   brixham: brixhamData as RawData,
   exmouth: exmouthData as RawData,
   dart: dartData as RawData,
+  bude: budeData as RawData,
 };
 
 // One ordered array per application (category order, then policy order within

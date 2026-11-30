@@ -13,6 +13,7 @@ import {
   EXMOUTH_WITHHOLD_REQUEST,
 } from './exmouthCaseAnswers';
 import { DART_PROPOSED_WORKS, DART_WFD_DOCUMENT, DART_WITHHOLD_REQUEST } from './dartCaseAnswers';
+import { BUDE_PROPOSED_WORKS, BUDE_WFD_DOCUMENT, BUDE_WITHHOLD_REQUEST } from './budeCaseAnswers';
 
 export interface ApplicantAnswers {
   proposedWorks: string;
@@ -62,6 +63,11 @@ const answers: Record<Application, ApplicantAnswers> = {
     proposedWorks: DART_PROPOSED_WORKS,
     wfdDocument: DART_WFD_DOCUMENT,
     withholdRequest: DART_WITHHOLD_REQUEST,
+  },
+  bude: {
+    proposedWorks: BUDE_PROPOSED_WORKS,
+    wfdDocument: BUDE_WFD_DOCUMENT,
+    withholdRequest: BUDE_WITHHOLD_REQUEST,
   },
 };
 

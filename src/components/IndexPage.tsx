@@ -147,6 +147,9 @@ export default function IndexPage() {
                       {iteration === 2 && (
                         <p className={styles.explorations}><a href="/iteration-2/mockups/index.html">Design explorations</a></p>
                       )}
+                      {iteration === 3 && (
+                        <p className={styles.explorations}><a href={asset('mockups/index.html')}>Design explorations</a></p>
+                      )}
                     </div>
                     <div className={styles.resources}>
                       <p className={styles.resourceTitle}>Design and research</p>

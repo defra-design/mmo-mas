@@ -5,6 +5,7 @@
 import { useNavigate } from 'react-router-dom';
 import { consultationFor } from '../utils/consultationCase';
 import { startConsultationStatus } from '../utils/startConsultation';
+import { reviewConsultationStatus, summariseConsultationStatus } from '../utils/consultationReview';
 import {
   makeStyles,
   mergeClasses,
@@ -108,10 +109,20 @@ export default function TasksSubgrid({ caseId }: TasksSubgridProps) {
     },
     ...(consultationFor(caseId, taskContext)
       ? [{
-          key: 'extendConsultation',
+          key: 'extendConsultation' as string,
           name: 'Extend consultee closing date',
           status: (taskContext.consultationExtensions[caseId] ?? []).length > 0 ? 'Extended' as const : 'Optional' as const,
           slug: 'extend-closing-date',
+        }, {
+          key: 'reviewConsultation',
+          name: 'Review consultation responses',
+          status: reviewConsultationStatus(caseId, taskContext),
+          slug: 'review-consultation-responses',
+        }, {
+          key: 'summariseConsultation',
+          name: 'Summarise consultation',
+          status: summariseConsultationStatus(caseId, taskContext),
+          slug: 'summarise-consultation',
         }]
       : []),
   ];

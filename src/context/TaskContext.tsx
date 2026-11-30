@@ -8,7 +8,8 @@ import { allMppAssessmentsComplete } from '../utils/marinePlanPolicies';
 import { startConsultationStatus } from '../utils/startConsultation';
 import { HAYLING_CONSULTEES } from '../utils/consultationCaseAnswers';
 import { BRIXHAM_CONSULTEES } from '../utils/brixhamCaseAnswers';
-import { CONSULTATION_CASE_ID, RESUBMISSION_CASE_ID } from '../utils/cases';
+import { CLOSED_CONSULTATION_CASE_ID, CONSULTATION_CASE_ID, RESUBMISSION_CASE_ID } from '../utils/cases';
+import { BUDE_CONSULTEES } from '../utils/budeCaseAnswers';
 import type { ConsultationsState } from '../utils/startConsultation';
 import { loadPublicNoticeRequirement, SITE_NOTICE } from '../utils/publicNoticeRequirement';
 import { currentDecision, publicNoticeEvidenceStatus } from '../utils/publicNoticeEvidence';
@@ -190,6 +191,39 @@ export interface ConsultationExtension {
 // Every case's consultation extensions, keyed by case reference, oldest first.
 export type ConsultationExtensionsState = Record<string, ConsultationExtension[]>;
 
+// Review consultation responses: the caseworker's position on each consultee's
+// response (keyed by Consultee record id) and each public comment (keyed by
+// comment record id), and the themes comments can be grouped under. In D365
+// the position is a column on the Consultee record and on a Public comment
+// record, and a theme is a Public comment theme record that comments look up to.
+export interface CommentReview {
+  position: string;
+  /** The Public comment theme it's grouped under, or ''. */
+  themeId: string;
+}
+export interface ConsultationTheme {
+  id: string;
+  name: string;
+  position: string;
+}
+export interface ConsultationReview {
+  responses: Record<string, string>;
+  /** Whether each consultee's advice needs a condition, an advisory, both or neither. */
+  responseActions: Record<string, string>;
+  comments: Record<string, CommentReview>;
+  themes: ConsultationTheme[];
+  /** The task's own Two Options "Select to mark the task as complete". */
+  completed: boolean;
+}
+
+// Summarise consultation: the summary for the applicant. Completed → Done.
+export interface ConsultationSummaryForm {
+  summary: string;
+  completed: boolean;
+  /** ISO date the summary was sent to the applicant, on completing the task. */
+  sentOn: string;
+}
+
 // Today, in the out-of-the-box D365 format (DD/MM/YYYY).
 function today() {
   const d = new Date();
@@ -210,6 +244,8 @@ export interface CaseState {
   siteNoticeForm: SiteNoticeForm;
   publicNoticeEvidenceMeta: PublicNoticeEvidenceMeta;
   publicNoticeEvidenceResubmissionMeta: PublicNoticeEvidenceResubmissionMeta;
+  consultationReview: ConsultationReview;
+  consultationSummaryForm: ConsultationSummaryForm;
   saved: SavedState;
 }
 
@@ -235,6 +271,7 @@ const initialState: PersistedState = {
   // The cases past Prepare for consultation start with their consultees.
   consultees: {
     [CONSULTATION_CASE_ID]: HAYLING_CONSULTEES,
+    [CLOSED_CONSULTATION_CASE_ID]: BUDE_CONSULTEES,
     [RESUBMISSION_CASE_ID]: BRIXHAM_CONSULTEES,
   },
   recentOrganisations: [],
@@ -295,6 +332,15 @@ function normaliseCase(caseId: string, saved: Partial<CaseState> | undefined): C
     siteNoticeForm,
     publicNoticeEvidenceMeta,
     publicNoticeEvidenceResubmissionMeta,
+    consultationReview: {
+      responses: { ...seed.consultationReview.responses, ...saved?.consultationReview?.responses },
+      responseActions: { ...seed.consultationReview.responseActions, ...saved?.consultationReview?.responseActions },
+      comments: { ...seed.consultationReview.comments, ...saved?.consultationReview?.comments },
+      themes: Array.isArray(saved?.consultationReview?.themes)
+        ? saved.consultationReview.themes : seed.consultationReview.themes,
+      completed: saved?.consultationReview?.completed ?? seed.consultationReview.completed,
+    },
+    consultationSummaryForm: { ...seed.consultationSummaryForm, ...saved?.consultationSummaryForm },
     saved: { ...seed.saved, ...saved?.saved },
   };
 }
@@ -374,6 +420,13 @@ export interface CaseTasks extends CaseState {
   setPublicNoticeEvidenceLocation: (index: number, review: PublicNoticeEvidenceLocationReview) => void;
   setPublicNoticeEvidenceResubmissionReview: (index: number, review: PublicNoticeEvidenceLocationReview) => void;
   markUnsaved: (task: keyof SavedState) => void;
+  setResponsePosition: (consulteeId: string, position: string, action: string) => void;
+  saveCommentReview: (commentId: string, review: CommentReview) => void;
+  setCommentsTheme: (commentIds: string[], themeId: string) => void;
+  saveTheme: (theme: ConsultationTheme) => void;
+  removeThemes: (themeIds: string[]) => void;
+  saveConsultationSummary: (form: ConsultationSummaryForm) => void;
+  setConsultationReviewCompleted: (completed: boolean) => void;
   completeSiteCheck: () => void;
   completeWfd: () => void;
   savePrepForConsultee: () => void;
@@ -611,6 +664,52 @@ export function useCaseTasks(caseId: string): CaseTasks {
           publicNoticeEvidenceResubmissionMeta: { reviews },
         };
       }),
+
+    // Review consultation responses. Its status follows from these (see
+    // utils/consultationReview), so saving a record is all there is.
+    setResponsePosition: (consulteeId, position, action) =>
+      update(c => ({ consultationReview: {
+        ...c.consultationReview,
+        responses: { ...c.consultationReview.responses, [consulteeId]: position },
+        responseActions: { ...c.consultationReview.responseActions, [consulteeId]: action },
+      } })),
+
+    saveCommentReview: (commentId, review) =>
+      update(c => ({ consultationReview: {
+        ...c.consultationReview, comments: { ...c.consultationReview.comments, [commentId]: review },
+      } })),
+
+    // Edit multiple records on the comments subgrid: sets the Theme lookup on
+    // each selected comment and leaves its position alone.
+    setCommentsTheme: (commentIds, themeId) =>
+      update(c => {
+        const comments = { ...c.consultationReview.comments };
+        commentIds.forEach(id => { comments[id] = { position: comments[id]?.position ?? '', themeId }; });
+        return { consultationReview: { ...c.consultationReview, comments } };
+      }),
+
+    saveTheme: theme =>
+      update(c => {
+        const themes = c.consultationReview.themes;
+        const next = themes.some(t => t.id === theme.id)
+          ? themes.map(t => (t.id === theme.id ? theme : t))
+          : [...themes, theme];
+        return { consultationReview: { ...c.consultationReview, themes: next } };
+      }),
+
+    // Removing a theme clears the lookup on its comments, as D365 does when
+    // the relationship's delete behaviour is "Remove link".
+    removeThemes: themeIds =>
+      update(c => ({ consultationReview: {
+        ...c.consultationReview,
+        themes: c.consultationReview.themes.filter(t => !themeIds.includes(t.id)),
+        comments: Object.fromEntries(Object.entries(c.consultationReview.comments).map(([id, review]) =>
+          [id, themeIds.includes(review.themeId) ? { ...review, themeId: '' } : review])),
+      } })),
+
+    saveConsultationSummary: form => update(() => ({ consultationSummaryForm: form })),
+    setConsultationReviewCompleted: completed =>
+      update(c => ({ consultationReview: { ...c.consultationReview, completed } })),
 
     // An edit marks the task as having unsaved changes (shown in the task header).
     markUnsaved: task => update(c => ({ saved: { ...c.saved, [task]: false } })),

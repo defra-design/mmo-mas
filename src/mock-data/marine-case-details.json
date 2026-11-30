@@ -62,5 +62,18 @@
     "applicant": "Jenny Smith",
     "organisation": "South Devon Coast SUP Ltd",
     "consentToPublish": "Yes"
+  },
+  "MLA/2026/10016": {
+    "reference": "MLA/2026/10016",
+    "title": "Bude outfall pipe repair",
+    "status": "Consultation",
+    "assignedTo": "Rachel Patel",
+    "caseAge": "43 days",
+    "applicationType": "Marine licence application",
+    "submitted": "18/10/2026",
+    "feeBand": "2A",
+    "applicant": "Kerenza Hocking",
+    "organisation": "Atlantic Coast Utilities Ltd",
+    "consentToPublish": "Yes"
   }
 }
