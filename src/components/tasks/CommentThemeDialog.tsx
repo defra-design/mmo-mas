@@ -31,7 +31,7 @@ export default function CommentThemeDialog({ count, themes, onCancel, onSave }: 
     >
       <div className={styles.body}>
         <Body1>Only the fields you fill in will change.</Body1>
-        <Field label="Choose a theme">
+        <Field label="Choose a theme, if one applies">
           <RecordLookup
             value={themes.find(t => t.id === themeId)?.name ?? ''}
             options={themes.map(t => t.name)}
