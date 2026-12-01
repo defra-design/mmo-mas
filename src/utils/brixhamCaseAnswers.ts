@@ -78,12 +78,12 @@ const consultee = (id: string, organisation: string, notes = ''): ConsulteeRow =
 });
 
 export const BRIXHAM_CONSULTEES: ConsulteeRow[] = [
-  consultee('brixham-ne', 'Natural England (NE)', 'We would like your advice on whether the works are likely to have a significant effect on the Lyme Bay and Torbay Special Area of Conservation or the Torbay Marine Conservation Zone, based on the applicant’s HRA screening.'),
-  consultee('brixham-mmo', 'Brixham Marine Management Organisation (MMO) Coastal Office', 'We would like your advice on any local knowledge of the fish quay, and on how the works could affect boats landing their catch.'),
-  consultee('brixham-mca', 'Maritime and Coastguard Agency (MCA)', 'We would like your advice on whether the ladder positions and design meet current guidance for safe access and escape from the water.'),
-  consultee('brixham-ifca', 'Devon and Severn Inshore Fisheries and Conservation Authority (IFCA)', 'We would like your advice on any effect on access for fishing vessels using the fish quay while the works take place.'),
-  consultee('brixham-he', 'Historic England (HE)', 'We would like your advice on whether the ladders affect the significance of the harbour walls, which are in the Brixham Conservation Area.'),
-  consultee('brixham-ea', 'Environment Agency (EA)'),
+  consultee('brixham-ne', 'Natural England', 'We would like your advice on whether the works are likely to have a significant effect on the Lyme Bay and Torbay Special Area of Conservation or the Torbay Marine Conservation Zone, based on the applicant’s HRA screening.'),
+  consultee('brixham-mmo', 'Brixham Marine Management Organisation Coastal Office', 'We would like your advice on any local knowledge of the fish quay, and on how the works could affect boats landing their catch.'),
+  consultee('brixham-mca', 'Maritime and Coastguard Agency', 'We would like your advice on whether the ladder positions and design meet current guidance for safe access and escape from the water.'),
+  consultee('brixham-ifca', 'Devon and Severn Inshore Fisheries and Conservation Authority', 'We would like your advice on any effect on access for fishing vessels using the fish quay while the works take place.'),
+  consultee('brixham-he', 'Historic England', 'We would like your advice on whether the ladders affect the significance of the harbour walls, which are in the Brixham Conservation Area.'),
+  consultee('brixham-ea', 'Environment Agency'),
 ];
 
 export const BRIXHAM_CONSULTATION_PERIOD = '14 days';

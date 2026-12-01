@@ -29,7 +29,7 @@
   },
   {
     "id": "beverley-marine-management-organisation-mmo-coastal-office",
-    "name": "Beverley Marine Management Organisation (MMO) Coastal Office",
+    "name": "Beverley Marine Management Organisation Coastal Office",
     "phone": "0113 496 0264",
     "type": "Non-departmental public body",
     "buildingNumber": "80",
@@ -113,7 +113,7 @@
   },
   {
     "id": "brixham-marine-management-organisation-mmo-coastal-office",
-    "name": "Brixham Marine Management Organisation (MMO) Coastal Office",
+    "name": "Brixham Marine Management Organisation Coastal Office",
     "phone": "01632 960905",
     "type": "Non-departmental public body",
     "buildingNumber": "10",
@@ -253,7 +253,7 @@
   },
   {
     "id": "cornwall-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Cornwall Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Cornwall Inshore Fisheries and Conservation Authority",
     "phone": "01632 960035",
     "type": "Statutory authority",
     "buildingNumber": "115",
@@ -323,7 +323,7 @@
   },
   {
     "id": "devon-and-severn-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Devon and Severn Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Devon and Severn Inshore Fisheries and Conservation Authority",
     "phone": "01632 960283",
     "type": "Statutory authority",
     "buildingNumber": "69",
@@ -449,7 +449,7 @@
   },
   {
     "id": "eastern-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Eastern Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Eastern Inshore Fisheries and Conservation Authority",
     "phone": "01632 960347",
     "type": "Statutory authority",
     "buildingNumber": "26",
@@ -477,7 +477,7 @@
   },
   {
     "id": "environment-agency-ea",
-    "name": "Environment Agency (EA)",
+    "name": "Environment Agency",
     "phone": "0117 496 0359",
     "type": "Non-departmental public body",
     "buildingNumber": "106",
@@ -659,7 +659,7 @@
   },
   {
     "id": "harwich-marine-management-organisation-mmo-coastal-office",
-    "name": "Harwich Marine Management Organisation (MMO) Coastal Office",
+    "name": "Harwich Marine Management Organisation Coastal Office",
     "phone": "01632 960619",
     "type": "Non-departmental public body",
     "buildingNumber": "67",
@@ -687,7 +687,7 @@
   },
   {
     "id": "hastings-marine-management-organisation-mmo-coastal-office",
-    "name": "Hastings Marine Management Organisation (MMO) Coastal Office",
+    "name": "Hastings Marine Management Organisation Coastal Office",
     "phone": "01632 960260",
     "type": "Non-departmental public body",
     "buildingNumber": "1",
@@ -715,7 +715,7 @@
   },
   {
     "id": "hayle-marine-management-organisation-mmo-coastal-office",
-    "name": "Hayle Marine Management Organisation (MMO) Coastal Office",
+    "name": "Hayle Marine Management Organisation Coastal Office",
     "phone": "01632 960984",
     "type": "Non-departmental public body",
     "buildingNumber": "48",
@@ -729,7 +729,7 @@
   },
   {
     "id": "historic-england-he",
-    "name": "Historic England (HE)",
+    "name": "Historic England",
     "phone": "020 7946 0886",
     "type": "Non-departmental public body",
     "buildingNumber": "29",
@@ -757,7 +757,7 @@
   },
   {
     "id": "isles-of-scilly-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Isles of Scilly Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Isles of Scilly Inshore Fisheries and Conservation Authority",
     "phone": "01632 960007",
     "type": "Statutory authority",
     "buildingNumber": "62",
@@ -771,7 +771,7 @@
   },
   {
     "id": "joint-nature-conservation-committee-jncc",
-    "name": "Joint Nature Conservation Committee (JNCC)",
+    "name": "Joint Nature Conservation Committee",
     "phone": "01632 960650",
     "type": "Non-departmental public body",
     "buildingNumber": "110",
@@ -785,7 +785,7 @@
   },
   {
     "id": "kent-and-essex-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Kent and Essex Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Kent and Essex Inshore Fisheries and Conservation Authority",
     "phone": "01632 960897",
     "type": "Statutory authority",
     "buildingNumber": "68",
@@ -869,7 +869,7 @@
   },
   {
     "id": "london-marine-management-organisation-mmo-coastal-office",
-    "name": "London Marine Management Organisation (MMO) Coastal Office",
+    "name": "London Marine Management Organisation Coastal Office",
     "phone": "020 7946 0448",
     "type": "Non-departmental public body",
     "buildingNumber": "108",
@@ -883,7 +883,7 @@
   },
   {
     "id": "lowestoft-marine-management-organisation-mmo-coastal-office",
-    "name": "Lowestoft Marine Management Organisation (MMO) Coastal Office",
+    "name": "Lowestoft Marine Management Organisation Coastal Office",
     "phone": "01632 960305",
     "type": "Non-departmental public body",
     "buildingNumber": "78",
@@ -925,7 +925,7 @@
   },
   {
     "id": "maritime-and-coastguard-agency-mca",
-    "name": "Maritime and Coastguard Agency (MCA)",
+    "name": "Maritime and Coastguard Agency",
     "phone": "01632 960506",
     "type": "Executive agency",
     "buildingNumber": "10",
@@ -967,7 +967,7 @@
   },
   {
     "id": "national-federation-of-fishermen-s-organisations-nffo",
-    "name": "National Federation of Fishermen's Organisations (NFFO)",
+    "name": "National Federation of Fishermen's Organisations",
     "phone": "0113 496 0506",
     "type": "Trade association",
     "buildingNumber": "16",
@@ -981,7 +981,7 @@
   },
   {
     "id": "natural-england-ne",
-    "name": "Natural England (NE)",
+    "name": "Natural England",
     "phone": "0113 496 0517",
     "type": "Non-departmental public body",
     "buildingNumber": "107",
@@ -1037,7 +1037,7 @@
   },
   {
     "id": "north-eastern-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "North Eastern Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "North Eastern Inshore Fisheries and Conservation Authority",
     "phone": "0113 496 0403",
     "type": "Statutory authority",
     "buildingNumber": "116",
@@ -1079,7 +1079,7 @@
   },
   {
     "id": "north-shields-marine-management-organisation-mmo-coastal-office",
-    "name": "North Shields Marine Management Organisation (MMO) Coastal Office",
+    "name": "North Shields Marine Management Organisation Coastal Office",
     "phone": "0191 498 0328",
     "type": "Non-departmental public body",
     "buildingNumber": "35",
@@ -1121,7 +1121,7 @@
   },
   {
     "id": "north-western-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "North Western Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "North Western Inshore Fisheries and Conservation Authority",
     "phone": "0151 496 0761",
     "type": "Statutory authority",
     "buildingNumber": "67",
@@ -1163,7 +1163,7 @@
   },
   {
     "id": "northumberland-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Northumberland Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Northumberland Inshore Fisheries and Conservation Authority",
     "phone": "0191 498 0719",
     "type": "Statutory authority",
     "buildingNumber": "117",
@@ -1191,7 +1191,7 @@
   },
   {
     "id": "plymouth-marine-management-organisation-mmo-coastal-office",
-    "name": "Plymouth Marine Management Organisation (MMO) Coastal Office",
+    "name": "Plymouth Marine Management Organisation Coastal Office",
     "phone": "01632 960245",
     "type": "Non-departmental public body",
     "buildingNumber": "15",
@@ -1205,7 +1205,7 @@
   },
   {
     "id": "poole-marine-management-organisation-mmo-coastal-office",
-    "name": "Poole Marine Management Organisation (MMO) Coastal Office",
+    "name": "Poole Marine Management Organisation Coastal Office",
     "phone": "01632 960316",
     "type": "Non-departmental public body",
     "buildingNumber": "118",
@@ -1233,7 +1233,7 @@
   },
   {
     "id": "portsmouth-marine-management-organisation-mmo-coastal-office",
-    "name": "Portsmouth Marine Management Organisation (MMO) Coastal Office",
+    "name": "Portsmouth Marine Management Organisation Coastal Office",
     "phone": "01632 960358",
     "type": "Non-departmental public body",
     "buildingNumber": "91",
@@ -1247,7 +1247,7 @@
   },
   {
     "id": "preston-marine-management-organisation-mmo-coastal-office",
-    "name": "Preston Marine Management Organisation (MMO) Coastal Office",
+    "name": "Preston Marine Management Organisation Coastal Office",
     "phone": "0151 496 0373",
     "type": "Non-departmental public body",
     "buildingNumber": "46",
@@ -1303,7 +1303,7 @@
   },
   {
     "id": "royal-yachting-association-rya",
-    "name": "Royal Yachting Association (RYA)",
+    "name": "Royal Yachting Association",
     "phone": "01632 960133",
     "type": "Membership organisation",
     "buildingNumber": "44",
@@ -1317,7 +1317,7 @@
   },
   {
     "id": "scarborough-marine-management-organisation-mmo-coastal-office",
-    "name": "Scarborough Marine Management Organisation (MMO) Coastal Office",
+    "name": "Scarborough Marine Management Organisation Coastal Office",
     "phone": "0113 496 0962",
     "type": "Non-departmental public body",
     "buildingNumber": "29",
@@ -1345,7 +1345,7 @@
   },
   {
     "id": "shoreham-marine-management-organisation-mmo-coastal-office",
-    "name": "Shoreham Marine Management Organisation (MMO) Coastal Office",
+    "name": "Shoreham Marine Management Organisation Coastal Office",
     "phone": "01632 960415",
     "type": "Non-departmental public body",
     "buildingNumber": "93",
@@ -1457,7 +1457,7 @@
   },
   {
     "id": "southern-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Southern Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Southern Inshore Fisheries and Conservation Authority",
     "phone": "01632 960721",
     "type": "Statutory authority",
     "buildingNumber": "4",
@@ -1513,7 +1513,7 @@
   },
   {
     "id": "sussex-inshore-fisheries-and-conservation-authority-ifca",
-    "name": "Sussex Inshore Fisheries and Conservation Authority (IFCA)",
+    "name": "Sussex Inshore Fisheries and Conservation Authority",
     "phone": "01632 960468",
     "type": "Statutory authority",
     "buildingNumber": "8",
@@ -1653,7 +1653,7 @@
   },
   {
     "id": "whitehaven-marine-management-organisation-mmo-coastal-office",
-    "name": "Whitehaven Marine Management Organisation (MMO) Coastal Office",
+    "name": "Whitehaven Marine Management Organisation Coastal Office",
     "phone": "0151 496 0356",
     "type": "Non-departmental public body",
     "buildingNumber": "68",
