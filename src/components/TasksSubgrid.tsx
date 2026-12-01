@@ -107,8 +107,10 @@ export default function TasksSubgrid({ caseId }: TasksSubgridProps) {
       status: startConsultationStatus(caseId, taskContext),
       slug: 'start-consultation',
     },
-    // The three consultation tasks appear together; the optional extension goes
-    // last, after the two tasks every consultation needs.
+    // The three consultation tasks appear together, in the order the work
+    // happens: review responses as they arrive, extend the closing date if
+    // needed while they're still coming in, then summarise once the review is
+    // complete.
     ...(consultationFor(caseId, taskContext)
       ? [{
           key: 'reviewConsultation' as string,
@@ -116,15 +118,15 @@ export default function TasksSubgrid({ caseId }: TasksSubgridProps) {
           status: reviewConsultationStatus(caseId, taskContext),
           slug: 'review-consultation-responses',
         }, {
-          key: 'summariseConsultation',
-          name: 'Summarise consultation',
-          status: summariseConsultationStatus(caseId, taskContext),
-          slug: 'summarise-consultation',
-        }, {
           key: 'extendConsultation',
           name: 'Extend consultee closing date',
           status: (taskContext.consultationExtensions[caseId] ?? []).length > 0 ? 'Extended' as const : 'Optional' as const,
           slug: 'extend-closing-date',
+        }, {
+          key: 'summariseConsultation',
+          name: 'Summarise consultation',
+          status: summariseConsultationStatus(caseId, taskContext),
+          slug: 'summarise-consultation',
         }]
       : []),
   ];
