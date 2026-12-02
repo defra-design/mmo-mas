@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { consultationFor } from '../utils/consultationCase';
 import { startConsultationStatus } from '../utils/startConsultation';
 import { reviewConsultationStatus, summariseConsultationStatus } from '../utils/consultationReview';
+import { recordDecisionStatus } from '../utils/recordDecision';
 import {
   makeStyles,
   mergeClasses,
@@ -107,7 +108,7 @@ export default function TasksSubgrid({ caseId }: TasksSubgridProps) {
       status: startConsultationStatus(caseId, taskContext),
       slug: 'start-consultation',
     },
-    // The three consultation tasks appear together, in the order the work
+    // The consultation tasks appear together, in the order the work
     // happens: review responses as they arrive, extend the closing date if
     // needed while they're still coming in, then summarise once the review is
     // complete.
@@ -127,6 +128,13 @@ export default function TasksSubgrid({ caseId }: TasksSubgridProps) {
           name: 'Summarise consultation',
           status: summariseConsultationStatus(caseId, taskContext),
           slug: 'summarise-consultation',
+        }, {
+          // The decision follows the applicant's response to the summary, so it
+          // sits last and can't start until then.
+          key: 'recordDecision',
+          name: 'Record decision',
+          status: recordDecisionStatus(caseId, taskContext),
+          slug: 'record-decision',
         }]
       : []),
   ];
