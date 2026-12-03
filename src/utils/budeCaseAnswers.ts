@@ -93,11 +93,11 @@ const consultee = (id: string, organisation: string, notes = ''): ConsulteeRow =
 // The 8 consultees on the Consultation responses tab. The ids match
 // public/cdp/consultation-responses-bude.json.
 export const BUDE_CONSULTEES: ConsulteeRow[] = [
-  consultee('bude-ne', 'Natural England (NE)', 'We would like your advice on whether the works are capable of affecting the Hartland Point to Tintagel Marine Conservation Zone, and on any measures you would recommend to avoid disturbing birds feeding on the tideline.'),
-  consultee('bude-ea', 'Environment Agency (EA)', 'We would like your advice on whether the works comply with the Water Framework Directive, based on the applicant’s WFD assessment, and on the risk to the Bude Summerleaze bathing water from pouring concrete on the beach.'),
-  consultee('bude-mca', 'Maritime and Coastguard Agency (MCA)', 'We would like your advice on whether the works or the repaired outfall are a risk to navigation, and any measures you would recommend.'),
-  consultee('bude-ifca', 'Cornwall Inshore Fisheries and Conservation Authority (IFCA)', 'We would like your advice on any effect on fishing, potting boats launching from Bude, or bait digging near the outfall.'),
-  consultee('bude-he', 'Historic England (HE)', 'We would like your advice on the effect of the works on the listed Bude Canal sea lock and breakwater, and on the applicant’s protocol for finds.'),
+  consultee('bude-ne', 'Natural England', 'We would like your advice on whether the works are capable of affecting the Hartland Point to Tintagel Marine Conservation Zone, and on any measures you would recommend to avoid disturbing birds feeding on the tideline.'),
+  consultee('bude-ea', 'Environment Agency', 'We would like your advice on whether the works comply with the Water Framework Directive, based on the applicant’s WFD assessment, and on the risk to the Bude Summerleaze bathing water from pouring concrete on the beach.'),
+  consultee('bude-mca', 'Maritime and Coastguard Agency', 'We would like your advice on whether the works or the repaired outfall are a risk to navigation, and any measures you would recommend.'),
+  consultee('bude-ifca', 'Cornwall Inshore Fisheries and Conservation Authority', 'We would like your advice on any effect on fishing, potting boats launching from Bude, or bait digging near the outfall.'),
+  consultee('bude-he', 'Historic England', 'We would like your advice on the effect of the works on the listed Bude Canal sea lock and breakwater, and on the applicant’s protocol for finds.'),
   consultee('bude-harbour', 'Bude Harbour Authority', 'We would like your advice on whether the works and the use of the Summerleaze slipway will affect the safe use of the harbour.'),
   consultee('bude-cornwall', 'Cornwall Council'),
   consultee('bude-town', 'Bude-Stratton Town Council'),

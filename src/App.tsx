@@ -25,6 +25,7 @@ import ConsultationResponseRecord from './components/tasks/ConsultationResponseR
 import PublicCommentRecord from './components/tasks/PublicCommentRecord';
 import CommentThemeRecord from './components/tasks/CommentThemeRecord';
 import SummariseConsultationTask from './components/tasks/SummariseConsultationTask';
+import RecordDecisionTask from './components/tasks/RecordDecisionTask';
 import { TaskProvider } from './context/TaskContext';
 import caseEntity from './config/entities/case.json';
 import caseData from './mock-data/cases.json';
@@ -218,6 +219,14 @@ function App() {
                 element={
                   <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
                     <MarineCaseWrapper render={(id) => <SummariseConsultationTask caseId={id} />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/record-decision"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <RecordDecisionTask caseId={id} />} />
                   </Shell>
                 }
               />

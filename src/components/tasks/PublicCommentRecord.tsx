@@ -75,10 +75,10 @@ export default function PublicCommentRecord({ caseId }: Props) {
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Your position</Text>
         <Text block className={styles.desc}>
-          If this comment raises the same thing as other comments, choose a theme. You then
-          record one position on the theme, for all its comments.
+          If this comment is about the same topic as other comments, choose a theme. Otherwise,
+          record your position on this comment.
         </Text>
-        <TaskRow label="Choose a theme">
+        <TaskRow label="Choose a theme, if one applies">
           <RecordLookup
             value={theme?.name ?? ''}
             options={themes.map(t => t.name)}
@@ -92,7 +92,7 @@ export default function PublicCommentRecord({ caseId }: Props) {
         </TaskRow>
         {/* A Quick View form of the chosen theme: read-only, shown only when a
             theme is chosen, and it follows the lookup if the theme changes. */}
-        {theme && <TaskRow label="Position on this theme" locked top>
+        {theme && <TaskRow label="Position recorded on the theme" locked top>
           <TaskValue preWrap>{theme.position || 'Not added yet. Add it on the theme.'}</TaskValue>
         </TaskRow>}
         {!theme && <TaskRow label="What is your position on this comment?" required top>

@@ -98,8 +98,10 @@ export function commentReviewRows(caseId: string, c: CaseTasks, consultation: Co
       id: comment.id,
       name: comment.name,
       received: comment.received,
-      // A formula column in D365, so the grid can say so rather than leave it blank.
-      theme: c.consultationReview.themes.find(t => t.id === themeId)?.name ?? 'No theme',
+      // A formula column in D365: the theme's name, "No theme" once the comment
+      // has a position of its own, and empty (---) until then.
+      theme: c.consultationReview.themes.find(t => t.id === themeId)?.name
+        ?? (c.consultationReview.comments[comment.id]?.position?.trim() ? 'No theme' : ''),
       review: commentReviewed(c, comment.id) ? REVIEWED : NOT_REVIEWED,
     };
   });

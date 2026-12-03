@@ -68,14 +68,14 @@ const consultee = (id: string, organisation: string, notes = ''): ConsulteeRow =
 
 // The 8 consultees on the Consultation responses tab.
 export const HAYLING_CONSULTEES: ConsulteeRow[] = [
-  consultee('hayling-ne', 'Natural England (NE)', 'We would like your advice on whether the repairs are likely to have a significant effect on the Chichester and Langstone Harbours Special Protection Area. Tell us about any timing restrictions you would recommend to protect overwintering brent geese.'),
-  consultee('hayling-ea', 'Environment Agency (EA)', 'We would like your advice on whether the works comply with the Water Framework Directive, based on the applicant’s WFD assessment.'),
-  consultee('hayling-mmo', 'Portsmouth Marine Management Organisation (MMO) Coastal Office', 'We would like your advice on any local knowledge of the site, and on how the works could affect other users of the seafront.'),
-  consultee('hayling-mca', 'Maritime and Coastguard Agency (MCA)', 'We would like your advice on whether the rock armour at the end of groyne 19 needs to be marked or charted for navigation safety.'),
-  consultee('hayling-ifca', 'Southern Inshore Fisheries and Conservation Authority (IFCA)', 'We would like your advice on any effect on inshore fishing and shellfish beds near the site.'),
-  consultee('hayling-he', 'Historic England (HE)', 'We would like your advice on any heritage assets in the works area, and on the applicant’s protocol for finds.'),
+  consultee('hayling-ne', 'Natural England', 'We would like your advice on whether the repairs are likely to have a significant effect on the Chichester and Langstone Harbours Special Protection Area. Tell us about any timing restrictions you would recommend to protect overwintering brent geese.'),
+  consultee('hayling-ea', 'Environment Agency', 'We would like your advice on whether the works comply with the Water Framework Directive, based on the applicant’s WFD assessment.'),
+  consultee('hayling-mmo', 'Portsmouth Marine Management Organisation Coastal Office', 'We would like your advice on any local knowledge of the site, and on how the works could affect other users of the seafront.'),
+  consultee('hayling-mca', 'Maritime and Coastguard Agency', 'We would like your advice on whether the rock armour at the end of groyne 19 needs to be marked or charted for navigation safety.'),
+  consultee('hayling-ifca', 'Southern Inshore Fisheries and Conservation Authority', 'We would like your advice on any effect on inshore fishing and shellfish beds near the site.'),
+  consultee('hayling-he', 'Historic England', 'We would like your advice on any heritage assets in the works area, and on the applicant’s protocol for finds.'),
   consultee('hayling-havant', 'Havant Borough Council'),
-  consultee('hayling-rya', 'Royal Yachting Association (RYA)'),
+  consultee('hayling-rya', 'Royal Yachting Association'),
 ];
 
 export const HAYLING_CONSULTATION_PERIOD = '14 days';

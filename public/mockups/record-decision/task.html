@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record decision task</title>
+  <link rel="stylesheet" href="decision.css">
+  <link rel="stylesheet" href="scenarios.css">
+</head>
+<body>
+  <!-- Not part of the design: switches the scenario. -->
+  <form class="scenarios" id="scenarios" aria-label="Mockup controls">
+    <a class="scenarios-back" href="../index.html">Back to design explorations</a>
+    <div class="scenarios-groups">
+      <fieldset>
+        <legend>Applicant can respond to the summary</legend>
+        <label><input type="radio" name="scenario" value="cannot-start-yet" checked><span>Cannot start yet</span></label>
+        <label><input type="radio" name="scenario" value="commented"><span>To do – applicant commented</span></label>
+        <label><input type="radio" name="scenario" value="no-comments"><span>To do – no comments</span></label>
+        <label><input type="radio" name="scenario" value="did-not-respond"><span>To do – did not respond</span></label>
+        <label><input type="radio" name="scenario" value="done"><span>Done – granted</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Summary is a notification only</legend>
+        <label><input type="radio" name="scenario" value="notify-cannot-start-yet"><span>Cannot start yet</span></label>
+        <label><input type="radio" name="scenario" value="notify-to-do"><span>To do</span></label>
+      </fieldset>
+    </div>
+  </form>
+  <header>
+    <span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="brand">Dynamics 365 <span>|</span> Marine Applications System</div>
+    <div class="avatar" aria-label="Sam Evans">SE</div>
+  </header>
+  <div class="shell">
+    <aside aria-label="Application navigation, illustration only">
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">☰</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌂</span>Home</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">◷</span>Recent <span style="margin-left:auto">∨</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♧</span>Pinned <span style="margin-left:auto">∨</span></div>
+      <div class="nav-group">My work</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▦</span>Applications dashboard</div>
+      <div class="nav-group">Customers</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Organisations</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♙</span>Applicants</div>
+      <div class="nav-group">Service</div>
+      <div class="nav-item selected"><span class="nav-icon" aria-hidden="true">▣</span>Marine licence cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Exemption cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Coastal Operations Areas</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Marine Plan Areas</div>
+    </aside>
+    <main>
+      <div data-state="cannot-start-yet">
+      <div class="notification read-only" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span>You cannot start this task until the applicant responds to the consultation summary, or their deadline of 07/12/2026 passes.</span></div>
+      </div>
+      <div data-state="notify-cannot-start-yet" hidden>
+      <div class="notification read-only" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span>You cannot start this task until you complete the Summarise consultation task.</span></div>
+      </div>
+      <div class="commands" role="toolbar" aria-label="Task commands, illustration only">
+        <a class="command" href="../index.html" aria-label="Back to design explorations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg></a>
+        <button class="command" type="button" aria-label="Open in new window, illustration only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></button>
+        <span class="divider"></span>
+        <button class="command" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Save and close</button>
+      </div>
+      <section class="card record" aria-labelledby="title">
+        <h1 id="title">Record decision <span>- Saved</span></h1>
+        <div>Task</div>
+      </section>
+      <div data-state="cannot-start-yet">
+      <section class="card" aria-labelledby="response-cannot-start-yet">
+        <h2 id="response-cannot-start-yet">Applicant's response to the consultation summary</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Summary sent to applicant</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">30/11/2026</div></div></div>
+        <div class="row"><div class="label">Deadline for response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">07/12/2026</div></div></div>
+        <div class="row"><div class="label">Response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">Waiting for a response</div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="decision-cannot-start-yet">
+        <h2 id="decision-cannot-start-yet">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation and the applicant&#x27;s response.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap"></div></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value multiline" style="white-space:pre-wrap"></div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-cannot-start-yet">
+        <h2 id="complete-cannot-start-yet">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><input class="check" id="complete-field-cannot-start-yet" type="checkbox" disabled></div></div>
+      </section>
+      </div>
+      <div data-state="commented" hidden>
+      <section class="card" aria-labelledby="response-commented">
+        <h2 id="response-commented">Applicant's response to the consultation summary</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Summary sent to applicant</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">30/11/2026</div></div></div>
+        <div class="row"><div class="label">Deadline for response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">07/12/2026</div></div></div>
+        <div class="row"><div class="label">Response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">Responded with comments</div></div></div>
+        <div class="row"><div class="label">Date of response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">03/12/2026</div></div></div>
+        <div class="row"><div class="label">Applicant's comments</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value multiline" style="white-space:pre-wrap">Thank you for the summary.
+
+We will send the Environment Agency a pollution prevention plan by 14 December 2026. It will cover surface water, concrete and cement washout, refuelling, and where plant will be kept overnight, which is on the hardstanding above the beach.
+
+We accept the hours of 8am to 6pm on weekdays for the hydraulic breaker and will write to residents on Summerleaze Crescent before work starts.
+
+The site compound will be in the far corner of Summerleaze car park, away from the level spaces by the slipway. We will keep a fenced route to the Sea Pool open throughout.
+
+The repair does not change what is discharged after heavy rain. It replaces the broken concrete casing around the existing pipe.</div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="decision-commented">
+        <h2 id="decision-commented">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation and the applicant&#x27;s response.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"></div><div class="fields"><select class="choice" id="decision-field-commented" aria-label="What is your decision?"><option selected></option><option>Grant</option><option>Refuse</option></select></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"></div><div class="fields"><textarea class="text" id="reasons-field-commented" aria-label="Give the reasons for your decision"></textarea></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-commented">
+        <h2 id="complete-commented">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-commented" type="checkbox"></div></div>
+      </section>
+      </div>
+      <div data-state="no-comments" hidden>
+      <section class="card" aria-labelledby="response-no-comments">
+        <h2 id="response-no-comments">Applicant's response to the consultation summary</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Summary sent to applicant</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">30/11/2026</div></div></div>
+        <div class="row"><div class="label">Deadline for response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">07/12/2026</div></div></div>
+        <div class="row"><div class="label">Response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">Responded with no comments</div></div></div>
+        <div class="row"><div class="label">Date of response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">01/12/2026</div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="decision-no-comments">
+        <h2 id="decision-no-comments">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation and the applicant&#x27;s response.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"></div><div class="fields"><select class="choice" id="decision-field-no-comments" aria-label="What is your decision?"><option selected></option><option>Grant</option><option>Refuse</option></select></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"></div><div class="fields"><textarea class="text" id="reasons-field-no-comments" aria-label="Give the reasons for your decision"></textarea></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-no-comments">
+        <h2 id="complete-no-comments">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-no-comments" type="checkbox"></div></div>
+      </section>
+      </div>
+      <div data-state="did-not-respond" hidden>
+      <section class="card" aria-labelledby="response-did-not-respond">
+        <h2 id="response-did-not-respond">Applicant's response to the consultation summary</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Summary sent to applicant</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">30/11/2026</div></div></div>
+        <div class="row"><div class="label">Deadline for response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">07/12/2026</div></div></div>
+        <div class="row"><div class="label">Response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">Did not respond by the deadline</div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="decision-did-not-respond">
+        <h2 id="decision-did-not-respond">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation and the applicant&#x27;s response.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"></div><div class="fields"><select class="choice" id="decision-field-did-not-respond" aria-label="What is your decision?"><option selected></option><option>Grant</option><option>Refuse</option></select></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"></div><div class="fields"><textarea class="text" id="reasons-field-did-not-respond" aria-label="Give the reasons for your decision"></textarea></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-did-not-respond">
+        <h2 id="complete-did-not-respond">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-did-not-respond" type="checkbox"></div></div>
+      </section>
+      </div>
+      <div data-state="done" hidden>
+      <section class="card" aria-labelledby="response-done">
+        <h2 id="response-done">Applicant's response to the consultation summary</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Summary sent to applicant</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">30/11/2026</div></div></div>
+        <div class="row"><div class="label">Deadline for response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">07/12/2026</div></div></div>
+        <div class="row"><div class="label">Response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">Responded with comments</div></div></div>
+        <div class="row"><div class="label">Date of response</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap">03/12/2026</div></div></div>
+        <div class="row"><div class="label">Applicant's comments</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value multiline" style="white-space:pre-wrap">Thank you for the summary.
+
+We will send the Environment Agency a pollution prevention plan by 14 December 2026. It will cover surface water, concrete and cement washout, refuelling, and where plant will be kept overnight, which is on the hardstanding above the beach.
+
+We accept the hours of 8am to 6pm on weekdays for the hydraulic breaker and will write to residents on Summerleaze Crescent before work starts.
+
+The site compound will be in the far corner of Summerleaze car park, away from the level spaces by the slipway. We will keep a fenced route to the Sea Pool open throughout.
+
+The repair does not change what is discharged after heavy rain. It replaces the broken concrete casing around the existing pipe.</div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="decision-done">
+        <h2 id="decision-done">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation and the applicant&#x27;s response.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"><span class="req" aria-label="Required">*</span></div><div class="fields"><select class="choice" id="decision-field-done" aria-label="What is your decision?"><option></option><option selected>Grant</option><option>Refuse</option></select></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"><span class="req" aria-label="Required">*</span></div><div class="fields"><textarea class="text" id="reasons-field-done" aria-label="Give the reasons for your decision">The Environment Agency&#x27;s objection is resolved by the applicant&#x27;s commitment to a pollution prevention plan, which will be a condition. Natural England, the MCA, Historic England and Bude Harbour Authority have no objection, subject to conditions.
+
+The applicant has accepted the limit on working hours and confirmed the compound location and a route to the Sea Pool, which addresses the main public concerns. The work is needed to repair a damaged outfall and is consistent with the South West Marine Plan.</textarea></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-done">
+        <h2 id="complete-done">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-done" type="checkbox" checked></div></div>
+      </section>
+      </div>
+      <div data-state="notify-cannot-start-yet" hidden>
+      <section class="card" aria-labelledby="decision-notify-cannot-start-yet">
+        <h2 id="decision-notify-cannot-start-yet">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap"></div></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value multiline" style="white-space:pre-wrap"></div></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-notify-cannot-start-yet">
+        <h2 id="complete-notify-cannot-start-yet">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><input class="check" id="complete-field-notify-cannot-start-yet" type="checkbox" disabled></div></div>
+      </section>
+      </div>
+      <div data-state="notify-to-do" hidden>
+      <section class="card" aria-labelledby="decision-notify-to-do">
+        <h2 id="decision-notify-to-do">Your decision</h2>
+        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation.</p>
+        <div class="stack">
+        <div class="row"><div class="label">What is your decision?</div><div class="deco"></div><div class="fields"><select class="choice" id="decision-field-notify-to-do" aria-label="What is your decision?"><option selected></option><option>Grant</option><option>Refuse</option></select></div></div>
+        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"></div><div class="fields"><textarea class="text" id="reasons-field-notify-to-do" aria-label="Give the reasons for your decision"></textarea></div></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="complete-notify-to-do">
+        <h2 id="complete-notify-to-do">Complete task</h2>
+        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-notify-to-do" type="checkbox"></div></div>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script src="decision.js"></script>
+</body>
+</html>

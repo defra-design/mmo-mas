@@ -224,6 +224,16 @@ export interface ConsultationSummaryForm {
   sentOn: string;
 }
 
+// Record decision: grant or refuse, with the reasons. Completed → Done, and the
+// task is read-only from then on.
+export interface DecisionForm {
+  decision: string;
+  reasons: string;
+  completed: boolean;
+  /** ISO date the decision was recorded, on completing the task. */
+  recordedOn: string;
+}
+
 // Today, in the out-of-the-box D365 format (DD/MM/YYYY).
 function today() {
   const d = new Date();
@@ -246,6 +256,7 @@ export interface CaseState {
   publicNoticeEvidenceResubmissionMeta: PublicNoticeEvidenceResubmissionMeta;
   consultationReview: ConsultationReview;
   consultationSummaryForm: ConsultationSummaryForm;
+  decisionForm: DecisionForm;
   saved: SavedState;
 }
 
@@ -341,6 +352,7 @@ function normaliseCase(caseId: string, saved: Partial<CaseState> | undefined): C
       completed: saved?.consultationReview?.completed ?? seed.consultationReview.completed,
     },
     consultationSummaryForm: { ...seed.consultationSummaryForm, ...saved?.consultationSummaryForm },
+    decisionForm: { ...seed.decisionForm, ...saved?.decisionForm },
     saved: { ...seed.saved, ...saved?.saved },
   };
 }
@@ -426,6 +438,7 @@ export interface CaseTasks extends CaseState {
   saveTheme: (theme: ConsultationTheme) => void;
   removeThemes: (themeIds: string[]) => void;
   saveConsultationSummary: (form: ConsultationSummaryForm) => void;
+  saveDecision: (form: DecisionForm) => void;
   setConsultationReviewCompleted: (completed: boolean) => void;
   completeSiteCheck: () => void;
   completeWfd: () => void;
@@ -708,6 +721,7 @@ export function useCaseTasks(caseId: string): CaseTasks {
       } })),
 
     saveConsultationSummary: form => update(() => ({ consultationSummaryForm: form })),
+    saveDecision: form => update(() => ({ decisionForm: form })),
     setConsultationReviewCompleted: completed =>
       update(c => ({ consultationReview: { ...c.consultationReview, completed } })),
 

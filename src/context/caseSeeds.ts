@@ -70,6 +70,7 @@ export function blankCase(): CaseState {
     publicNoticeEvidenceResubmissionMeta: { reviews: noReview() },
     consultationReview: { responses: {}, responseActions: {}, comments: {}, themes: [], completed: false },
     consultationSummaryForm: { summary: '', completed: false, sentOn: '' },
+    decisionForm: { decision: '', reasons: '', completed: false, recordedOn: '' },
     saved: {
       siteCheck: true,
       wfdAssessment: true,
