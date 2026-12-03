@@ -13,7 +13,7 @@ around what you actually **see on screen**: for each piece of the UI, where it's
 ## Contents
 
 - [Running it](#running-it)
-- [Hosting & access](#hosting--access-no-password)
+- [Hosting & access](#hosting--access-password)
 - [The two journeys](#the-two-journeys)
 - [Big picture: the app shell](#big-picture-the-app-shell)
 - [Routes](#routes)
@@ -38,19 +38,24 @@ npm run lint     # eslint
 
 ---
 
-## Hosting & access (no password)
+## Hosting & access (password)
 
 The deployed prototype is served by **`server.js`** (a small Express server, started via the
 `Procfile`). It serves the built `dist/` folder with an SPA fallback so client-side routes work.
 
-- **There is no authentication.** Anyone with the URL can open the prototype — this is
-  deliberate so usability-test participants aren't blocked.
-- **History:** the server used to sit behind **HTTP Basic Auth**, with the password read from
-  a `PASSWORD` env/config var. That gate was removed because the password prompt
-  ("Authentication required") was stopping test participants from getting in. The
-  password-checking code is gone from `server.js`; the `PASSWORD` env var is now ignored.
-- If you ever need to lock it down again (e.g. before it holds anything sensitive), restore a
-  Basic Auth middleware in `server.js` — but remember to share the credentials with testers.
+- **It needs a password.** All Defra prototypes must be behind one. The password is the
+  Heroku config var **`PASSWORD`**, the same one Prototype Kit prototypes use.
+- **How it works:** `server/passwordGate.js` sends anyone without the password to a simple
+  password page (`server/password.html`), like the GOV.UK Prototype Kit does. Once they enter
+  it, a cookie lets that browser in for 30 days and they land on the page they first asked
+  for, so deep links sent to testers still work. It covers the live app, the frozen
+  iterations, the design explorations and the CDP iframe pages.
+- **Why not Basic Auth:** the prototype used to use the browser's own sign-in pop-up (HTTP
+  Basic Auth). Some corporate networks and browsers block that pop-up, which stopped internal
+  testers getting in, so it was removed. A normal page and form avoids the problem.
+- **Locally** (`npm run dev`, or `npm start` without `PASSWORD`) there is no password. To try
+  the password page, run `npm run build`, then `PASSWORD=anything npm start`.
+- Changing `PASSWORD` on Heroku signs everyone out, as the cookie holds a hash of it.
 
 ---
 

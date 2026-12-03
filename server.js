@@ -1,11 +1,11 @@
 // Production server for the MAS prototype.
-// Serves the built static app from dist/. The app is open — there is no
-// authentication, so usability-test participants can reach it with just the URL.
-// (HTTP Basic Auth was removed because the password gate was blocking testers.)
+// Serves the built static app from dist/ behind a password page (see
+// server/passwordGate.js). The password is the Heroku config var PASSWORD.
 
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import passwordGate from './server/passwordGate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, 'dist');
@@ -16,6 +16,9 @@ const snapshotsDir = path.join(__dirname, 'snapshots');
 const port = process.env.PORT || 3000;
 
 const app = express();
+
+// Everything below, including the frozen iterations, needs the password.
+app.use(passwordGate(process.env.PASSWORD));
 
 // A frozen iteration's own front page (/iteration-N/) is the landing page as
 // it was then, which hides the later iterations. Its "Back to prototype index"
