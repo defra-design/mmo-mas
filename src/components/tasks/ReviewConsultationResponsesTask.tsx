@@ -124,8 +124,8 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
         <Card className={styles.sectionCard}>
           <Text block className={styles.sectionHeading}>Public comment themes</Text>
           <Body1 block className={styles.intro}>
-            Use a theme for comments about the same topic, such as noise or parking. You record
-            one position on the theme, and it covers every comment under it.
+            Use a theme for comments about the same topic. You record one position on the theme,
+            and it covers every comment under it.
           </Body1>
           <RecordSubgrid
             label="Public comment themes"
