@@ -46,11 +46,11 @@ export default function PublicCommentRecord({ caseId }: Props) {
   }
 
   const change = (next: typeof draft) => { setDraft(next); setDirty(true); setError(false); };
-  // A comment under a theme is reviewed through the theme, so it has no response
-  // of its own.
+  // A comment under a theme is reviewed through the theme, so it has no position
+  // of its own: only an optional one on anything the theme does not cover.
   const save = () => {
     if (!theme && !draft.position.trim()) return setError(true);
-    c.saveCommentReview(commentId, theme ? { ...draft, position: '' } : draft);
+    c.saveCommentReview(commentId, theme ? { ...draft, position: '' } : { ...draft, extra: '' });
     navigate(taskUrl);
   };
 
@@ -94,6 +94,9 @@ export default function PublicCommentRecord({ caseId }: Props) {
             theme is chosen, and it follows the lookup if the theme changes. */}
         {theme && <TaskRow label="Position recorded on the theme" locked top>
           <TaskValue preWrap>{theme.position || 'Not added yet. Add it on the theme.'}</TaskValue>
+        </TaskRow>}
+        {theme && <TaskRow label="Your position on anything the theme does not cover" top>
+          <TaskTextarea value={draft.extra ?? ''} onChange={value => change({ ...draft, extra: value })} />
         </TaskRow>}
         {!theme && <TaskRow label="What is your position on this comment?" required top>
           <TaskTextarea

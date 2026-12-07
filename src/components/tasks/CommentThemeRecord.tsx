@@ -18,6 +18,7 @@ import { commentReviewRows } from '../../utils/consultationReview';
 import { notificationMessage, requiredMessage } from '../../utils/validationMessages';
 
 const NAME_FIELD = 'Theme name';
+const POSITION_FIELD = 'What is your position on the comments in this theme';
 
 type Props = { caseId: string };
 
@@ -29,7 +30,7 @@ export default function CommentThemeRecord({ caseId }: Props) {
   const existing = c.consultationReview.themes.find(t => t.id === themeId);
   const [draft, setDraft] = useState(existing ?? { id: crypto.randomUUID(), name: '', position: '' });
   const [dirty, setDirty] = useState(false);
-  const [error, setError] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
   const taskUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}/tasks/review-consultation-responses`;
   const consultation = consultationFor(caseId, c);
   const comments = consultation
@@ -39,19 +40,23 @@ export default function CommentThemeRecord({ caseId }: Props) {
   const change = (field: 'name' | 'position', value: string) => {
     setDraft({ ...draft, [field]: value });
     setDirty(true);
-    if (field === 'name') setError(false);
+    setErrors(errors.filter(e => e !== (field === 'name' ? NAME_FIELD : POSITION_FIELD)));
   };
   // A new theme needs only its name, so comments can be grouped before the
-  // caseworker decides how to respond.
+  // caseworker decides how to respond. The position is required once the theme
+  // has comments (a business rule on the form).
+  const positionRequired = comments.length > 0;
   const save = () => {
-    if (!draft.name.trim()) return setError(true);
+    const missing = [!draft.name.trim() && NAME_FIELD, positionRequired && !draft.position.trim() && POSITION_FIELD]
+      .filter((f): f is string => Boolean(f));
+    if (missing.length) return setErrors(missing);
     c.saveTheme(draft);
     navigate(taskUrl);
   };
 
   return (
     <div className={styles.page}>
-      {error && <FormNotification level="error">{notificationMessage([NAME_FIELD])}</FormNotification>}
+      {errors.length > 0 && <FormNotification level="error">{notificationMessage(errors)}</FormNotification>}
       <FormCommandBar backTo={taskUrl} saveLabel="Save and close" onSave={save} />
 
       <Card className={styles.headerCard}>
@@ -65,15 +70,16 @@ export default function CommentThemeRecord({ caseId }: Props) {
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Your position</Text>
         <Text block className={styles.desc}>
-          Your position covers every comment in this theme. You can add it once you've grouped
+          Your position covers every comment in this theme. You can record it once you've added
           the comments.
         </Text>
         <TaskRow label={NAME_FIELD} required>
           <TaskTextInput value={draft.name} onChange={value => change('name', value)}
-            error={error ? requiredMessage(NAME_FIELD) : undefined} />
+            error={errors.includes(NAME_FIELD) ? requiredMessage(NAME_FIELD) : undefined} />
         </TaskRow>
-        <TaskRow label="What is your position on the comments in this theme?" top>
-          <TaskTextarea value={draft.position} onChange={value => change('position', value)} />
+        <TaskRow label={`${POSITION_FIELD}?`} required={positionRequired} top>
+          <TaskTextarea value={draft.position} onChange={value => change('position', value)}
+            error={errors.includes(POSITION_FIELD) ? requiredMessage(POSITION_FIELD) : undefined} />
         </TaskRow>
       </Card>
 

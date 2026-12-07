@@ -200,6 +200,8 @@ export interface CommentReview {
   position: string;
   /** The Public comment theme it's grouped under, or ''. */
   themeId: string;
+  /** With a theme: the position on anything the theme does not cover. */
+  extra?: string;
 }
 export interface ConsultationTheme {
   id: string;
@@ -697,7 +699,7 @@ export function useCaseTasks(caseId: string): CaseTasks {
     setCommentsTheme: (commentIds, themeId) =>
       update(c => {
         const comments = { ...c.consultationReview.comments };
-        commentIds.forEach(id => { comments[id] = { position: comments[id]?.position ?? '', themeId }; });
+        commentIds.forEach(id => { comments[id] = { ...comments[id], position: comments[id]?.position ?? '', themeId }; });
         return { consultationReview: { ...c.consultationReview, comments } };
       }),
 

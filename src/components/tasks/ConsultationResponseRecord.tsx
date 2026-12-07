@@ -18,8 +18,8 @@ import { consultationFor, showDate } from '../../utils/consultationCase';
 import { responseFor } from '../../utils/consultationResponses';
 import { notificationMessage, requiredMessage } from '../../utils/validationMessages';
 
-const FIELD_NAME = 'What is your position on this advice';
-const ACTION_FIELD = 'Will this advice need a condition or advisory';
+const FIELD_NAME = 'What is your position on this response';
+const ACTION_FIELD = 'Will this response need a condition or an advisory';
 // A single Choice with a Both option, as on Who needs to be told about this
 // application, rather than a multi-select: it keeps Neither from being picked
 // alongside the others without any form script.
@@ -72,7 +72,7 @@ export default function ConsultationResponseRecord({ caseId }: Props) {
 
       <Card className={styles.headerCard}>
         <Title3>{consultee.organisation}<span className={styles.savedLabel}>- {dirty ? 'Unsaved' : 'Saved'}</span></Title3>
-        <div><Body1>Consultee</Body1></div>
+        <div><Body1>Consultee response</Body1></div>
       </Card>
 
       <Card className={styles.sectionCard}>
@@ -99,18 +99,18 @@ export default function ConsultationResponseRecord({ caseId }: Props) {
       {responded && <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Your position</Text>
         <Text block className={styles.desc}>
-          Say whether you agree with this advice and why. If you disagree, contact the consultee
-          before you record your position. This is part of the case record and will be used to
-          write the consultation summary. You'll write any conditions and advisories later.
+          Say whether you agree with this response and why. If you disagree, contact the consultee
+          before you record your position. Your position is part of the case record and you'll use
+          it to write the consultation summary. You'll write any conditions and advisories later.
         </Text>
-        <TaskRow label="What is your position on this advice?" required top>
+        <TaskRow label={`${FIELD_NAME}?`} required top>
           <TaskTextarea
             value={position}
             onChange={value => { setPosition(value); setDirty(true); setErrors(errors.filter(e => e !== FIELD_NAME)); }}
             error={errors.includes(FIELD_NAME) ? requiredMessage(FIELD_NAME) : undefined}
           />
         </TaskRow>
-        <TaskRow label="Will this advice need a condition or advisory?" required>
+        <TaskRow label={`${ACTION_FIELD}?`} required>
           <TaskChoice
             value={action}
             options={actionOptions}
