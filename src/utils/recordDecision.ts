@@ -1,15 +1,17 @@
 // src/utils/recordDecision.ts
 // The applicant's response to the consultation summary, and the Record decision
-// task's status. The response arrives from CDP: the applicant has a deadline
-// (assumed to be 7 days from sending, still to be confirmed by the BA) to
-// comment or say they have no comments. In D365 a flow would set the task
-// status once the response arrives or the deadline passes.
+// task's status. The response arrives from CDP. The caseworker gives the
+// applicant 7, 14 or 21 days to comment or say they have no comments, chosen when
+// sending the summary (7 by default), and can extend that closing date as often
+// as needed. In D365 a flow would set the task status once the response arrives
+// or the closing date passes.
 import type { CaseTasks, TaskStatus } from '../context/TaskContext';
-import { addDays, isoDate } from './consultationCase';
+import { addDays, currentClosingDate, isoDate } from './consultationCase';
+import type { Consultation } from './consultationCase';
 import { applicationFor } from './cases';
 import type { Application } from './cases';
 
-export const RESPONSE_DAYS = 7;
+export const RESPONSE_PERIODS = ['7 days', '14 days', '21 days'];
 
 export const DECISION_OPTIONS = ['Grant', 'Refuse'];
 
@@ -26,10 +28,22 @@ const responses: Partial<Record<Application, string>> = {
   hayling: '',
 };
 
+/** The applicant's closing date once the summary has been sent: the same shape
+ * as a consultation, starting on the day it was sent. */
+export function applicantDeadlineFor(caseId: string, c: CaseTasks): Consultation | undefined {
+  const { sentOn, responseDays } = c.consultationSummaryForm;
+  if (!sentOn) return undefined;
+  const periodDays = parseInt(responseDays, 10) || 7;
+  const originalClosing = addDays(sentOn, periodDays);
+  const extensions = c.applicantExtensions[caseId] ?? [];
+  return { started: sentOn, periodDays, originalClosing, extensions, closing: currentClosingDate(extensions, originalClosing) };
+}
+
 export function applicantResponseFor(caseId: string, c: CaseTasks): ApplicantResponse | undefined {
   const { sentOn } = c.consultationSummaryForm;
-  if (!sentOn) return undefined;
-  const deadline = addDays(sentOn, RESPONSE_DAYS);
+  const dates = applicantDeadlineFor(caseId, c);
+  if (!dates) return undefined;
+  const deadline = dates.closing;
   const comment = responses[applicationFor(caseId)];
   if (comment !== undefined) return { status: 'Responded', deadline, received: sentOn, comment };
   return isoDate(new Date()) > deadline

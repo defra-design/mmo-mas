@@ -8,6 +8,10 @@
 // A Two Options checkbox marks the task complete, as on Public register: ticked
 // and saved, the task is Done and a flow sends the summary to the applicant.
 // From then on the task opens read-only, as the summary has gone.
+// First, the caseworker chooses how long the applicant has to respond:
+// 7, 14 or 21 days (the Consultation period field, reused, with no default). They
+// can extend it afterwards on Extend time to respond to consultation summary. It sits above the
+// summary, as on Prepare for consultation, so the closing date can go in it.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Body1, Card, Checkbox, Text, Title3, makeStyles, tokens } from '@fluentui/react-components';
@@ -15,15 +19,19 @@ import FormCommandBar from '../FormCommandBar';
 import FormNotification from '../FormNotification';
 import TaskRow from './TaskRow';
 import TaskTextarea from './TaskTextarea';
+import TaskValue from './TaskValue';
+import ConsultationPeriodSection from './ConsultationPeriodSection';
 import TaskFieldLabel from './TaskFieldLabel';
 import FieldDecorations from './FieldDecorations';
 import { useConsultationFormStyles } from './consultationFormStyles';
 import { useCaseTasks } from '../../context/TaskContext';
-import { consultationFor, isoDate, showDate } from '../../utils/consultationCase';
+import { addDays, consultationFor, isoDate, showDate } from '../../utils/consultationCase';
+import { RESPONSE_PERIODS, applicantDeadlineFor } from '../../utils/recordDecision';
 import { compiledPositions, summariseConsultationStatus } from '../../utils/consultationReview';
 import { notificationMessage, requiredMessage } from '../../utils/validationMessages';
 
 const FIELD_NAME = 'Consultation summary';
+const DAYS_LABEL = 'Days for the applicant to respond';
 const COMPLETE_LABEL = 'Select to mark the task as complete';
 const ROWS = 22;
 
@@ -51,23 +59,27 @@ export default function SummariseConsultationTask({ caseId }: Props) {
   const sent = saved.completed;
   const locked = cannotStart || sent;
   const [summary, setSummary] = useState(saved.summary);
+  const [responseDays, setResponseDays] = useState(saved.responseDays);
   const [completed, setCompleted] = useState(saved.completed);
   const [dirty, setDirty] = useState(false);
-  const [error, setError] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
   const caseUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}`;
 
   // The summary is only required to send it, so a draft can be saved part-way.
   const save = () => {
     if (!locked) {
-      if (completed && !summary.trim()) return setError(true);
-      c.saveConsultationSummary({ summary, completed, sentOn: completed ? isoDate(new Date()) : '' });
+      const missing = completed
+        ? [!summary.trim() && FIELD_NAME, !responseDays && DAYS_LABEL].filter((f): f is string => Boolean(f))
+        : [];
+      if (missing.length) return setErrors(missing);
+      c.saveConsultationSummary({ summary, responseDays, completed, sentOn: completed ? isoDate(new Date()) : '' });
     }
     navigate(caseUrl);
   };
 
   return (
     <div className={styles.page}>
-      {error && <FormNotification level="error">{notificationMessage([FIELD_NAME])}</FormNotification>}
+      {errors.length > 0 && <FormNotification level="error">{notificationMessage(errors)}</FormNotification>}
       {cannotStart && <FormNotification level="read-only">
         You cannot start this task until you complete the Review consultation responses task.
       </FormNotification>}
@@ -80,6 +92,23 @@ export default function SummariseConsultationTask({ caseId }: Props) {
         <Title3>Summarise consultation<span className={styles.savedLabel}>- {dirty ? 'Unsaved' : 'Saved'}</span></Title3>
         <div><Body1>Task</Body1></div>
       </Card>
+
+      <ConsultationPeriodSection
+        heading="Time to respond"
+        label={DAYS_LABEL}
+        options={RESPONSE_PERIODS}
+        value={responseDays}
+        locked={locked}
+        required={completed}
+        error={errors.includes(DAYS_LABEL) ? requiredMessage(DAYS_LABEL) : undefined}
+        onSelect={value => { setResponseDays(value); setDirty(true); setErrors([]); }}
+      >
+        <TaskRow label="Summary response closing date" locked>
+          <TaskValue>{sent
+            ? showDate(applicantDeadlineFor(caseId, c)?.closing ?? '')
+            : parseInt(responseDays, 10) ? showDate(addDays(isoDate(new Date()), parseInt(responseDays, 10))) : ''}</TaskValue>
+        </TaskRow>
+      </ConsultationPeriodSection>
 
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Summary for the applicant</Text>
@@ -105,8 +134,8 @@ export default function SummariseConsultationTask({ caseId }: Props) {
                   value={summary}
                   rows={ROWS}
                   locked={locked}
-                  onChange={value => { setSummary(value); setDirty(true); setError(false); }}
-                  error={error ? requiredMessage(FIELD_NAME) : undefined}
+                  onChange={value => { setSummary(value); setDirty(true); setErrors([]); }}
+                  error={errors.includes(FIELD_NAME) ? requiredMessage(FIELD_NAME) : undefined}
                 />
               </div>
             </div>}
@@ -120,7 +149,7 @@ export default function SummariseConsultationTask({ caseId }: Props) {
             aria-label={COMPLETE_LABEL}
             checked={completed}
             disabled={locked}
-            onChange={(_, data) => { setCompleted(Boolean(data.checked)); setDirty(true); setError(false); }}
+            onChange={(_, data) => { setCompleted(Boolean(data.checked)); setDirty(true); setErrors([]); }}
           />
         </TaskRow>
       </Card>

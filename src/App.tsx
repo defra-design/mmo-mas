@@ -223,6 +223,22 @@ function App() {
                 }
               />
               <Route
+                path="/receive-assess/cases/:caseId/tasks/extend-summary-response-time"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <ExtendClosingDateTask caseId={id} kind="applicant" />} />
+                  </Shell>
+                }
+              />
+              <Route
+                path="/receive-assess/cases/:caseId/tasks/extend-summary-response-time/extensions/:extensionId"
+                element={
+                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
+                    <MarineCaseWrapper render={(id) => <ConsultationExtensionRecord caseId={id} kind="applicant" />} />
+                  </Shell>
+                }
+              />
+              <Route
                 path="/receive-assess/cases/:caseId/tasks/record-decision"
                 element={
                   <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">

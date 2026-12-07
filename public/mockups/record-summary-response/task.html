@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record response to consultation summary task</title>
+  <link rel="stylesheet" href="../record-decision/decision.css">
+  <link rel="stylesheet" href="../record-decision/scenarios.css">
+  <style>
+    /* Task list and date field, only on this mockup. */
+    main { padding-top: 12px; }
+    table { width: 100%; min-width: 600px; border-collapse: collapse; table-layout: fixed; }
+    th, td { text-align: left; border-bottom: 1px solid #e1dfdd; height: 44px; padding: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    th { font-weight: 600; }
+    td { color: #605e5c; }
+    .record-link { color: #0078d4; }
+    tr.new td { background: #eff6fc; }
+    .text.date { min-height: 32px; flex: 0 1 220px; }
+    .intro { color: #605e5c; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <!-- Not part of the design: switches the scenario. -->
+  <form class="scenarios" id="scenarios" aria-label="Mockup controls">
+    <a class="scenarios-back" href="../index.html">Back to design explorations</a>
+    <div class="scenarios-groups">
+      <fieldset>
+        <legend>Option 1: appears after the closing date</legend>
+        <label><input type="radio" name="scenario" value="before-list" checked><span>Task list, before the closing date</span></label>
+        <label><input type="radio" name="scenario" value="after-list"><span>Task list, after the closing date</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Option 2: appears when the summary is sent</legend>
+        <label><input type="radio" name="scenario" value="sent-list"><span>Task list, before the closing date</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>The task</legend>
+        <label><input type="radio" name="scenario" value="to-do"><span>Task</span></label>
+      </fieldset>
+    </div>
+  </form>
+  <header>
+    <span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="brand">Dynamics 365 <span>|</span> Marine Applications System</div>
+    <div class="avatar" aria-label="Sam Evans">SE</div>
+  </header>
+  <div class="shell">
+    <aside aria-label="Application navigation, illustration only">
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">☰</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌂</span>Home</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">◷</span>Recent <span style="margin-left:auto">∨</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♧</span>Pinned <span style="margin-left:auto">∨</span></div>
+      <div class="nav-group">My work</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▦</span>Applications dashboard</div>
+      <div class="nav-group">Customers</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Organisations</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♙</span>Applicants</div>
+      <div class="nav-group">Service</div>
+      <div class="nav-item selected"><span class="nav-icon" aria-hidden="true">▣</span>Marine licence cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Exemption cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Coastal Operations Areas</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Marine Plan Areas</div>
+    </aside>
+    <main>
+      <div data-state="sent-list" hidden>
+      <section class="card" aria-labelledby="tasks-sent-list">
+        <h2 id="tasks-sent-list">Tasks</h2>
+        <table aria-label="Tasks"><colgroup><col style="width:70%"><col style="width:30%"></colgroup><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody><tr><td class="record-link">Site check</td><td>Done</td></tr><tr><td class="record-link">Water Framework Directive</td><td>Done</td></tr><tr><td class="record-link">Withholding information</td><td>Done</td></tr><tr><td class="record-link">Public notice</td><td>Done</td></tr><tr><td class="record-link">Prepare for consultation</td><td>Done</td></tr><tr><td class="record-link">Start consultation</td><td>Done</td></tr><tr><td class="record-link">Review consultation responses</td><td>Done</td></tr><tr><td class="record-link">Extend consultee closing date</td><td>Optional</td></tr><tr><td class="record-link">Summarise consultation</td><td>Done</td></tr><tr><td class="record-link">Extend time to respond to consultation summary</td><td>Optional</td></tr><tr class="new"><td class="record-link">Record response to consultation summary</td><td>Optional</td></tr><tr><td class="record-link">Record decision</td><td>Cannot start yet</td></tr></tbody></table>
+      </section>
+      </div>
+      <div data-state="before-list">
+      <section class="card" aria-labelledby="tasks-before-list">
+        <h2 id="tasks-before-list">Tasks</h2>
+        <table aria-label="Tasks"><colgroup><col style="width:70%"><col style="width:30%"></colgroup><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody><tr><td class="record-link">Site check</td><td>Done</td></tr><tr><td class="record-link">Water Framework Directive</td><td>Done</td></tr><tr><td class="record-link">Withholding information</td><td>Done</td></tr><tr><td class="record-link">Public notice</td><td>Done</td></tr><tr><td class="record-link">Prepare for consultation</td><td>Done</td></tr><tr><td class="record-link">Start consultation</td><td>Done</td></tr><tr><td class="record-link">Review consultation responses</td><td>Done</td></tr><tr><td class="record-link">Extend consultee closing date</td><td>Optional</td></tr><tr><td class="record-link">Summarise consultation</td><td>Done</td></tr><tr><td class="record-link">Extend time to respond to consultation summary</td><td>Optional</td></tr><tr><td class="record-link">Record decision</td><td>Cannot start yet</td></tr></tbody></table>
+      </section>
+      </div>
+      <div data-state="after-list" hidden>
+      <section class="card" aria-labelledby="tasks-after-list">
+        <h2 id="tasks-after-list">Tasks</h2>
+        <table aria-label="Tasks"><colgroup><col style="width:70%"><col style="width:30%"></colgroup><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody><tr><td class="record-link">Site check</td><td>Done</td></tr><tr><td class="record-link">Water Framework Directive</td><td>Done</td></tr><tr><td class="record-link">Withholding information</td><td>Done</td></tr><tr><td class="record-link">Public notice</td><td>Done</td></tr><tr><td class="record-link">Prepare for consultation</td><td>Done</td></tr><tr><td class="record-link">Start consultation</td><td>Done</td></tr><tr><td class="record-link">Review consultation responses</td><td>Done</td></tr><tr><td class="record-link">Extend consultee closing date</td><td>Optional</td></tr><tr><td class="record-link">Summarise consultation</td><td>Done</td></tr><tr><td class="record-link">Extend time to respond to consultation summary</td><td>Optional</td></tr><tr class="new"><td class="record-link">Record response to consultation summary</td><td>Optional</td></tr><tr><td class="record-link">Record decision</td><td>To do</td></tr></tbody></table>
+      </section>
+      </div>
+      <div data-state="to-do" hidden>
+      <div class="commands" role="toolbar" aria-label="Task commands, illustration only">
+        <a class="command" href="../index.html" aria-label="Back to design explorations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg></a>
+        <button class="command" type="button" aria-label="Open in new window, illustration only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></button>
+        <span class="divider"></span>
+        <button class="command" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Save and close</button>
+      </div>
+      <section class="card record" aria-labelledby="title-to-do">
+        <h1 id="title-to-do">Record response to consultation summary <span>- Saved</span></h1>
+        <div>Task</div>
+      </section>
+      <section class="card" aria-labelledby="response-to-do">
+        <h2 id="response-to-do">Response to the consultation summary</h2>
+        <p class="intro">Use this if the applicant responds another way, such as by email, or after the closing date. You must take their response into account if it arrives before the decision is issued.</p>
+        <div class="stack">
+        <div class="row"><div class="label">Summary response closing date</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value">07/12/2026</div></div></div>
+        <div class="row"><label class="label" for="received-to-do">Date received</label><div class="deco"><span class="req" aria-label="Required">*</span></div><div class="fields"><input class="text date" id="received-to-do" type="date" value=""></div></div>
+        <div class="row"><label class="label" for="text-to-do">Applicant's response</label><div class="deco"><span class="req" aria-label="Required">*</span></div><div class="fields"><textarea class="text" id="text-to-do"></textarea></div></div>
+        </div>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script src="../record-decision/decision.js"></script>
+</body>
+</html>

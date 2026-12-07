@@ -1,6 +1,6 @@
 // Read-only subgrid of the case's Consultation extension records, on the Extend
-// consultee closing date task. Configured without a select column, like the
-// Tasks subgrid: extensions can't be removed, as each one has already moved the
+// consultee closing date and Extend time to respond to consultation summary
+// tasks. Configured without a select column, like the Tasks subgrid: extensions can't be removed, as each one has already moved the
 // closing date. Its command bar only has Add extension. Date extended is the
 // primary column, so its link (or a double-click on the row) opens the extension
 // read-only. Reason has no width, so it takes the spare space and is cut off
@@ -17,6 +17,7 @@ import type { ColumnFilter } from '../GridColumnMenu';
 import TruncatedCell from '../TruncatedCell';
 import { useSubgridStyles } from '../subgridStyles';
 import { showDate } from '../../utils/consultationCase';
+import type { ExtensionKind } from '../../utils/closingDateExtensions';
 
 export type ExtensionGridRow = { id: string; dateExtended: string; days: number; newClosingDate: string; reason: string };
 type Key = 'dateExtended' | 'days' | 'newClosingDate' | 'reason';
@@ -33,10 +34,11 @@ const text = (row: ExtensionGridRow, key: Key) =>
 // Newest first, as the extension that set today's closing date matters most.
 const defaultView: View = { sort: { key: 'dateExtended', dir: 'desc' }, filters: {} };
 
-const storageKey = (caseId: string) => `mas-grid-view:extensions:${caseId}`;
-function loadView(caseId: string): View {
+const storageKey = (caseId: string, kind: ExtensionKind) =>
+  `mas-grid-view:${kind === 'applicant' ? 'applicant-extensions' : 'extensions'}:${caseId}`;
+function loadView(caseId: string, kind: ExtensionKind): View {
   try {
-    const saved = sessionStorage.getItem(storageKey(caseId));
+    const saved = sessionStorage.getItem(storageKey(caseId, kind));
     return saved ? { ...defaultView, ...JSON.parse(saved) } : defaultView;
   } catch {
     return defaultView;
@@ -60,19 +62,25 @@ const useStyles = makeStyles({
   footer: { paddingTop: tokens.spacingVerticalM, color: '#605e5c' },
 });
 
-type Props = { caseId: string; rows: ExtensionGridRow[]; onAdd: () => void; onOpen: (id: string) => void };
+type Props = {
+  caseId: string;
+  kind: ExtensionKind;
+  rows: ExtensionGridRow[];
+  onAdd: () => void;
+  onOpen: (id: string) => void;
+};
 
-export default function ExtensionsGrid({ caseId, rows, onAdd, onOpen }: Props) {
+export default function ExtensionsGrid({ caseId, kind, rows, onAdd, onOpen }: Props) {
   const styles = useStyles();
   const grid = useSubgridStyles();
-  const [view, setView] = useState(() => loadView(caseId));
+  const [view, setView] = useState(() => loadView(caseId, kind));
   useEffect(() => {
     try {
-      sessionStorage.setItem(storageKey(caseId), JSON.stringify(view));
+      sessionStorage.setItem(storageKey(caseId, kind), JSON.stringify(view));
     } catch {
       /* ignore storage errors */
     }
-  }, [caseId, view]);
+  }, [caseId, kind, view]);
   const { sort, filters } = view;
   // Rows arrive in the order the extensions were made. Extensions made on the
   // same day tie on Date extended, so break ties by that order (newest last).

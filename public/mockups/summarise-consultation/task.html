@@ -60,6 +60,13 @@
         <div>Task</div>
       </section>
       <div data-state="cannot-start-yet">
+      <section class="card" aria-labelledby="time-heading-cannot-start-yet">
+        <h2 id="time-heading-cannot-start-yet">Time to respond</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Days for the applicant to respond</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value"></div></div></div>
+        <div class="row"><div class="label">Summary response closing date</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value"></div></div></div>
+        </div>
+      </section>
       <section class="card" aria-labelledby="summary-heading-cannot-start-yet">
         <h2 id="summary-heading-cannot-start-yet">Summary for the applicant</h2>
         <p class="intro">Summarise the consultee responses and public comments received. The applicant will be able to read this and respond.</p>
@@ -72,6 +79,13 @@
       </section>
       </div>
       <div data-state="to-do" hidden>
+      <section class="card" aria-labelledby="time-heading-to-do">
+        <h2 id="time-heading-to-do">Time to respond</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Days for the applicant to respond</div><div class="deco"></div><div class="fields"><select class="choice" id="days-to-do" aria-label="Days for the applicant to respond"><option selected></option><option>7 days</option><option>14 days</option><option>21 days</option></select></div></div>
+        <div class="row"><div class="label">Summary response closing date</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value"></div></div></div>
+        </div>
+      </section>
       <section class="card" aria-labelledby="summary-heading-to-do">
         <h2 id="summary-heading-to-do">Summary for the applicant</h2>
         <p class="intro">Summarise the consultee responses and public comments received. The applicant will be able to read this and respond. Your positions are for the case record and are not sent.</p>
@@ -80,23 +94,17 @@
             <div class="column-label"><span id="positions-label-to-do">Your positions</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
             <div class="value column-box" aria-labelledby="positions-label-to-do">Consultees
 
-Bude Harbour Authority (Condition)
-We agree. We will add conditions to keep the bottom of the Summerleaze slipway clear, move plant when the lifeguards or harbour master ask, and tell the harbour office each Friday when work is planned for the following week.
-
-Bude-Stratton Town Council (Neither)
-Support noted. Nothing further to do.
-
 Environment Agency (Condition)
 We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.
 
-Historic England (Advisory)
-No objection. We will add an advisory reminding the licence holder to report any archaeological finds.
+Hayle Marine Management Organisation Coastal Office (Condition)
+We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.
 
 Maritime and Coastguard Agency (Both)
-We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the MCA to discuss it.
+We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.
 
-Natural England (Condition)
-We agree and will add the 4 conditions on plant staying on the sand, concrete and washout, biosecurity, and not using the breaker within 2 hours of high water.
+Cornwall Inshore Fisheries and Conservation Authority (Advisory)
+No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.
 
 Public comment themes
 
@@ -107,7 +115,7 @@ Noise and working hours (4 comments)
 We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.
 
 Wildlife and pollution (3 comments)
-Covered by Natural England&#x27;s and the Environment Agency&#x27;s advice, which we will apply through conditions.
+Covered by the Environment Agency&#x27;s advice, which we will apply through conditions.
 
 Public comments with no theme
 
@@ -133,6 +141,13 @@ Sewage overflows are not part of this application. We will point the commenter t
       </section>
       </div>
       <div data-state="sent" hidden>
+      <section class="card" aria-labelledby="time-heading-sent">
+        <h2 id="time-heading-sent">Time to respond</h2>
+        <div class="stack">
+        <div class="row"><div class="label">Days for the applicant to respond</div><div class="deco"><span class="req" aria-label="Required">*</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value">7 days</div></div></div>
+        <div class="row"><div class="label">Summary response closing date</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value">07/12/2026</div></div></div>
+        </div>
+      </section>
       <section class="card" aria-labelledby="summary-heading-sent">
         <h2 id="summary-heading-sent">Summary for the applicant</h2>
         <p class="intro">Summarise the consultee responses and public comments received. The applicant will be able to read this and respond. Your positions are for the case record and are not sent.</p>
@@ -141,23 +156,17 @@ Sewage overflows are not part of this application. We will point the commenter t
             <div class="column-label"><span id="positions-label-sent">Your positions</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
             <div class="value column-box" aria-labelledby="positions-label-sent">Consultees
 
-Bude Harbour Authority (Condition)
-We agree. We will add conditions to keep the bottom of the Summerleaze slipway clear, move plant when the lifeguards or harbour master ask, and tell the harbour office each Friday when work is planned for the following week.
-
-Bude-Stratton Town Council (Neither)
-Support noted. Nothing further to do.
-
 Environment Agency (Condition)
 We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.
 
-Historic England (Advisory)
-No objection. We will add an advisory reminding the licence holder to report any archaeological finds.
+Hayle Marine Management Organisation Coastal Office (Condition)
+We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.
 
 Maritime and Coastguard Agency (Both)
-We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the MCA to discuss it.
+We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.
 
-Natural England (Condition)
-We agree and will add the 4 conditions on plant staying on the sand, concrete and washout, biosecurity, and not using the breaker within 2 hours of high water.
+Cornwall Inshore Fisheries and Conservation Authority (Advisory)
+No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.
 
 Public comment themes
 
@@ -168,7 +177,7 @@ Noise and working hours (4 comments)
 We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.
 
 Wildlife and pollution (3 comments)
-Covered by Natural England&#x27;s and the Environment Agency&#x27;s advice, which we will apply through conditions.
+Covered by the Environment Agency&#x27;s advice, which we will apply through conditions.
 
 Public comments with no theme
 
@@ -183,10 +192,10 @@ Sewage overflows are not part of this application. We will point the commenter t
           </div>
           <div class="column">
             <div class="column-label"><span id="summary-label-sent">Consultation summary</span><span class="req" aria-label="Required">*</span><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
-            <div class="value column-box">Thank you for your application to repair the Bude outfall pipe on Summerleaze Beach. Consultation closed on 24 November 2026. We consulted 8 organisations and received 13 comments from the public.
+            <div class="value column-box">Thank you for your application to repair the Bude outfall pipe on Summerleaze Beach. Consultation closed on 24 November 2026. We asked 4 organisations for advice, told Cornwall Council about the application and received 13 comments from the public.
 
 Advice from consultees
-Natural England, the Maritime and Coastguard Agency, Historic England and Bude Harbour Authority have no objection. We expect to add licence conditions on plant and vehicles on the beach, concrete and cement washout, biosecurity, working near high water, keeping the slipway clear and telling mariners about the works.
+Our Hayle coastal office, the Maritime and Coastguard Agency and Cornwall Inshore Fisheries and Conservation Authority have no objection. We expect to add licence conditions on keeping the slipway clear, leaving nothing on the beach and telling mariners about the works.
 
 The Environment Agency objects until it has seen a pollution prevention plan. Please send us a plan covering surface water, concrete and cement washout, refuelling and where plant will be kept.
 

@@ -189,6 +189,8 @@ export interface ConsultationExtension {
 }
 
 // Every case's consultation extensions, keyed by case reference, oldest first.
+// The applicant's closing date for responding to the consultation summary is
+// extended with the same kind of record, kept in its own map.
 export type ConsultationExtensionsState = Record<string, ConsultationExtension[]>;
 
 // Review consultation responses: the caseworker's position on each consultee's
@@ -221,6 +223,8 @@ export interface ConsultationReview {
 // Summarise consultation: the summary for the applicant. Completed → Done.
 export interface ConsultationSummaryForm {
   summary: string;
+  /** Days the applicant has to respond, a Choice column ("7 days"), chosen before sending. */
+  responseDays: string;
   completed: boolean;
   /** ISO date the summary was sent to the applicant, on completing the task. */
   sentOn: string;
@@ -277,6 +281,7 @@ interface PersistedState {
   rejections: RejectionsState;
   consultations: ConsultationsState;
   consultationExtensions: ConsultationExtensionsState;
+  applicantExtensions: ConsultationExtensionsState;
 }
 
 const initialState: PersistedState = {
@@ -292,6 +297,7 @@ const initialState: PersistedState = {
   rejections: {},
   consultations: {},
   consultationExtensions: {},
+  applicantExtensions: {},
 };
 
 // Scope the persisted state to the build's base URL so a frozen iteration
@@ -374,6 +380,10 @@ function keyedArrays<T>(saved: unknown, valid: (row: Partial<T>) => boolean): Re
   );
 }
 
+const validExtension = (row: Partial<ConsultationExtension>) =>
+  typeof row.id === 'string' && typeof row.dateExtended === 'string'
+    && typeof row.days === 'number' && typeof row.reason === 'string';
+
 // Hydrate from localStorage so answers survive a full page refresh.
 function loadState(): PersistedState {
   try {
@@ -389,14 +399,16 @@ function loadState(): PersistedState {
           ...initialState.consultees,
           ...keyedArrays<ConsulteeRow>(parsed.consultees, row =>
             typeof row.id === 'string' && typeof row.organisation === 'string'),
+          // Bude's consultation has closed, so its consultees can't change: always
+          // use the seed, so a list saved before the seed changed doesn't linger.
+          [CLOSED_CONSULTATION_CASE_ID]: initialState.consultees[CLOSED_CONSULTATION_CASE_ID],
         },
         recentOrganisations: Array.isArray(parsed.recentOrganisations) ? parsed.recentOrganisations : [],
         transfers: parsed.transfers ?? {},
         rejections: parsed.rejections ?? {},
         consultations: parsed.consultations ?? {},
-        consultationExtensions: keyedArrays<ConsultationExtension>(parsed.consultationExtensions, row =>
-          typeof row.id === 'string' && typeof row.dateExtended === 'string'
-            && typeof row.days === 'number' && typeof row.reason === 'string'),
+        consultationExtensions: keyedArrays<ConsultationExtension>(parsed.consultationExtensions, validExtension),
+        applicantExtensions: keyedArrays<ConsultationExtension>(parsed.applicantExtensions, validExtension),
       };
     }
   } catch {
@@ -415,6 +427,8 @@ export interface CaseTasks extends CaseState {
   consultations: ConsultationsState;
   consultationExtensions: ConsultationExtensionsState;
   addConsultationExtension: (caseId: string, extension: ConsultationExtension) => void;
+  applicantExtensions: ConsultationExtensionsState;
+  addApplicantExtension: (caseId: string, extension: ConsultationExtension) => void;
   requestTransferToMcms: (caseId: string, reasons: string, requestedBy: string) => void;
   completeTransferToMcms: (caseId: string, mcmsReference: string, completedBy: string) => void;
   rejectApplication: (caseId: string, reasons: string[], notes: string, rejectedBy: string) => void;
@@ -453,6 +467,7 @@ interface TaskContextValue {
   state: PersistedState;
   setState: Dispatch<SetStateAction<PersistedState>>;
   resetAll: () => void;
+  reopenSummaries: () => void;
 }
 
 const TaskContext = createContext<TaskContextValue | undefined>(undefined);
@@ -483,8 +498,26 @@ export function TaskProvider({ children }: PropsWithChildren) {
     setState(initialState);
   };
 
+  // A prototype shortcut, not part of the design: puts Summarise consultation
+  // back to unsent on every case, with what follows from sending it (the
+  // applicant's extensions and the decision). Everything before
+  // it, such as the reviewed consultation responses, is kept.
+  const reopenSummaries = () =>
+    setState(prev => ({
+      ...prev,
+      applicantExtensions: {},
+      cases: Object.fromEntries(Object.entries(prev.cases).map(([caseId, c]) => {
+        const seed = seedCase(caseId);
+        return [caseId, {
+          ...c,
+          consultationSummaryForm: seed.consultationSummaryForm,
+          decisionForm: seed.decisionForm,
+        }];
+      })),
+    }));
+
   return (
-    <TaskContext.Provider value={{ state, setState, resetAll }}>
+    <TaskContext.Provider value={{ state, setState, resetAll, reopenSummaries }}>
       {children}
     </TaskContext.Provider>
   );
@@ -498,12 +531,13 @@ function useTaskContext() {
 
 /** The records kept per case across every case: for the case list and index page. */
 export function useTasks() {
-  const { state, resetAll } = useTaskContext();
+  const { state, resetAll, reopenSummaries } = useTaskContext();
   return {
     transfers: state.transfers,
     rejections: state.rejections,
     consultations: state.consultations,
     resetAll,
+    reopenSummaries,
   };
 }
 
@@ -527,6 +561,7 @@ export function useCaseTasks(caseId: string): CaseTasks {
     rejections: state.rejections,
     consultations: state.consultations,
     consultationExtensions: state.consultationExtensions,
+    applicantExtensions: state.applicantExtensions,
 
     // Saving an extension adds the record; the case's closing date follows from it.
     addConsultationExtension: (id, extension) =>
@@ -535,6 +570,15 @@ export function useCaseTasks(caseId: string): CaseTasks {
         consultationExtensions: {
           ...prev.consultationExtensions,
           [id]: [...(prev.consultationExtensions[id] ?? []), extension],
+        },
+      })),
+
+    addApplicantExtension: (id, extension) =>
+      setState(prev => ({
+        ...prev,
+        applicantExtensions: {
+          ...prev.applicantExtensions,
+          [id]: [...(prev.applicantExtensions[id] ?? []), extension],
         },
       })),
 

@@ -87,13 +87,22 @@ const designOverviews = [1, 2];
 
 export default function IndexPage() {
   const styles = useStyles();
-  const { resetAll } = useTasks();
-  const [justReset, setJustReset] = useState(false);
+  const { resetAll, reopenSummaries } = useTasks();
+  const [justReset, setJustReset] = useState('');
   const handleReset = () => {
     if (window.confirm('Reset all prototype data and start afresh? This clears the Site check answers and task statuses.')) {
       resetAll();
-      setJustReset(true);
-      setTimeout(() => setJustReset(false), 3000);
+      setJustReset('Prototype data cleared');
+      setTimeout(() => setJustReset(''), 3000);
+    }
+  };
+  // Lets the summary be written and sent again without reviewing every
+  // consultation response again, as Clear saved data would need.
+  const handleReopen = () => {
+    if (window.confirm('Reopen the Summarise consultation task on every case? This also clears any extensions to the applicant\'s time to respond, and the decision. Everything else is kept.')) {
+      reopenSummaries();
+      setJustReset('Summarise consultation reopened');
+      setTimeout(() => setJustReset(''), 3000);
     }
   };
 
@@ -108,7 +117,8 @@ export default function IndexPage() {
         <main>
           <div className={styles.resetActions}>
             <Button className={styles.resetButton} appearance="primary" size="large" onClick={handleReset}>Clear saved data</Button>
-            <span className={styles.success} role="status">{justReset ? 'Prototype data cleared' : ''}</span>
+            <Button size="large" onClick={handleReopen}>Reopen Summarise consultation</Button>
+            <span className={styles.success} role="status">{justReset}</span>
           </div>
           {stages.map(stage => (
             <section key={stage.id} className={styles.stage} aria-labelledby={`${stage.id}-heading`}>
