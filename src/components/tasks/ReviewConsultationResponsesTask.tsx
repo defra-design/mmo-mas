@@ -105,7 +105,7 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
             columns={[
               { key: 'name', label: 'Name', width: 260, primary: true },
               { key: 'received', label: 'Date received', width: 170, date: true },
-              { key: 'theme', label: 'Public comment theme', width: 260, choice: true },
+              { key: 'theme', label: 'Theme', width: 260, choice: true },
               { key: 'review', label: 'Your position', choice: true },
             ]}
             rows={commentReviewRows(caseId, c, consultation)}
@@ -124,8 +124,8 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
         <Card className={styles.sectionCard}>
           <Text block className={styles.sectionHeading}>Public comment themes</Text>
           <Body1 block className={styles.intro}>
-            Use a theme for comments about the same topic. You record one position on the theme,
-            and it covers every comment under it.
+            Use a theme for comments about the same topic, such as noise or beach access. You record
+            one position on the theme, and it covers every comment under it.
           </Body1>
           <RecordSubgrid
             label="Public comment themes"

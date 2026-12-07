@@ -84,8 +84,8 @@ export default function SummariseConsultationTask({ caseId }: Props) {
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Summary for the applicant</Text>
         <Body1 block className={styles.intro}>
-          Summarise the advice and comments you received and what you will do about them. The
-          applicant will be able to read this and respond.
+          Summarise the consultee responses and public comments received. The applicant will be
+          able to read this and respond.
           {!cannotStart && ' Your positions are for the case record and are not sent.'}
         </Body1>
         {cannotStart || !consultation
@@ -114,7 +114,7 @@ export default function SummariseConsultationTask({ caseId }: Props) {
 
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Complete task</Text>
-        <Body1 block>The summary will be sent to the applicant when you mark the task as complete.</Body1>
+        <Body1 block>The summary will be sent to the applicant when you mark the task as complete. You cannot change it after it has been sent.</Body1>
         <TaskRow label={COMPLETE_LABEL} locked={locked}>
           <Checkbox
             aria-label={COMPLETE_LABEL}

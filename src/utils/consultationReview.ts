@@ -72,8 +72,13 @@ export function compiledPositions(caseId: string, c: CaseTasks, consultation: Co
   const consultees = consulteePositionRows(caseId, c, consultation)
     .map(row => `${row.consultee}${row.action ? ` (${row.action})` : ''}\n${row.position || 'No position recorded'}`);
   const themed = themes.map(theme => {
-    const count = arrived.filter(comment => comments[comment.id]?.themeId === theme.id).length;
-    return `${theme.name} (${count} comment${count === 1 ? '' : 's'})\n${theme.position || 'No position recorded'}`;
+    const under = arrived.filter(comment => comments[comment.id]?.themeId === theme.id);
+    const count = under.length;
+    // Positions on anything a comment raises that its theme does not cover.
+    const extras = under
+      .filter(comment => comments[comment.id]?.extra?.trim())
+      .map(comment => `\n\n${comment.name} (not covered by the theme)\n${comments[comment.id]!.extra}`);
+    return `${theme.name} (${count} comment${count === 1 ? '' : 's'})\n${theme.position || 'No position recorded'}${extras.join('')}`;
   });
   const own = unthemedCommentRows(caseId, c, consultation)
     .map(row => `${row.name}\n${row.position || 'No position recorded'}`);
@@ -84,11 +89,11 @@ export function compiledPositions(caseId: string, c: CaseTasks, consultation: Co
   ].join('\n\n');
 }
 
-/** A comment is reviewed once it has a position of its own or its theme has one. */
+/** A comment is reviewed once its theme has a position or, with no theme, it has its own. */
 export function commentReviewed(c: CaseTasks, commentId: string) {
   const review = c.consultationReview.comments[commentId];
   const theme = c.consultationReview.themes.find(t => t.id === review?.themeId);
-  return filled(review?.position) || filled(theme?.position);
+  return theme ? filled(theme.position) : filled(review?.position);
 }
 
 export function commentReviewRows(caseId: string, c: CaseTasks, consultation: Consultation): CommentReviewRow[] {

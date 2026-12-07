@@ -1,6 +1,6 @@
 // Native D365 task form for the decision to grant or refuse the licence. It can
-// start once the applicant has responded to the consultation summary, or their
-// deadline has passed. Their response is shown read-only, as it arrives from
+// start once the applicant has responded to the consultation summary, or the
+// closing date has passed. Their response is shown read-only, as it arrives from
 // CDP, above the caseworker's fields.
 // As on Summarise consultation, the fields only become required when the task
 // is ticked as complete (a business rule), so a draft can be saved part-way.
@@ -53,12 +53,12 @@ export default function RecordDecisionTask({ caseId }: Props) {
 
   // A Choice column on the case, set by the flow that takes in the response.
   const responseText = !response ? ''
-    : response.status === 'Responded' ? (response.comment ? 'Responded with comments' : 'Responded with no comments')
-    : response.status === 'Did not respond' ? 'Did not respond by the deadline'
+    : response.status === 'Responded' ? (response.comment ? 'Commented' : 'No comments')
+    : response.status === 'Did not respond' ? 'Did not respond'
     : 'Waiting for a response';
 
   const waitingMessage = response
-    ? `You cannot start this task until the applicant responds to the consultation summary, or their deadline of ${showDate(response.deadline)} passes.`
+    ? `You cannot start this task until the applicant responds to the consultation summary, or the closing date of ${showDate(response.deadline)} passes.`
     : 'You cannot start this task until you complete the Summarise consultation task.';
 
   return (
@@ -74,11 +74,11 @@ export default function RecordDecisionTask({ caseId }: Props) {
 
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Applicant's response to the consultation summary</Text>
-        <TaskRow label="Summary sent to applicant" locked><TaskValue>{c.consultationSummaryForm.sentOn ? showDate(c.consultationSummaryForm.sentOn) : ''}</TaskValue></TaskRow>
-        <TaskRow label="Deadline for response" locked><TaskValue>{response ? showDate(response.deadline) : ''}</TaskValue></TaskRow>
+        <TaskRow label="Date summary sent" locked><TaskValue>{c.consultationSummaryForm.sentOn ? showDate(c.consultationSummaryForm.sentOn) : ''}</TaskValue></TaskRow>
+        <TaskRow label="Closing date" locked><TaskValue>{response ? showDate(response.deadline) : ''}</TaskValue></TaskRow>
         <TaskRow label="Response" locked><TaskValue>{responseText}</TaskValue></TaskRow>
         {response?.status === 'Responded' && <>
-          <TaskRow label="Date of response" locked><TaskValue>{showDate(response.received)}</TaskValue></TaskRow>
+          <TaskRow label="Date responded" locked><TaskValue>{showDate(response.received)}</TaskValue></TaskRow>
           {response.comment && <TaskRow label="Applicant's comments" locked top><TaskValue preWrap multiline>{response.comment}</TaskValue></TaskRow>}
         </>}
       </Card>
@@ -86,8 +86,9 @@ export default function RecordDecisionTask({ caseId }: Props) {
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Your decision</Text>
         <Text block className={styles.desc}>
-          Decide whether to grant or refuse the licence, based on the consultation and the applicant's
-          response.
+          Decide whether to grant or refuse the licence, based on the consultation, the applicant's
+          response and your assessments. Your reasons are for the case record and are not sent to
+          the applicant.
         </Text>
         <TaskRow label={`${DECISION}?`} required={form.completed} locked={locked}>
           <TaskChoice
