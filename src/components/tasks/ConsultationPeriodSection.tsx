@@ -1,7 +1,10 @@
 // src/components/tasks/ConsultationPeriodSection.tsx
 // "Consultation period" section on the Prepare for consultation task. In D365
 // this is an OOB Choice column (14, 21 or 28 days) on the form, set once for
-// every consultee on the case rather than per consultee.
+// every consultee on the case rather than per consultee. Summarise consultation
+// reuses it for the applicant's response period, with its own heading, label
+// and options, and the closing date that follows as `children`.
+import type { ReactNode } from 'react';
 import {
   makeStyles,
   mergeClasses,
@@ -43,6 +46,9 @@ const useStyles = makeStyles({
 });
 
 type Props = {
+  heading?: string;
+  label?: string;
+  options?: string[];
   value: string;
   locked: boolean;
   /** Business-required once the task is ticked complete (a business rule in D365). */
@@ -50,14 +56,20 @@ type Props = {
   /** Inline required-field message, shown after a failed save. */
   error?: string;
   onSelect: (value: string) => void;
+  children?: ReactNode;
 };
 
-export default function ConsultationPeriodSection({ value, locked, required, error, onSelect }: Props) {
+export default function ConsultationPeriodSection({
+  heading = 'Consultation period',
+  label = CONSULTATION_PERIOD_LABEL,
+  options = CONSULTATION_PERIODS,
+  value, locked, required, error, onSelect, children,
+}: Props) {
   const styles = useStyles();
   return (
     <Card className={styles.sectionCard}>
-      <Text block className={styles.sectionHeading}>Consultation period</Text>
-      <TaskRow label={CONSULTATION_PERIOD_LABEL} required={required} locked={locked}>
+      <Text block className={styles.sectionHeading}>{heading}</Text>
+      <TaskRow label={label} required={required} locked={locked}>
         {locked ? (
           <Body1 className={mergeClasses(styles.control, styles.value)}>{value || '---'}</Body1>
         ) : (
@@ -67,10 +79,11 @@ export default function ConsultationPeriodSection({ value, locked, required, err
             validationMessage={error}
             validationMessageIcon={<DismissCircleRegular />}
           >
-            <OutcomeDropdown value={value} options={CONSULTATION_PERIODS} onSelect={onSelect} />
+            <OutcomeDropdown value={value} options={options} onSelect={onSelect} />
           </Field>
         )}
       </TaskRow>
+      {children}
     </Card>
   );
 }

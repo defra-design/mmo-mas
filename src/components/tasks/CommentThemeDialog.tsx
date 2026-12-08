@@ -30,7 +30,7 @@ export default function CommentThemeDialog({ count, themes, onCancel, onSave }: 
       onConfirm={() => (themeId ? onSave(themeId) : onCancel())}
     >
       <div className={styles.body}>
-        <Body1>Only the fields you fill in will change.</Body1>
+        <Body1>This replaces any themes already on the selected comments.</Body1>
         <Field label="Choose a theme, if one applies">
           <RecordLookup
             value={themes.find(t => t.id === themeId)?.name ?? ''}

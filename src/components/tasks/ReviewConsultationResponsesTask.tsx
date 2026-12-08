@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Body1, Button, Card, Checkbox, Text, Title3 } from '@fluentui/react-components';
-import { AddRegular, DeleteRegular, TagRegular } from '@fluentui/react-icons';
+import { AddRegular, DeleteRegular, TagDismissRegular, TagRegular } from '@fluentui/react-icons';
 import FormCommandBar from '../FormCommandBar';
 import FormNotification from '../FormNotification';
 import CaseDialogShell from '../CaseDialogShell';
@@ -32,6 +32,7 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
   const consultation = consultationFor(caseId, c);
   const [editing, setEditing] = useState<{ ids: string[]; done: () => void } | null>(null);
   const [removing, setRemoving] = useState<{ ids: string[]; done: () => void } | null>(null);
+  const [untheming, setUntheming] = useState<{ ids: string[]; done: () => void } | null>(null);
   const caseUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}`;
   const taskUrl = `${caseUrl}/tasks/review-consultation-responses`;
   const themes = consultation ? themeRows(caseId, c, consultation) : [];
@@ -98,6 +99,7 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
           <Body1 block className={styles.intro}>
             Record your position on each comment, or put comments about the same topic under a
             theme. To put several comments under a theme at once, select them and use Choose theme.
+            To take comments out of their themes, select them and use Remove themes.
           </Body1>
           <RecordSubgrid
             label="Public comments"
@@ -111,13 +113,22 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
             rows={commentReviewRows(caseId, c, consultation)}
             defaultSort={{ key: 'received', dir: 'asc' }}
             onOpen={id => navigate(`${taskUrl}/comments/${id}`)}
-            commands={(selected, clear) => selected.length > 0 && (
-              // The OOB Edit command, relabelled in the command designer.
+            commands={(selected, clear) => selected.length > 0 && <>
+              {/* The OOB Edit command, relabelled in the command designer. */}
               <Button appearance="subtle" icon={<TagRegular />} onClick={() =>
                 selected.length === 1 ? navigate(`${taskUrl}/comments/${selected[0]}`) : setEditing({ ids: selected, done: clear })}>
                 Choose theme
               </Button>
-            )}
+              {/* A Power Fx command, shown only when a selected comment has a theme. */}
+              {selected.some(id => c.consultationReview.comments[id]?.themeIds.length) && (
+                <Button appearance="subtle" icon={<TagDismissRegular />}
+                  onClick={() => setUntheming({
+                    ids: selected.filter(id => c.consultationReview.comments[id]?.themeIds.length), done: clear,
+                  })}>
+                  Remove themes
+                </Button>
+              )}
+            </>}
           />
         </Card>
 
@@ -170,6 +181,15 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
         // Saving refreshes the grid, which clears the selection, as in D365.
         onSave={themeId => { c.setCommentsTheme(editing.ids, themeId); editing.done(); setEditing(null); }}
       />}
+      {untheming && <CaseDialogShell
+        title="Remove themes"
+        confirmLabel="Remove themes"
+        onCancel={() => setUntheming(null)}
+        // Like Choose theme, it refreshes the grid, which clears the selection.
+        onConfirm={() => { c.clearCommentsThemes(untheming.ids); untheming.done(); setUntheming(null); }}
+      >
+        Remove the themes from {untheming.ids.length === 1 ? 'this comment' : `${untheming.ids.length} comments`}?
+      </CaseDialogShell>}
       {removing && <CaseDialogShell
         title={removing.ids.length === 1 ? 'Remove theme' : 'Remove themes'}
         confirmLabel="Remove"

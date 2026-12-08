@@ -1,6 +1,6 @@
 // DESIGN EXPLORATION — the Extend consultee closing date task for MLA/2026/10006.
 // Three scenarios on the bar. The task holds the Extensions subgrid; Add
-// extension opens a Consultation extension record full page, as Add consultee
+// extension opens a Consultee closing date extension record full page, as Add consultee
 // does on Prepare for consultation. A flow moves the case's consultation
 // deadline on when an extension is saved. Nothing is kept: switching the bar
 // or reloading starts again.
@@ -182,12 +182,12 @@
     location.href = 'tab.html?tab=tasks' + (state.added ? '&extended=1' : '') + '#' + choice('scenario');
   }
 
-  // The Consultation extension record's main form, full page: a new one from
+  // The Consultee closing date extension record's main form, full page: a new one from
   // Add extension, or a saved one from the subgrid.
   var openRecordId = null;
   function openRecord(e) {
     openRecordId = e ? e.id : null;
-    byId('rec-title').innerHTML = e ? 'Consultation extension <span>- Saved</span>' : 'Add extension <span>- Unsaved</span>';
+    byId('rec-title').innerHTML = e ? 'Extension to ' + show(e.to) + ' <span>- Saved</span>' : 'Add extension <span>- Unsaved</span>';
     byId('rec-fields').innerHTML = e ? savedFieldsHtml(e) : fieldsHtml();
     byId('rec-error').hidden = true;
     byId('task-view').hidden = true;

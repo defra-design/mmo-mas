@@ -9,7 +9,8 @@ import { startConsultationStatus } from '../utils/startConsultation';
 import { HAYLING_CONSULTEES } from '../utils/consultationCaseAnswers';
 import { BRIXHAM_CONSULTEES } from '../utils/brixhamCaseAnswers';
 import { CLOSED_CONSULTATION_CASE_ID, CONSULTATION_CASE_ID, RESUBMISSION_CASE_ID } from '../utils/cases';
-import { BUDE_CONSULTEES } from '../utils/budeCaseAnswers';
+import { isoDate } from '../utils/consultationCase';
+import { BUDE_CONSULTATION_REVIEW, BUDE_CONSULTEES, budeConsultationSummary } from '../utils/budeCaseAnswers';
 import type { ConsultationsState } from '../utils/startConsultation';
 import { loadPublicNoticeRequirement, SITE_NOTICE } from '../utils/publicNoticeRequirement';
 import { currentDecision, publicNoticeEvidenceStatus } from '../utils/publicNoticeEvidence';
@@ -178,7 +179,7 @@ export interface RejectionState {
 // independence rule as `transfers` above.
 export type RejectionsState = Record<string, RejectionState>;
 
-// One extension to a case's consultee closing date: a Consultation extension
+// One extension to a case's consultee closing date: a Consultee closing date extension (or Summary response extension)
 // record, related to the case. `dateExtended` is an ISO date; the new closing
 // date follows from the extensions before it (see utils/consultationCase).
 export interface ConsultationExtension {
@@ -189,6 +190,8 @@ export interface ConsultationExtension {
 }
 
 // Every case's consultation extensions, keyed by case reference, oldest first.
+// The applicant's closing date for responding to the consultation summary is
+// extended with the same kind of record, kept in its own map.
 export type ConsultationExtensionsState = Record<string, ConsultationExtension[]>;
 
 // Review consultation responses: the caseworker's position on each consultee's
@@ -196,12 +199,19 @@ export type ConsultationExtensionsState = Record<string, ConsultationExtension[]
 // comment record id), and the themes comments can be grouped under. In D365
 // the position is a column on the Consultee record and on a Public comment
 // record, and a theme is a Public comment theme record that comments look up to.
+/** The most themes a comment can go under: Theme, Second theme and Third theme lookups in D365. */
+export const MAX_COMMENT_THEMES = 3;
 export interface CommentReview {
   position: string;
-  /** The Public comment theme it's grouped under, or ''. */
-  themeId: string;
-  /** With a theme: the position on anything the theme does not cover. */
+  /** The Public comment themes it's grouped under, in order, up to MAX_COMMENT_THEMES. */
+  themeIds: string[];
+  /** With a theme: the position on anything its themes do not cover. */
   extra?: string;
+}
+// Saved before a comment could have more than one theme: a single themeId.
+function commentReviewFrom(saved: CommentReview & { themeId?: string }): CommentReview {
+  const { themeId, ...rest } = saved;
+  return { ...rest, themeIds: Array.isArray(saved.themeIds) ? saved.themeIds : themeId ? [themeId] : [] };
 }
 export interface ConsultationTheme {
   id: string;
@@ -221,9 +231,14 @@ export interface ConsultationReview {
 // Summarise consultation: the summary for the applicant. Completed → Done.
 export interface ConsultationSummaryForm {
   summary: string;
+  /** Days the applicant has to respond, a Choice column ("7 days"), chosen before sending. */
+  responseDays: string;
   completed: boolean;
   /** ISO date the summary was sent to the applicant, on completing the task. */
   sentOn: string;
+  /** ISO date the applicant's response arrived from CDP, or ''. In the prototype
+   * Bude's arrives from the index page; other cases' arrive when it is sent. */
+  responseReceived: string;
 }
 
 // Record decision: grant or refuse, with the reasons. Completed → Done, and the
@@ -277,6 +292,7 @@ interface PersistedState {
   rejections: RejectionsState;
   consultations: ConsultationsState;
   consultationExtensions: ConsultationExtensionsState;
+  applicantExtensions: ConsultationExtensionsState;
 }
 
 const initialState: PersistedState = {
@@ -292,6 +308,7 @@ const initialState: PersistedState = {
   rejections: {},
   consultations: {},
   consultationExtensions: {},
+  applicantExtensions: {},
 };
 
 // Scope the persisted state to the build's base URL so a frozen iteration
@@ -348,7 +365,9 @@ function normaliseCase(caseId: string, saved: Partial<CaseState> | undefined): C
     consultationReview: {
       responses: { ...seed.consultationReview.responses, ...saved?.consultationReview?.responses },
       responseActions: { ...seed.consultationReview.responseActions, ...saved?.consultationReview?.responseActions },
-      comments: { ...seed.consultationReview.comments, ...saved?.consultationReview?.comments },
+      comments: Object.fromEntries(Object.entries({
+        ...seed.consultationReview.comments, ...saved?.consultationReview?.comments,
+      }).map(([id, review]) => [id, commentReviewFrom(review)])),
       themes: Array.isArray(saved?.consultationReview?.themes)
         ? saved.consultationReview.themes : seed.consultationReview.themes,
       completed: saved?.consultationReview?.completed ?? seed.consultationReview.completed,
@@ -374,6 +393,10 @@ function keyedArrays<T>(saved: unknown, valid: (row: Partial<T>) => boolean): Re
   );
 }
 
+const validExtension = (row: Partial<ConsultationExtension>) =>
+  typeof row.id === 'string' && typeof row.dateExtended === 'string'
+    && typeof row.days === 'number' && typeof row.reason === 'string';
+
 // Hydrate from localStorage so answers survive a full page refresh.
 function loadState(): PersistedState {
   try {
@@ -389,14 +412,16 @@ function loadState(): PersistedState {
           ...initialState.consultees,
           ...keyedArrays<ConsulteeRow>(parsed.consultees, row =>
             typeof row.id === 'string' && typeof row.organisation === 'string'),
+          // Bude's consultation has closed, so its consultees can't change: always
+          // use the seed, so a list saved before the seed changed doesn't linger.
+          [CLOSED_CONSULTATION_CASE_ID]: initialState.consultees[CLOSED_CONSULTATION_CASE_ID],
         },
         recentOrganisations: Array.isArray(parsed.recentOrganisations) ? parsed.recentOrganisations : [],
         transfers: parsed.transfers ?? {},
         rejections: parsed.rejections ?? {},
         consultations: parsed.consultations ?? {},
-        consultationExtensions: keyedArrays<ConsultationExtension>(parsed.consultationExtensions, row =>
-          typeof row.id === 'string' && typeof row.dateExtended === 'string'
-            && typeof row.days === 'number' && typeof row.reason === 'string'),
+        consultationExtensions: keyedArrays<ConsultationExtension>(parsed.consultationExtensions, validExtension),
+        applicantExtensions: keyedArrays<ConsultationExtension>(parsed.applicantExtensions, validExtension),
       };
     }
   } catch {
@@ -415,6 +440,8 @@ export interface CaseTasks extends CaseState {
   consultations: ConsultationsState;
   consultationExtensions: ConsultationExtensionsState;
   addConsultationExtension: (caseId: string, extension: ConsultationExtension) => void;
+  applicantExtensions: ConsultationExtensionsState;
+  addApplicantExtension: (caseId: string, extension: ConsultationExtension) => void;
   requestTransferToMcms: (caseId: string, reasons: string, requestedBy: string) => void;
   completeTransferToMcms: (caseId: string, mcmsReference: string, completedBy: string) => void;
   rejectApplication: (caseId: string, reasons: string[], notes: string, rejectedBy: string) => void;
@@ -437,6 +464,7 @@ export interface CaseTasks extends CaseState {
   setResponsePosition: (consulteeId: string, position: string, action: string) => void;
   saveCommentReview: (commentId: string, review: CommentReview) => void;
   setCommentsTheme: (commentIds: string[], themeId: string) => void;
+  clearCommentsThemes: (commentIds: string[]) => void;
   saveTheme: (theme: ConsultationTheme) => void;
   removeThemes: (themeIds: string[]) => void;
   saveConsultationSummary: (form: ConsultationSummaryForm) => void;
@@ -453,7 +481,11 @@ interface TaskContextValue {
   state: PersistedState;
   setState: Dispatch<SetStateAction<PersistedState>>;
   resetAll: () => void;
+  jumpBudeToStage: (stage: BudeStage) => void;
 }
+
+/** Where the index page's "Jump to a stage" links put Bude. */
+export type BudeStage = 'summarise' | 'awaiting-response' | 'responded';
 
 const TaskContext = createContext<TaskContextValue | undefined>(undefined);
 
@@ -483,8 +515,41 @@ export function TaskProvider({ children }: PropsWithChildren) {
     setState(initialState);
   };
 
+  // A prototype shortcut, not part of the design, from the index page's "Jump
+  // to a stage" links: sets Bude up for one stage, whatever state it was in.
+  // The consultation responses are always reviewed. Anything after the stage
+  // (extensions to the applicant's time to respond and the decision) is cleared.
+  const jumpBudeToStage = (stage: BudeStage) =>
+    setState(prev => {
+      const caseId = CLOSED_CONSULTATION_CASE_ID;
+      const seed = seedCase(caseId);
+      const c = prev.cases[caseId] ?? seed;
+      const today = isoDate(new Date());
+      const summary = stage === 'summarise' ? seed.consultationSummaryForm : {
+        ...budeConsultationSummary(today, {
+          consultations: prev.consultations,
+          consultationExtensions: prev.consultationExtensions,
+          prepForConsulteeMeta: c.prepForConsulteeMeta,
+        }),
+        responseReceived: stage === 'responded' ? today : '',
+      };
+      return {
+        ...prev,
+        applicantExtensions: { ...prev.applicantExtensions, [caseId]: [] },
+        cases: {
+          ...prev.cases,
+          [caseId]: {
+            ...c,
+            consultationReview: BUDE_CONSULTATION_REVIEW,
+            consultationSummaryForm: summary,
+            decisionForm: seed.decisionForm,
+          },
+        },
+      };
+    });
+
   return (
-    <TaskContext.Provider value={{ state, setState, resetAll }}>
+    <TaskContext.Provider value={{ state, setState, resetAll, jumpBudeToStage }}>
       {children}
     </TaskContext.Provider>
   );
@@ -498,12 +563,13 @@ function useTaskContext() {
 
 /** The records kept per case across every case: for the case list and index page. */
 export function useTasks() {
-  const { state, resetAll } = useTaskContext();
+  const { state, resetAll, jumpBudeToStage } = useTaskContext();
   return {
     transfers: state.transfers,
     rejections: state.rejections,
     consultations: state.consultations,
     resetAll,
+    jumpBudeToStage,
   };
 }
 
@@ -527,6 +593,7 @@ export function useCaseTasks(caseId: string): CaseTasks {
     rejections: state.rejections,
     consultations: state.consultations,
     consultationExtensions: state.consultationExtensions,
+    applicantExtensions: state.applicantExtensions,
 
     // Saving an extension adds the record; the case's closing date follows from it.
     addConsultationExtension: (id, extension) =>
@@ -535,6 +602,15 @@ export function useCaseTasks(caseId: string): CaseTasks {
         consultationExtensions: {
           ...prev.consultationExtensions,
           [id]: [...(prev.consultationExtensions[id] ?? []), extension],
+        },
+      })),
+
+    addApplicantExtension: (id, extension) =>
+      setState(prev => ({
+        ...prev,
+        applicantExtensions: {
+          ...prev.applicantExtensions,
+          [id]: [...(prev.applicantExtensions[id] ?? []), extension],
         },
       })),
 
@@ -694,12 +770,26 @@ export function useCaseTasks(caseId: string): CaseTasks {
         ...c.consultationReview, comments: { ...c.consultationReview.comments, [commentId]: review },
       } })),
 
-    // Edit multiple records on the comments subgrid: sets the Theme lookup on
-    // each selected comment and leaves its position alone.
+    // Choose theme on the comments subgrid: puts each selected comment under
+    // this one theme, replacing any themes it had, and leaves its position alone.
+    // D365's bulk edit only writes fields that are filled in, so clearing the
+    // Second and Third theme lookups needs a small flow or plugin.
     setCommentsTheme: (commentIds, themeId) =>
       update(c => {
         const comments = { ...c.consultationReview.comments };
-        commentIds.forEach(id => { comments[id] = { ...comments[id], position: comments[id]?.position ?? '', themeId }; });
+        commentIds.forEach(id => {
+          comments[id] = { ...comments[id], position: comments[id]?.position ?? '', themeIds: [themeId] };
+        });
+        return { consultationReview: { ...c.consultationReview, comments } };
+      }),
+
+    // Remove themes on the comments subgrid: takes every theme off the selected
+    // comments, so each needs a theme or a position of its own again. In D365 a
+    // Power Fx command on the subgrid's command bar, as bulk edit can't clear fields.
+    clearCommentsThemes: commentIds =>
+      update(c => {
+        const comments = { ...c.consultationReview.comments };
+        commentIds.forEach(id => { if (comments[id]) comments[id] = { ...comments[id], themeIds: [], extra: '' }; });
         return { consultationReview: { ...c.consultationReview, comments } };
       }),
 
@@ -719,7 +809,7 @@ export function useCaseTasks(caseId: string): CaseTasks {
         ...c.consultationReview,
         themes: c.consultationReview.themes.filter(t => !themeIds.includes(t.id)),
         comments: Object.fromEntries(Object.entries(c.consultationReview.comments).map(([id, review]) =>
-          [id, themeIds.includes(review.themeId) ? { ...review, themeId: '' } : review])),
+          [id, { ...review, themeIds: review.themeIds.filter(themeId => !themeIds.includes(themeId)) }])),
       } })),
 
     saveConsultationSummary: form => update(() => ({ consultationSummaryForm: form })),

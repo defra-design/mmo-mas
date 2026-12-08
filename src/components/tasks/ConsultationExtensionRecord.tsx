@@ -1,5 +1,6 @@
-// A Consultation extension record's main form, opened full page from the
-// Extensions subgrid on the Extend consultee closing date task: Add extension
+// A closing date extension record's main form (Consultee closing date
+// extension or Summary response extension), opened full page from the
+// Extensions subgrid on the Extend consultee (or applicant) closing date task: Add extension
 // opens a new one, and the Date extended link opens a saved one read-only (it
 // has already moved the closing date). Current closing date is the case's
 // closing date now: the original one for a first extension, or the latest.
@@ -18,10 +19,24 @@ import TaskValue from './TaskValue';
 import { useCaseTasks } from '../../context/TaskContext';
 import { notificationMessage, requiredMessage } from '../../utils/validationMessages';
 import {
-  EXTEND_BY_OPTIONS, addDays, consultationFor, isoDate, showDate, withNewClosingDates,
+  EXTEND_BY_OPTIONS, addDays, isoDate, showDate, withNewClosingDates,
 } from '../../utils/consultationCase';
+import { EXTENSION_TASK_SLUG, addExtensionFor, closingDatesFor } from '../../utils/closingDateExtensions';
+import type { ExtensionKind } from '../../utils/closingDateExtensions';
 
 const LABELS = { days: 'Extend by', reason: 'Reason' };
+
+// Each kind is its own table, so the header names what is being extended.
+const TEXT = {
+  consultee: {
+    table: 'Consultee closing date extension', add: 'Add extension',
+    current: 'Current closing date', next: 'New closing date',
+  },
+  applicant: {
+    table: 'Summary response extension', add: 'Add extension to time to respond',
+    current: 'Current summary response closing date', next: 'New summary response closing date',
+  },
+};
 type Required = keyof typeof LABELS;
 
 const useStyles = makeStyles({
@@ -35,24 +50,25 @@ const useStyles = makeStyles({
   },
 });
 
-type Props = { caseId: string };
+type Props = { caseId: string; kind?: ExtensionKind };
 
-export default function ConsultationExtensionRecord({ caseId }: Props) {
+export default function ConsultationExtensionRecord({ caseId, kind = 'consultee' }: Props) {
   const styles = useStyles();
   const navigate = useNavigate();
   const { extensionId } = useParams<{ extensionId: string }>();
   const caseTasks = useCaseTasks(caseId);
-  const { addConsultationExtension } = caseTasks;
-  const consultation = consultationFor(caseId, caseTasks);
+  const addExtension = addExtensionFor(kind, caseTasks);
+  const consultation = closingDatesFor(kind, caseId, caseTasks);
   const extensions = consultation?.extensions ?? [];
   const saved = consultation && withNewClosingDates(extensions, consultation.originalClosing)
     .find(row => row.id === extensionId);
   const [draft, setDraft] = useState({ days: '', reason: '' });
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<Required[]>([]);
-  const taskUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}/tasks/extend-closing-date`;
+  const taskUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}/tasks/${EXTENSION_TASK_SLUG[kind]}`;
   const closingDate = consultation?.closing ?? '';
   const days = parseInt(draft.days, 10);
+  const text = TEXT[kind];
 
   if (!consultation || (extensionId !== 'new' && !saved)) {
     return <div className={styles.page}>
@@ -73,7 +89,7 @@ export default function ConsultationExtensionRecord({ caseId }: Props) {
       const gaps = missing(draft);
       setErrors(gaps);
       if (gaps.length) return;
-      addConsultationExtension(caseId, {
+      addExtension(caseId, {
         id: crypto.randomUUID(), dateExtended: isoDate(new Date()), days, reason: draft.reason.trim(),
       });
     }
@@ -94,28 +110,28 @@ export default function ConsultationExtensionRecord({ caseId }: Props) {
       <FormCommandBar backTo={taskUrl} saveLabel="Save and close" onSave={save} />
       <Card className={styles.card}>
         <Title3>
-          {saved ? 'Consultation extension' : 'Add extension'}
+          {saved ? `Extension to ${showDate(saved.newClosingDate)}` : text.add}
           <span className={styles.savedLabel}>- {saved || !dirty ? 'Saved' : 'Unsaved'}</span>
         </Title3>
-        <div><Body1>Consultation extension</Body1></div>
+        <div><Body1>{text.table}</Body1></div>
       </Card>
       <Card className={styles.card}>
         {saved ? (
           <div className={styles.fields}>
             <TaskRow label="Date extended" locked><TaskValue>{showDate(saved.dateExtended)}</TaskValue></TaskRow>
             <TaskRow label="Extend by" locked><TaskValue>{`${saved.days} days`}</TaskValue></TaskRow>
-            <TaskRow label="New closing date" locked><TaskValue>{showDate(saved.newClosingDate)}</TaskValue></TaskRow>
+            <TaskRow label={text.next} locked><TaskValue>{showDate(saved.newClosingDate)}</TaskValue></TaskRow>
             <TaskRow label="Reason" locked top><TaskValue multiline>{saved.reason}</TaskValue></TaskRow>
           </div>
         ) : (
           <div className={styles.fields}>
-            <TaskRow label="Current closing date" locked><TaskValue>{showDate(closingDate)}</TaskValue></TaskRow>
+            <TaskRow label={text.current} locked><TaskValue>{showDate(closingDate)}</TaskValue></TaskRow>
             <TaskRow label="Extend by" required>
               <Field {...required('days')}>
                 <OutcomeDropdown value={draft.days} options={EXTEND_BY_OPTIONS} onSelect={value => update('days', value)} />
               </Field>
             </TaskRow>
-            <TaskRow label="New closing date" locked>
+            <TaskRow label={text.next} locked>
               <TaskValue>{days ? showDate(addDays(closingDate, days)) : ''}</TaskValue>
             </TaskRow>
             <TaskRow label="Reason" required top>

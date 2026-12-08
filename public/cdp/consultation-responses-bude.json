@@ -1,20 +1,6 @@
 {
   "consultees": [
     {
-      "id": "bude-ne",
-      "name": "Natural England",
-      "type": "Request for advice",
-      "asked": "We would like your advice on whether the works are capable of affecting the Hartland Point to Tintagel Marine Conservation Zone, and on any measures you would recommend to avoid disturbing birds feeding on the tideline.",
-      "day": 13,
-      "by": "Tamsin Rowe",
-      "response": [
-        "Thank you for consulting Natural England. Based on the information provided, Natural England has no objection, subject to the conditions below.",
-        "The works are inside the Hartland Point to Tintagel Marine Conservation Zone. The nearest protected features are the intertidal and subtidal rock at Barrel Rock and along the north side of Summerleaze. As the repair is on mobile sand, within the existing footprint and short in duration, we agree with the applicant that it is not capable of significantly affecting the conservation objectives of the site.",
-        "Turnstones and oystercatchers feed along the tideline at Summerleaze through the winter, and purple sandpipers roost on the breakwater until late March. We do not think the works will cause significant disturbance, as there is plenty of other feeding habitat nearby. To keep disturbance to a minimum, we recommend the following conditions: • plant and vehicles stay on the sand and do not cross or rest on any rock • no concrete, cement washout water or broken concrete is left on the beach or allowed to enter the sea • plant is cleaned and checked for invasive non-native species before it arrives, as set out in the application • the hydraulic breaker is not used within 2 hours of high water, when birds are pushed up the beach closest to the works.",
-        "If the method or timing of the works changes, please consult us again."
-      ]
-    },
-    {
       "id": "bude-ea",
       "name": "Environment Agency",
       "type": "Request for advice",
@@ -26,6 +12,20 @@
         "The WFD assessment (bude-outfall-wfd-assessment.pdf) does not explain: • how surface water flowing down the pipe will be managed while the 4 joints are open, for example by over-pumping or a temporary bypass, and what happens if heavy rain is forecast • how wet concrete, cement washout water and high pH run-off will be kept out of the sea when the tide returns, given that each length is poured on the beach • where plant will be refuelled and how spills will be dealt with on the beach.",
         "We would remove our objection if the applicant provides a pollution prevention plan covering these points. We would then expect the licence to include conditions requiring the works to be carried out in line with that plan and to be finished before the bathing water season starts on 15 May 2027.",
         "Please note that the bathing water at Bude Summerleaze is currently classified as good. Any pollution incident during the works must be reported to us straight away on our incident hotline."
+      ]
+    },
+    {
+      "id": "bude-mmo",
+      "name": "Hayle Marine Management Organisation Coastal Office",
+      "type": "Request for advice",
+      "asked": "We would like your advice on any local knowledge of the site, including fishing, and on how the works could affect other users of the beach.",
+      "day": 6,
+      "by": "Jenna Trevithick",
+      "response": [
+        "Thank you for consulting the Hayle Coastal Office. We have no objection to the works.",
+        "We know the site well. Summerleaze is a busy beach with surfers, swimmers and the Sea Pool, even in March and April, and the slipway is shared with the lifeguards and the 2 crab and lobster boats that launch from Bude. We recommend that plant only uses the slipway when it is clear, with a marshal, as the applicant proposes.",
+        "The end of the outfall is covered at high water. Once the works are finished, the applicant should check that no broken concrete or steel has been left on the beach or around the pipe.",
+        "The local office for this licence should be the Hayle Coastal Office."
       ]
     },
     {
@@ -44,32 +44,13 @@
       "id": "bude-ifca",
       "name": "Cornwall Inshore Fisheries and Conservation Authority",
       "type": "Request for advice",
-      "asked": "We would like your advice on any effect on fishing, potting boats launching from Bude, or bait digging near the outfall."
-    },
-    {
-      "id": "bude-he",
-      "name": "Historic England",
-      "type": "Request for advice",
-      "asked": "We would like your advice on the effect of the works on the listed Bude Canal sea lock and breakwater, and on the applicant’s protocol for finds.",
-      "day": 9,
-      "by": "Imogen Clarke",
+      "asked": "We would like your advice on any effect on fishing, potting boats launching from Bude, or bait digging near the outfall.",
+      "day": 10,
+      "by": "Robert Penhale",
       "response": [
-        "Thank you for consulting Historic England. Our full advice is in the attached letter. In summary, we have no objection to the proposal.",
-        "The Bude Canal sea lock and the breakwater are both grade II listed, and the canal and its sea lock are an important part of Bude’s maritime history. The works are about 120 metres from the sea lock and will not affect its fabric. Keeping the site compound on the car park and away from the lock gates, as the applicant proposes, will protect its setting.",
-        "Timbers from historic wrecks have been exposed on Summerleaze Beach after winter storms. The applicant’s heritage desk study found none at the outfall, but we recommend a condition that any finds are reported under the Protocol for Archaeological Discoveries and that work stops in the immediate area until they have been assessed."
-      ],
-      "document": "HE-advice-letter-bude-outfall-repair.pdf"
-    },
-    {
-      "id": "bude-harbour",
-      "name": "Bude Harbour Authority",
-      "type": "Request for advice",
-      "asked": "We would like your advice on whether the works and the use of the Summerleaze slipway will affect the safe use of the harbour.",
-      "day": 14,
-      "by": "Martin Penhale",
-      "response": [
-        "We have no objection. The outfall is inside the harbour limits but well clear of the channel in the River Neet. We agreed the March dates with the applicant in the summer.",
-        "The Summerleaze slipway is the only launch point for the RNLI lifeguards’ rescue craft and for the 2 potting boats that work from Bude. Please make sure the licence holder: • keeps the bottom of the slipway clear at all times, and does not park plant or materials on it • moves plant off the slipway when asked by the lifeguards or the harbour master • tells the harbour office each Friday which days and times they will be working the following week."
+        "Thank you for consulting Cornwall IFCA. We have no objection to the works.",
+        "Two crab and lobster boats launch from the Summerleaze slipway between April and October. Working in March and April, at low tide, should not stop them launching, but the contractor should keep the slipway clear when the boats are going out or coming back in.",
+        "There is some bait digging for lugworm on the lower beach near the outfall. We recommend that the applicant puts up a notice at the top of the slipway explaining where the works are and how long they will last."
       ]
     },
     {
@@ -77,17 +58,6 @@
       "name": "Cornwall Council",
       "type": "Application notification",
       "status": "No response needed"
-    },
-    {
-      "id": "bude-town",
-      "name": "Bude-Stratton Town Council",
-      "type": "Application notification",
-      "day": 8,
-      "by": "Claire Bassett",
-      "response": [
-        "Bude-Stratton Town Council supports the repair. The broken concrete and exposed steel at the end of the outfall have been a hazard on Summerleaze Beach for most of this year, and we have had several complaints.",
-        "The Town Council manages Summerleaze Beach and car park. We have agreed in principle that the contractor can use part of the car park for a site compound, but the 4 blue badge spaces nearest the slipway must stay free. We would also like the contractor to agree the start time with us, as several residents raised early working at our November meeting."
-      ]
     }
   ],
   "comments": [

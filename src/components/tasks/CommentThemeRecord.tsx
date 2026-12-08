@@ -34,7 +34,7 @@ export default function CommentThemeRecord({ caseId }: Props) {
   const taskUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}/tasks/review-consultation-responses`;
   const consultation = consultationFor(caseId, c);
   const comments = consultation
-    ? commentReviewRows(caseId, c, consultation).filter(row => c.consultationReview.comments[row.id]?.themeId === draft.id)
+    ? commentReviewRows(caseId, c, consultation).filter(row => c.consultationReview.comments[row.id]?.themeIds.includes(draft.id))
     : [];
 
   const change = (field: 'name' | 'position', value: string) => {
@@ -42,12 +42,9 @@ export default function CommentThemeRecord({ caseId }: Props) {
     setDirty(true);
     setErrors(errors.filter(e => e !== (field === 'name' ? NAME_FIELD : POSITION_FIELD)));
   };
-  // A new theme needs only its name, so comments can be grouped before the
-  // caseworker decides how to respond. The position is required once the theme
-  // has comments (a business rule on the form).
-  const positionRequired = comments.length > 0;
+  // A theme needs its name and its position from the start.
   const save = () => {
-    const missing = [!draft.name.trim() && NAME_FIELD, positionRequired && !draft.position.trim() && POSITION_FIELD]
+    const missing = [!draft.name.trim() && NAME_FIELD, !draft.position.trim() && POSITION_FIELD]
       .filter((f): f is string => Boolean(f));
     if (missing.length) return setErrors(missing);
     c.saveTheme(draft);
@@ -70,14 +67,13 @@ export default function CommentThemeRecord({ caseId }: Props) {
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Your position</Text>
         <Text block className={styles.desc}>
-          Your position covers every comment in this theme. You can record it once you've added
-          the comments.
+          Your position covers every comment in this theme.
         </Text>
         <TaskRow label={NAME_FIELD} required>
           <TaskTextInput value={draft.name} onChange={value => change('name', value)}
             error={errors.includes(NAME_FIELD) ? requiredMessage(NAME_FIELD) : undefined} />
         </TaskRow>
-        <TaskRow label={`${POSITION_FIELD}?`} required={positionRequired} top>
+        <TaskRow label={`${POSITION_FIELD}?`} required top>
           <TaskTextarea value={draft.position} onChange={value => change('position', value)}
             error={errors.includes(POSITION_FIELD) ? requiredMessage(POSITION_FIELD) : undefined} />
         </TaskRow>

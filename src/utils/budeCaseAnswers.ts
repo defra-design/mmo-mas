@@ -7,7 +7,13 @@
 // answers are for every task done before consultation, made up to fit the
 // application and the responses in public/cdp/consultation-responses-bude.json.
 // They seed the case's saved answers (see context/caseSeeds.ts).
+import { addDays, consultationFor } from './consultationCase';
+import { CLOSED_CONSULTATION_CASE_ID } from './cases';
+import type { ConsultationsState } from './startConsultation';
+import type { ConsultationExtensionsState, PrepForConsulteeMeta } from '../context/TaskContext';
 import type {
+  ConsultationReview,
+  ConsultationSummaryForm,
   ConsulteeRow,
   MppAnswer,
   PublicRegisterForm,
@@ -59,16 +65,16 @@ export const BUDE_MPP: Record<string, MppAnswer> = {
   'SW-CAB-1': { outcome: 'Compliant', reason: 'Not relevant. No cables are being installed.' },
   'SW-DD-2': { outcome: 'Compliant', reason: 'Not relevant. No dredging or disposal at sea. Broken concrete is taken off the beach for recycling.' },
   'SW-INF-1': { outcome: 'Compliant', reason: 'The outfall drains about 300 homes and the town centre. Repairing it reduces the risk of surface water flooding behind the beach.' },
-  'SW-PS-1': { outcome: 'Consultation required', reason: 'The site is inside the Bude Harbour area and plant will use the Summerleaze slipway. Ask Bude Harbour Authority to confirm the works will not affect safe use of the harbour and slipway.' },
+  'SW-PS-1': { outcome: 'Compliant', reason: 'The site is inside the Bude Harbour area and plant will use the Summerleaze slipway. The harbour master has agreed the working dates and use of the slipway (Other permissions).' },
   'SW-REN-1': { outcome: 'Compliant', reason: 'Not relevant. The works do not involve renewable energy.' },
   'SW-AIR-1': { outcome: 'Compliant', reason: 'One small excavator and a dumper, at low tide for about 3 weeks, with engines off when not in use. No lasting effect on air quality.' },
   'SW-BIO-1': { outcome: 'Compliant', reason: 'The intertidal survey found no priority habitats within 50 metres of the works. The reef at Barrel Rock, about 150 metres away, is avoided.' },
   'SW-BIO-2': { outcome: 'Compliant', reason: 'Like for like repair on open sand, so no change to how species move along the shore.' },
   'SW-BIO-3': { outcome: 'Compliant', reason: 'No loss of coastal habitat. The works are on mobile sand and plant keeps off the rocks.' },
-  'SW-DIST-1': { outcome: 'Consultation required', reason: 'Short, low tide works only, but turnstones and oystercatchers feed on the tideline. Ask Natural England whether any timing or other measures are needed to avoid disturbance.' },
+  'SW-DIST-1': { outcome: 'Compliant', reason: 'Turnstones and oystercatchers feed on the tideline, but the works are short, at low tide only and on one small part of the beach, so the birds can feed elsewhere along it.' },
   'SW-INNS-1': { outcome: 'Compliant', reason: 'Plant is washed and checked before it arrives and is not used in another water body during the works.' },
   'SW-ML-2': { outcome: 'Compliant', reason: 'Broken concrete, old joints and shuttering are taken off the beach on the same tide and recycled. Nothing left between tides.' },
-  'SW-MPA-1': { outcome: 'Consultation required', reason: 'The site is inside the Hartland Point to Tintagel MCZ. The applicant says the works avoid its rock features. Natural England need to agree the works will not hinder the conservation objectives.' },
+  'SW-MPA-1': { outcome: 'Compliant', reason: 'The site is inside the Hartland Point to Tintagel MCZ, but the works are on open sand and keep off its rock features. Like for like repair, so no effect on its conservation objectives.' },
   'SW-UWN-1': { outcome: 'Compliant', reason: 'Not relevant. No impulsive sound. The breaker is only used in the dry.' },
   'SW-UWN-2': { outcome: 'Compliant', reason: 'All work is in the dry at low tide, so no underwater noise.' },
   'SW-WQ-1': { outcome: 'Consultation required', reason: 'Wet concrete is poured on the beach next to a designated bathing water, and the applicant does not say how flows in the pipe will be managed. Ask the Environment Agency whether the pollution controls are enough.' },
@@ -77,7 +83,7 @@ export const BUDE_MPP: Record<string, MppAnswer> = {
   'SW-FISH-1': { outcome: 'Compliant', reason: 'Not relevant. The works do not involve the fishing industry.' },
   'SW-FISH-2': { outcome: 'Consultation required', reason: 'The applicant says the 2 crab and lobster boats can still launch. Ask Cornwall IFCA to confirm, and whether there is any other fishing or bait digging at the outfall.' },
   'SW-FISH-3': { outcome: 'Compliant', reason: 'No known spawning or nursery grounds at the outfall. The works are on the beach, not in the River Neet.' },
-  'SW-HER-1': { outcome: 'Consultation required', reason: 'The listed Bude Canal sea lock and breakwater are close to the works. Ask Historic England whether the compound and plant route protect their setting, and to comment on the finds protocol.' },
+  'SW-HER-1': { outcome: 'Compliant', reason: 'The listed Bude Canal sea lock and breakwater are about 120 metres away and the compound is on the car park, away from them. The applicant has a protocol for reporting any finds.' },
   'SW-SOC-1': { outcome: 'Compliant', reason: 'Notices at the top of the slipway and on the Sea Pool noticeboard will explain the works.' },
   'SW-SCP-1': { outcome: 'Compliant', reason: 'The new surround looks the same as the old one, and the broken concrete and exposed steel are removed.' },
   'SW-TR-1': { outcome: 'Compliant', reason: 'Working in March, before the Easter holidays, avoids the visitor season and makes the beach safer.' },
@@ -90,17 +96,15 @@ const consultee = (id: string, organisation: string, notes = ''): ConsulteeRow =
   notes,
 });
 
-// The 8 consultees on the Consultation responses tab. The ids match
+// The 5 consultees on the Consultation responses tab: the 4 that must be
+// consulted on every case, and Cornwall Council, notified only. The ids match
 // public/cdp/consultation-responses-bude.json.
 export const BUDE_CONSULTEES: ConsulteeRow[] = [
-  consultee('bude-ne', 'Natural England', 'We would like your advice on whether the works are capable of affecting the Hartland Point to Tintagel Marine Conservation Zone, and on any measures you would recommend to avoid disturbing birds feeding on the tideline.'),
   consultee('bude-ea', 'Environment Agency', 'We would like your advice on whether the works comply with the Water Framework Directive, based on the applicant’s WFD assessment, and on the risk to the Bude Summerleaze bathing water from pouring concrete on the beach.'),
+  consultee('bude-mmo', 'Hayle Marine Management Organisation Coastal Office', 'We would like your advice on any local knowledge of the site, including fishing, and on how the works could affect other users of the beach.'),
   consultee('bude-mca', 'Maritime and Coastguard Agency', 'We would like your advice on whether the works or the repaired outfall are a risk to navigation, and any measures you would recommend.'),
   consultee('bude-ifca', 'Cornwall Inshore Fisheries and Conservation Authority', 'We would like your advice on any effect on fishing, potting boats launching from Bude, or bait digging near the outfall.'),
-  consultee('bude-he', 'Historic England', 'We would like your advice on the effect of the works on the listed Bude Canal sea lock and breakwater, and on the applicant’s protocol for finds.'),
-  consultee('bude-harbour', 'Bude Harbour Authority', 'We would like your advice on whether the works and the use of the Summerleaze slipway will affect the safe use of the harbour.'),
   consultee('bude-cornwall', 'Cornwall Council'),
-  consultee('bude-town', 'Bude-Stratton Town Council'),
 ];
 
 export const BUDE_CONSULTATION_PERIOD = '14 days';
@@ -122,3 +126,66 @@ export const BUDE_SITE_NOTICE: SiteNoticeForm = {
   summary: 'Repair of the last 20 metres of the surface water outfall pipe on Summerleaze Beach, Bude: breaking out the damaged concrete surround, replacing 4 pipe joints and casting a new surround. Works in March and April 2027, from the beach at low tide, for about 3 weeks.',
   groups: 'Both',
 };
+
+// A prototype shortcut (index page): Review consultation responses and
+// Summarise consultation filled in and completed, as they appear in the
+// summarise-consultation design exploration, so testers can go straight to what
+// comes after the summary is sent.
+export const BUDE_CONSULTATION_REVIEW: ConsultationReview = {
+  responses: {
+    'bude-ea': 'We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.',
+    'bude-mmo': 'We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.',
+    'bude-mca': 'We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.',
+    'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.',
+  },
+  responseActions: { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Both', 'bude-ifca': 'Advisory' },
+  comments: {
+    'comment-1': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-2': { position: '', themeIds: ['bude-theme-access'] },
+    'comment-3': { position: '', themeIds: ['bude-theme-wildlife'] },
+    'comment-4': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-5': { position: 'Support noted.', themeIds: [] },
+    'comment-6': { position: '', themeIds: ['bude-theme-access'] },
+    'comment-7': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-8': { position: '', themeIds: ['bude-theme-wildlife'] },
+    'comment-9': { position: 'Sewage overflows are not part of this application. We will point the commenter to South West Water and the Environment Agency.', themeIds: [] },
+    'comment-10': { position: '', themeIds: ['bude-theme-access'] },
+    'comment-11': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-12': { position: '', themeIds: ['bude-theme-wildlife'] },
+    'comment-13': { position: 'We will ask the applicant whether the repair changes what is discharged after heavy rain.', themeIds: [] },
+  },
+  themes: [
+    { id: 'bude-theme-access', name: 'Beach and car park access', position: 'We will ask the applicant to confirm where the site compound will go and to keep a route to the Sea Pool and along the beach open while work is under way.' },
+    { id: 'bude-theme-noise', name: 'Noise and working hours', position: 'We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.' },
+    { id: 'bude-theme-wildlife', name: 'Wildlife and pollution', position: "Covered by the Environment Agency's advice, which we will apply through conditions." },
+  ],
+  completed: true,
+};
+
+/** The summary as sent on sentOn (ISO date), with 7 days to respond. */
+export function budeConsultationSummary(
+  sentOn: string,
+  state: { consultations: ConsultationsState; consultationExtensions: ConsultationExtensionsState; prepForConsulteeMeta: PrepForConsulteeMeta },
+): ConsultationSummaryForm {
+  const longDate = (iso: string) => {
+    const [year, month, day] = iso.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  const closed = consultationFor(CLOSED_CONSULTATION_CASE_ID, state)?.closing ?? sentOn;
+  return {
+    summary: [
+      `Thank you for your application to repair the Bude outfall pipe on Summerleaze Beach. Consultation closed on ${longDate(closed)}. We asked 4 organisations for advice, told Cornwall Council about the application and received 13 comments from the public.`,
+      'Advice from consultees',
+      'Our Hayle coastal office, the Maritime and Coastguard Agency and Cornwall Inshore Fisheries and Conservation Authority have no objection. We expect to add licence conditions on keeping the slipway clear, leaving nothing on the beach and telling mariners about the works.',
+      'The Environment Agency objects until it has seen a pollution prevention plan. Please send us a plan covering surface water, concrete and cement washout, refuelling and where plant will be kept.',
+      'Comments from the public',
+      'Most comments were about noise and working hours, access to the beach, the Sea Pool and the car park, and wildlife. We intend to limit use of the hydraulic breaker to 8am to 6pm on weekdays. Please confirm where the site compound will go, how you will keep a route to the Sea Pool open, and whether the repair changes what is discharged after heavy rain.',
+      'What happens next',
+      `Please reply by ${longDate(addDays(sentOn, 7))}, or tell us you have no comments. We will then make our decision on your application.`,
+    ].join('\n\n'),
+    responseDays: '7 days',
+    completed: true,
+    sentOn,
+    responseReceived: '',
+  };
+}

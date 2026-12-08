@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
 import { useTasks } from '../context/TaskContext';
+import type { BudeStage } from '../context/TaskContext';
+import { CLOSED_CONSULTATION_CASE_ID } from '../utils/cases';
 import { asset } from '../utils/asset';
 import TaskHint from './tasks/TaskHint';
 
@@ -45,6 +47,9 @@ const useStyles = makeStyles({
     '& .fui-AccordionPanel > div': { fontSize: '16px', lineHeight: '1.6' },
   },
   explorations: { margin: '8px 0 0', fontWeight: 600 },
+  jumpHeading: { margin: '20px 0 4px', fontSize: '16px', fontWeight: 600 },
+  jumpIntro: { margin: '0 0 4px', color: '#605e5c', maxWidth: '590px' },
+  jumpList: { margin: 0, paddingLeft: '20px' },
   resources: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px', paddingTop: '4px', fontSize: '15px' },
   resourceTitle: { margin: 0, fontSize: '16px', fontWeight: 600, color: '#323130' },
   pending: { color: '#605e5c' },
@@ -85,18 +90,26 @@ const descriptions: Record<number, string> = {
 // Iterations whose design overview page exists in public/docs.
 const designOverviews = [1, 2];
 
+// Prototype shortcuts on Iteration 3: each puts Bude at the start of a stage,
+// with everything before it done, and opens the case.
+const budeUrl = `/receive-assess/cases/${encodeURIComponent(CLOSED_CONSULTATION_CASE_ID)}`;
+const jumpStages: [BudeStage, string][] = [
+  ['summarise', 'Summarise consultation ready to start'],
+  ['awaiting-response', "Waiting for the applicant's response to the summary"],
+  ['responded', 'Applicant has responded, Record decision ready to start'],
+];
+
 export default function IndexPage() {
   const styles = useStyles();
-  const { resetAll } = useTasks();
-  const [justReset, setJustReset] = useState(false);
+  const { resetAll, jumpBudeToStage } = useTasks();
+  const [justReset, setJustReset] = useState('');
   const handleReset = () => {
     if (window.confirm('Reset all prototype data and start afresh? This clears the Site check answers and task statuses.')) {
       resetAll();
-      setJustReset(true);
-      setTimeout(() => setJustReset(false), 3000);
+      setJustReset('Prototype data cleared');
+      setTimeout(() => setJustReset(''), 3000);
     }
   };
-
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -108,7 +121,7 @@ export default function IndexPage() {
         <main>
           <div className={styles.resetActions}>
             <Button className={styles.resetButton} appearance="primary" size="large" onClick={handleReset}>Clear saved data</Button>
-            <span className={styles.success} role="status">{justReset ? 'Prototype data cleared' : ''}</span>
+            <span className={styles.success} role="status">{justReset}</span>
           </div>
           {stages.map(stage => (
             <section key={stage.id} className={styles.stage} aria-labelledby={`${stage.id}-heading`}>
@@ -147,9 +160,18 @@ export default function IndexPage() {
                       {iteration === 2 && (
                         <p className={styles.explorations}><a href="/iteration-2/mockups/index.html">Design explorations</a></p>
                       )}
-                      {iteration === 3 && (
+                      {iteration === 3 && <>
                         <p className={styles.explorations}><a href={asset('mockups/index.html')}>Design explorations</a></p>
-                      )}
+                        <h4 className={styles.jumpHeading}>Jump to a stage</h4>
+                        <p className={styles.jumpIntro}>Sets up the Bude outfall pipe repair case (MLA/2026/10016) and opens its tasks.</p>
+                        <ul className={styles.jumpList}>
+                          {jumpStages.map(([stage, label]) => (
+                            <li key={stage}>
+                              <Link to={budeUrl} onClick={() => jumpBudeToStage(stage)}>{label}</Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </>}
                     </div>
                     <div className={styles.resources}>
                       <p className={styles.resourceTitle}>Design and research</p>

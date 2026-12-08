@@ -17,6 +17,9 @@ const useStyles = makeStyles({
   footer: { display: 'flex', gap: tokens.spacingHorizontalS },
 });
 
+const NAME_FIELD = 'Theme name';
+const POSITION_FIELD = 'What is your position on the comments in this theme';
+
 type Props = {
   onCancel: () => void;
   onSave: (theme: ConsultationTheme) => void;
@@ -26,11 +29,19 @@ export default function QuickCreateThemeDrawer({ onCancel, onSave }: Props) {
   const styles = useStyles();
   const [name, setName] = useState('');
   const [position, setPosition] = useState('');
-  const [error, setError] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
   const save = () => {
-    if (!name.trim()) return setError(true);
+    const missing = [!name.trim() && NAME_FIELD, !position.trim() && POSITION_FIELD]
+      .filter((f): f is string => Boolean(f));
+    if (missing.length) return setErrors(missing);
     onSave({ id: crypto.randomUUID(), name: name.trim(), position });
   };
+  const fieldError = (field: string) => (errors.includes(field) ? {
+    validationState: 'error' as const,
+    validationMessage: requiredMessage(field),
+    validationMessageIcon: <DismissCircleRegular />,
+  } : {});
+  const clear = (field: string) => setErrors(previous => previous.filter(e => e !== field));
 
   return (
     <OverlayDrawer open position="end" size="medium" onOpenChange={(_, d) => !d.open && onCancel()}>
@@ -40,18 +51,12 @@ export default function QuickCreateThemeDrawer({ onCancel, onSave }: Props) {
         </DrawerHeaderTitle>
       </DrawerHeader>
       <DrawerBody className={styles.body}>
-        <Field
-          label="Theme name"
-          required
-          validationState={error ? 'error' : 'none'}
-          validationMessage={error ? requiredMessage('Theme name') : undefined}
-          validationMessageIcon={error ? <DismissCircleRegular /> : undefined}
-        >
-          <Input appearance="filled-darker" value={name} onChange={(_, d) => { setName(d.value); setError(false); }} />
+        <Field label={NAME_FIELD} required {...fieldError(NAME_FIELD)}>
+          <Input appearance="filled-darker" value={name} onChange={(_, d) => { setName(d.value); clear(NAME_FIELD); }} />
         </Field>
-        <Field label="What is your position on the comments in this theme?">
+        <Field label={`${POSITION_FIELD}?`} required {...fieldError(POSITION_FIELD)}>
           <Textarea appearance="filled-darker" rows={6} resize="vertical" value={position}
-            onChange={(_, d) => setPosition(d.value)} />
+            onChange={(_, d) => { setPosition(d.value); clear(POSITION_FIELD); }} />
         </Field>
       </DrawerBody>
       <DrawerFooter className={styles.footer}>

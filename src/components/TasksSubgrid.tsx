@@ -128,7 +128,16 @@ export default function TasksSubgrid({ caseId }: TasksSubgridProps) {
           name: 'Summarise consultation',
           status: summariseConsultationStatus(caseId, taskContext),
           slug: 'summarise-consultation',
-        }, {
+        },
+        // Once the summary is sent, the applicant's time to respond can be extended.
+        ...(taskContext.consultationSummaryForm.sentOn
+          ? [{
+              key: 'extendApplicant',
+              name: 'Extend time to respond to consultation summary',
+              status: (taskContext.applicantExtensions[caseId] ?? []).length > 0 ? 'Extended' as const : 'Optional' as const,
+              slug: 'extend-summary-response-time',
+            }]
+          : []), {
           // The decision follows the applicant's response to the summary, so it
           // sits last and can't start until then.
           key: 'recordDecision',
