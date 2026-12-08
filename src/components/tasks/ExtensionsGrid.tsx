@@ -1,4 +1,4 @@
-// Read-only subgrid of the case's Consultation extension records, on the Extend
+// Read-only subgrid of the case's closing date extension records, on the Extend
 // consultee closing date and Extend time to respond to consultation summary
 // tasks. Configured without a select column, like the Tasks subgrid: extensions can't be removed, as each one has already moved the
 // closing date. Its command bar only has Add extension. Date extended is the

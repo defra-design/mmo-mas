@@ -2,7 +2,7 @@
 // Two closing dates can be extended: the consultees' (Extend consultee closing
 // date) and the applicant's, for responding to the consultation summary (Extend
 // time to respond to consultation summary). Both tasks use the same form, subgrid and
-// Consultation extension record, pointed at their own dates here.
+// extension record, pointed at their own dates here.
 import type { CaseTasks } from '../context/TaskContext';
 import { consultationFor } from './consultationCase';
 import type { Consultation } from './consultationCase';

@@ -7,7 +7,7 @@
 // there is an extension, Consultation period becomes Original consultation
 // period, Original closing date is added, and Consultee closing date becomes
 // New closing date (always the current date): separate columns shown and
-// hidden by a business rule, as a label can't change. Each extension is a related Consultation extension record, added on its own page
+// hidden by a business rule, as a label can't change. Each extension is a related extension record, added on its own page
 // from the Extensions subgrid. Its status is Optional, then Extended.
 import { Navigate, useNavigate } from 'react-router-dom';
 import { makeStyles, shorthands, tokens, Body1, Card, Text, Title3 } from '@fluentui/react-components';
