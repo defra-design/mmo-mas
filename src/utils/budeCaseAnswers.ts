@@ -7,7 +7,13 @@
 // answers are for every task done before consultation, made up to fit the
 // application and the responses in public/cdp/consultation-responses-bude.json.
 // They seed the case's saved answers (see context/caseSeeds.ts).
+import { addDays, consultationFor } from './consultationCase';
+import { CLOSED_CONSULTATION_CASE_ID } from './cases';
+import type { ConsultationsState } from './startConsultation';
+import type { ConsultationExtensionsState, PrepForConsulteeMeta } from '../context/TaskContext';
 import type {
+  ConsultationReview,
+  ConsultationSummaryForm,
   ConsulteeRow,
   MppAnswer,
   PublicRegisterForm,
@@ -120,3 +126,65 @@ export const BUDE_SITE_NOTICE: SiteNoticeForm = {
   summary: 'Repair of the last 20 metres of the surface water outfall pipe on Summerleaze Beach, Bude: breaking out the damaged concrete surround, replacing 4 pipe joints and casting a new surround. Works in March and April 2027, from the beach at low tide, for about 3 weeks.',
   groups: 'Both',
 };
+
+// A prototype shortcut (index page): Review consultation responses and
+// Summarise consultation filled in and completed, as they appear in the
+// summarise-consultation design exploration, so testers can go straight to what
+// comes after the summary is sent.
+export const BUDE_CONSULTATION_REVIEW: ConsultationReview = {
+  responses: {
+    'bude-ea': 'We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.',
+    'bude-mmo': 'We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.',
+    'bude-mca': 'We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.',
+    'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.',
+  },
+  responseActions: { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Both', 'bude-ifca': 'Advisory' },
+  comments: {
+    'comment-1': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-2': { position: '', themeIds: ['bude-theme-access'] },
+    'comment-3': { position: '', themeIds: ['bude-theme-wildlife'] },
+    'comment-4': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-5': { position: 'Support noted.', themeIds: [] },
+    'comment-6': { position: '', themeIds: ['bude-theme-access'] },
+    'comment-7': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-8': { position: '', themeIds: ['bude-theme-wildlife'] },
+    'comment-9': { position: 'Sewage overflows are not part of this application. We will point the commenter to South West Water and the Environment Agency.', themeIds: [] },
+    'comment-10': { position: '', themeIds: ['bude-theme-access'] },
+    'comment-11': { position: '', themeIds: ['bude-theme-noise'] },
+    'comment-12': { position: '', themeIds: ['bude-theme-wildlife'] },
+    'comment-13': { position: 'We will ask the applicant whether the repair changes what is discharged after heavy rain.', themeIds: [] },
+  },
+  themes: [
+    { id: 'bude-theme-access', name: 'Beach and car park access', position: 'We will ask the applicant to confirm where the site compound will go and to keep a route to the Sea Pool and along the beach open while work is under way.' },
+    { id: 'bude-theme-noise', name: 'Noise and working hours', position: 'We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.' },
+    { id: 'bude-theme-wildlife', name: 'Wildlife and pollution', position: "Covered by the Environment Agency's advice, which we will apply through conditions." },
+  ],
+  completed: true,
+};
+
+/** The summary as sent on sentOn (ISO date), with 7 days to respond. */
+export function budeConsultationSummary(
+  sentOn: string,
+  state: { consultations: ConsultationsState; consultationExtensions: ConsultationExtensionsState; prepForConsulteeMeta: PrepForConsulteeMeta },
+): ConsultationSummaryForm {
+  const longDate = (iso: string) => {
+    const [year, month, day] = iso.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  const closed = consultationFor(CLOSED_CONSULTATION_CASE_ID, state)?.closing ?? sentOn;
+  return {
+    summary: [
+      `Thank you for your application to repair the Bude outfall pipe on Summerleaze Beach. Consultation closed on ${longDate(closed)}. We asked 4 organisations for advice, told Cornwall Council about the application and received 13 comments from the public.`,
+      'Advice from consultees',
+      'Our Hayle coastal office, the Maritime and Coastguard Agency and Cornwall Inshore Fisheries and Conservation Authority have no objection. We expect to add licence conditions on keeping the slipway clear, leaving nothing on the beach and telling mariners about the works.',
+      'The Environment Agency objects until it has seen a pollution prevention plan. Please send us a plan covering surface water, concrete and cement washout, refuelling and where plant will be kept.',
+      'Comments from the public',
+      'Most comments were about noise and working hours, access to the beach, the Sea Pool and the car park, and wildlife. We intend to limit use of the hydraulic breaker to 8am to 6pm on weekdays. Please confirm where the site compound will go, how you will keep a route to the Sea Pool open, and whether the repair changes what is discharged after heavy rain.',
+      'What happens next',
+      `Please reply by ${longDate(addDays(sentOn, 7))}, or tell us you have no comments. We will then make our decision on your application.`,
+    ].join('\n\n'),
+    responseDays: '7 days',
+    completed: true,
+    sentOn,
+  };
+}

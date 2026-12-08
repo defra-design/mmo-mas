@@ -87,7 +87,7 @@ const designOverviews = [1, 2];
 
 export default function IndexPage() {
   const styles = useStyles();
-  const { resetAll, reopenSummaries } = useTasks();
+  const { resetAll, reopenSummaries, completeBudeSummary } = useTasks();
   const [justReset, setJustReset] = useState('');
   const handleReset = () => {
     if (window.confirm('Reset all prototype data and start afresh? This clears the Site check answers and task statuses.')) {
@@ -106,6 +106,16 @@ export default function IndexPage() {
     }
   };
 
+  // Skips filling in Review consultation responses and Summarise consultation
+  // on Bude, so testers can go straight to what follows the summary.
+  const handleComplete = () => {
+    if (window.confirm('Complete Review consultation responses and Summarise consultation on the Bude outfall pipe repair case (MLA/2026/10016)? The summary is sent today with 7 days to respond. This replaces anything already entered on those 2 tasks, and clears any extensions to the applicant\'s time to respond and the decision.')) {
+      completeBudeSummary();
+      setJustReset('Review and summary completed on Bude');
+      setTimeout(() => setJustReset(''), 3000);
+    }
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -118,6 +128,7 @@ export default function IndexPage() {
           <div className={styles.resetActions}>
             <Button className={styles.resetButton} appearance="primary" size="large" onClick={handleReset}>Clear saved data</Button>
             <Button size="large" onClick={handleReopen}>Reopen Summarise consultation</Button>
+            <Button size="large" onClick={handleComplete}>Complete review and summary on Bude</Button>
             <span className={styles.success} role="status">{justReset}</span>
           </div>
           {stages.map(stage => (

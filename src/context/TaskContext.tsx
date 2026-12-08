@@ -9,7 +9,8 @@ import { startConsultationStatus } from '../utils/startConsultation';
 import { HAYLING_CONSULTEES } from '../utils/consultationCaseAnswers';
 import { BRIXHAM_CONSULTEES } from '../utils/brixhamCaseAnswers';
 import { CLOSED_CONSULTATION_CASE_ID, CONSULTATION_CASE_ID, RESUBMISSION_CASE_ID } from '../utils/cases';
-import { BUDE_CONSULTEES } from '../utils/budeCaseAnswers';
+import { isoDate } from '../utils/consultationCase';
+import { BUDE_CONSULTATION_REVIEW, BUDE_CONSULTEES, budeConsultationSummary } from '../utils/budeCaseAnswers';
 import type { ConsultationsState } from '../utils/startConsultation';
 import { loadPublicNoticeRequirement, SITE_NOTICE } from '../utils/publicNoticeRequirement';
 import { currentDecision, publicNoticeEvidenceStatus } from '../utils/publicNoticeEvidence';
@@ -478,6 +479,7 @@ interface TaskContextValue {
   setState: Dispatch<SetStateAction<PersistedState>>;
   resetAll: () => void;
   reopenSummaries: () => void;
+  completeBudeSummary: () => void;
 }
 
 const TaskContext = createContext<TaskContextValue | undefined>(undefined);
@@ -526,8 +528,36 @@ export function TaskProvider({ children }: PropsWithChildren) {
       })),
     }));
 
+  // Prototype shortcut: Bude's Review consultation responses and Summarise
+  // consultation filled in and completed, with the summary sent today. Any
+  // extensions to the applicant's time to respond and the decision are cleared,
+  // as they follow the summary.
+  const completeBudeSummary = () =>
+    setState(prev => {
+      const caseId = CLOSED_CONSULTATION_CASE_ID;
+      const seed = seedCase(caseId);
+      const c = prev.cases[caseId] ?? seed;
+      return {
+        ...prev,
+        applicantExtensions: { ...prev.applicantExtensions, [caseId]: [] },
+        cases: {
+          ...prev.cases,
+          [caseId]: {
+            ...c,
+            consultationReview: BUDE_CONSULTATION_REVIEW,
+            consultationSummaryForm: budeConsultationSummary(isoDate(new Date()), {
+              consultations: prev.consultations,
+              consultationExtensions: prev.consultationExtensions,
+              prepForConsulteeMeta: c.prepForConsulteeMeta,
+            }),
+            decisionForm: seed.decisionForm,
+          },
+        },
+      };
+    });
+
   return (
-    <TaskContext.Provider value={{ state, setState, resetAll, reopenSummaries }}>
+    <TaskContext.Provider value={{ state, setState, resetAll, reopenSummaries, completeBudeSummary }}>
       {children}
     </TaskContext.Provider>
   );
@@ -541,13 +571,14 @@ function useTaskContext() {
 
 /** The records kept per case across every case: for the case list and index page. */
 export function useTasks() {
-  const { state, resetAll, reopenSummaries } = useTaskContext();
+  const { state, resetAll, reopenSummaries, completeBudeSummary } = useTaskContext();
   return {
     transfers: state.transfers,
     rejections: state.rejections,
     consultations: state.consultations,
     resetAll,
     reopenSummaries,
+    completeBudeSummary,
   };
 }
 
