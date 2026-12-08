@@ -186,5 +186,6 @@ export function budeConsultationSummary(
     responseDays: '7 days',
     completed: true,
     sentOn,
+    responseReceived: '',
   };
 }

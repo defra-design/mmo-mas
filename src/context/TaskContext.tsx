@@ -236,6 +236,9 @@ export interface ConsultationSummaryForm {
   completed: boolean;
   /** ISO date the summary was sent to the applicant, on completing the task. */
   sentOn: string;
+  /** ISO date the applicant's response arrived from CDP, or ''. In the prototype
+   * Bude's arrives from the index page; other cases' arrive when it is sent. */
+  responseReceived: string;
 }
 
 // Record decision: grant or refuse, with the reasons. Completed → Done, and the
@@ -478,9 +481,11 @@ interface TaskContextValue {
   state: PersistedState;
   setState: Dispatch<SetStateAction<PersistedState>>;
   resetAll: () => void;
-  reopenSummaries: () => void;
-  completeBudeSummary: () => void;
+  jumpBudeToStage: (stage: BudeStage) => void;
 }
+
+/** Where the index page's "Jump to a stage" links put Bude. */
+export type BudeStage = 'summarise' | 'awaiting-response' | 'responded';
 
 const TaskContext = createContext<TaskContextValue | undefined>(undefined);
 
@@ -510,33 +515,24 @@ export function TaskProvider({ children }: PropsWithChildren) {
     setState(initialState);
   };
 
-  // A prototype shortcut, not part of the design: puts Summarise consultation
-  // back to unsent on every case, with what follows from sending it (the
-  // applicant's extensions and the decision). Everything before
-  // it, such as the reviewed consultation responses, is kept.
-  const reopenSummaries = () =>
-    setState(prev => ({
-      ...prev,
-      applicantExtensions: {},
-      cases: Object.fromEntries(Object.entries(prev.cases).map(([caseId, c]) => {
-        const seed = seedCase(caseId);
-        return [caseId, {
-          ...c,
-          consultationSummaryForm: seed.consultationSummaryForm,
-          decisionForm: seed.decisionForm,
-        }];
-      })),
-    }));
-
-  // Prototype shortcut: Bude's Review consultation responses and Summarise
-  // consultation filled in and completed, with the summary sent today. Any
-  // extensions to the applicant's time to respond and the decision are cleared,
-  // as they follow the summary.
-  const completeBudeSummary = () =>
+  // A prototype shortcut, not part of the design, from the index page's "Jump
+  // to a stage" links: sets Bude up for one stage, whatever state it was in.
+  // The consultation responses are always reviewed. Anything after the stage
+  // (extensions to the applicant's time to respond and the decision) is cleared.
+  const jumpBudeToStage = (stage: BudeStage) =>
     setState(prev => {
       const caseId = CLOSED_CONSULTATION_CASE_ID;
       const seed = seedCase(caseId);
       const c = prev.cases[caseId] ?? seed;
+      const today = isoDate(new Date());
+      const summary = stage === 'summarise' ? seed.consultationSummaryForm : {
+        ...budeConsultationSummary(today, {
+          consultations: prev.consultations,
+          consultationExtensions: prev.consultationExtensions,
+          prepForConsulteeMeta: c.prepForConsulteeMeta,
+        }),
+        responseReceived: stage === 'responded' ? today : '',
+      };
       return {
         ...prev,
         applicantExtensions: { ...prev.applicantExtensions, [caseId]: [] },
@@ -545,11 +541,7 @@ export function TaskProvider({ children }: PropsWithChildren) {
           [caseId]: {
             ...c,
             consultationReview: BUDE_CONSULTATION_REVIEW,
-            consultationSummaryForm: budeConsultationSummary(isoDate(new Date()), {
-              consultations: prev.consultations,
-              consultationExtensions: prev.consultationExtensions,
-              prepForConsulteeMeta: c.prepForConsulteeMeta,
-            }),
+            consultationSummaryForm: summary,
             decisionForm: seed.decisionForm,
           },
         },
@@ -557,7 +549,7 @@ export function TaskProvider({ children }: PropsWithChildren) {
     });
 
   return (
-    <TaskContext.Provider value={{ state, setState, resetAll, reopenSummaries, completeBudeSummary }}>
+    <TaskContext.Provider value={{ state, setState, resetAll, jumpBudeToStage }}>
       {children}
     </TaskContext.Provider>
   );
@@ -571,14 +563,13 @@ function useTaskContext() {
 
 /** The records kept per case across every case: for the case list and index page. */
 export function useTasks() {
-  const { state, resetAll, reopenSummaries, completeBudeSummary } = useTaskContext();
+  const { state, resetAll, jumpBudeToStage } = useTaskContext();
   return {
     transfers: state.transfers,
     rejections: state.rejections,
     consultations: state.consultations,
     resetAll,
-    reopenSummaries,
-    completeBudeSummary,
+    jumpBudeToStage,
   };
 }
 

@@ -72,7 +72,7 @@ export default function SummariseConsultationTask({ caseId }: Props) {
         ? [!summary.trim() && FIELD_NAME, !responseDays && DAYS_LABEL].filter((f): f is string => Boolean(f))
         : [];
       if (missing.length) return setErrors(missing);
-      c.saveConsultationSummary({ summary, responseDays, completed, sentOn: completed ? isoDate(new Date()) : '' });
+      c.saveConsultationSummary({ summary, responseDays, completed, sentOn: completed ? isoDate(new Date()) : '', responseReceived: '' });
     }
     navigate(caseUrl);
   };

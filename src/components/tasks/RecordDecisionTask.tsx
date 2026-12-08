@@ -32,7 +32,8 @@ export default function RecordDecisionTask({ caseId }: Props) {
   const c = useCaseTasks(caseId);
   const saved = c.decisionForm;
   const response = applicantResponseFor(caseId, c);
-  const cannotStart = recordDecisionStatus(caseId, c) === 'Cannot start yet';
+  const status = recordDecisionStatus(caseId, c);
+  const cannotStart = status === 'Cannot start yet' || status === 'Awaiting applicant';
   const locked = cannotStart;
   const [form, setForm] = useState(saved);
   const [dirty, setDirty] = useState(false);
