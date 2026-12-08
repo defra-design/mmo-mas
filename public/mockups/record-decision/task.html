@@ -13,17 +13,12 @@
     <a class="scenarios-back" href="../index.html">Back to design explorations</a>
     <div class="scenarios-groups">
       <fieldset>
-        <legend>Applicant can respond to the summary</legend>
+        <legend>Task</legend>
         <label><input type="radio" name="scenario" value="cannot-start-yet" checked><span>Cannot start yet</span></label>
         <label><input type="radio" name="scenario" value="commented"><span>To do – applicant commented</span></label>
         <label><input type="radio" name="scenario" value="no-comments"><span>To do – no comments</span></label>
         <label><input type="radio" name="scenario" value="did-not-respond"><span>To do – did not respond</span></label>
         <label><input type="radio" name="scenario" value="done"><span>Done – granted</span></label>
-      </fieldset>
-      <fieldset>
-        <legend>Summary is a notification only</legend>
-        <label><input type="radio" name="scenario" value="notify-cannot-start-yet"><span>Cannot start yet</span></label>
-        <label><input type="radio" name="scenario" value="notify-to-do"><span>To do</span></label>
       </fieldset>
     </div>
   </form>
@@ -52,9 +47,6 @@
     <main>
       <div data-state="cannot-start-yet">
       <div class="notification read-only" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span>You cannot start this task until the applicant responds to the consultation summary, or the closing date of 07/12/2026 passes.</span></div>
-      </div>
-      <div data-state="notify-cannot-start-yet" hidden>
-      <div class="notification read-only" role="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span>You cannot start this task until you complete the Summarise consultation task.</span></div>
       </div>
       <div class="commands" role="toolbar" aria-label="Task commands, illustration only">
         <a class="command" href="../index.html" aria-label="Back to design explorations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg></a>
@@ -197,34 +189,6 @@ The applicant has accepted the limit on working hours and confirmed the compound
       <section class="card" aria-labelledby="complete-done">
         <h2 id="complete-done">Complete task</h2>
         <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-done" type="checkbox" checked></div></div>
-      </section>
-      </div>
-      <div data-state="notify-cannot-start-yet" hidden>
-      <section class="card" aria-labelledby="decision-notify-cannot-start-yet">
-        <h2 id="decision-notify-cannot-start-yet">Your decision</h2>
-        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation.</p>
-        <div class="stack">
-        <div class="row"><div class="label">What is your decision?</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value" style="white-space:pre-wrap"></div></div></div>
-        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><div class="value multiline" style="white-space:pre-wrap"></div></div></div>
-        </div>
-      </section>
-      <section class="card" aria-labelledby="complete-notify-cannot-start-yet">
-        <h2 id="complete-notify-cannot-start-yet">Complete task</h2>
-        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"><svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="fields"><input class="check" id="complete-field-notify-cannot-start-yet" type="checkbox" disabled></div></div>
-      </section>
-      </div>
-      <div data-state="notify-to-do" hidden>
-      <section class="card" aria-labelledby="decision-notify-to-do">
-        <h2 id="decision-notify-to-do">Your decision</h2>
-        <p class="intro">Decide whether to grant or refuse the licence, based on the consultation.</p>
-        <div class="stack">
-        <div class="row"><div class="label">What is your decision?</div><div class="deco"></div><div class="fields"><select class="choice" id="decision-field-notify-to-do" aria-label="What is your decision?"><option selected></option><option>Grant</option><option>Refuse</option></select></div></div>
-        <div class="row"><div class="label">Give the reasons for your decision</div><div class="deco"></div><div class="fields"><textarea class="text" id="reasons-field-notify-to-do" aria-label="Give the reasons for your decision"></textarea></div></div>
-        </div>
-      </section>
-      <section class="card" aria-labelledby="complete-notify-to-do">
-        <h2 id="complete-notify-to-do">Complete task</h2>
-        <div class="row"><div class="label">Select to mark the task as complete</div><div class="deco"></div><div class="fields"><input class="check" id="complete-field-notify-to-do" type="checkbox"></div></div>
       </section>
       </div>
     </main>
