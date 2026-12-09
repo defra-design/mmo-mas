@@ -88,7 +88,7 @@ export default function PublicCommentRecord({ caseId }: Props) {
         <Text block className={styles.sectionHeading}>Your position</Text>
         <Text block className={styles.desc}>
           If this comment is about the same topic as other comments, choose a theme. You can
-          choose up to 3. Otherwise, record your position on this comment.
+          choose up to 3 themes. Otherwise, record your position on this comment.
         </Text>
         {slots.map((theme, index) => {
           // A business rule shows the next lookup once the one above has a theme.

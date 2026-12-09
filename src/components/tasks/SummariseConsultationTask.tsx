@@ -103,7 +103,7 @@ export default function SummariseConsultationTask({ caseId }: Props) {
         error={errors.includes(DAYS_LABEL) ? requiredMessage(DAYS_LABEL) : undefined}
         onSelect={value => { setResponseDays(value); setDirty(true); setErrors([]); }}
       >
-        <TaskRow label="Summary response closing date" locked>
+        <TaskRow label="Applicant response closing date" locked>
           <TaskValue>{sent
             ? showDate(applicantDeadlineFor(caseId, c)?.closing ?? '')
             : parseInt(responseDays, 10) ? showDate(addDays(isoDate(new Date()), parseInt(responseDays, 10))) : ''}</TaskValue>
@@ -113,10 +113,17 @@ export default function SummariseConsultationTask({ caseId }: Props) {
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Summary for the applicant</Text>
         <Body1 block className={styles.intro}>
-          Summarise the consultee responses and public comments received. The applicant will be
-          able to read this and respond.
-          {!cannotStart && ' Your positions are for the case record and are not sent.'}
+          Write a summary for the applicant of what the consultation responses mean for them: the
+          issues raised and why they matter, any information or action we need from them, and any
+          conditions or mitigation we expect to add if we grant the licence.
         </Body1>
+        <Body1 block className={styles.intro}>
+          The applicant will get your summary with the full responses. Names and addresses are
+          removed from the responses.
+        </Body1>
+        {!cannotStart && <Body1 block className={styles.intro}>
+          Your positions are here to help you write the summary. They are not sent to the applicant.
+        </Body1>}
         {cannotStart || !consultation
           ? <TaskRow label={FIELD_NAME} locked top>
               <TaskTextarea value={summary} rows={12} locked onChange={() => {}} />
@@ -143,7 +150,7 @@ export default function SummariseConsultationTask({ caseId }: Props) {
 
       <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Complete task</Text>
-        <Body1 block>The summary will be sent to the applicant when you mark the task as complete. You cannot change it after it has been sent.</Body1>
+        <Body1 block>The summary and the full responses will be sent to the applicant when you mark the task as complete. You cannot change them after they have been sent.</Body1>
         <TaskRow label={COMPLETE_LABEL} locked={locked}>
           <Checkbox
             aria-label={COMPLETE_LABEL}

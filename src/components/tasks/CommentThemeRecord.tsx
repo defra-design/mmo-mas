@@ -79,7 +79,9 @@ export default function CommentThemeRecord({ caseId }: Props) {
         </TaskRow>
       </Card>
 
-      <Card className={styles.sectionCard}>
+      {/* A new theme has no comments yet (comments are put under it from the
+          comment form or Choose theme), so the subgrid only shows once it's saved. */}
+      {existing && <Card className={styles.sectionCard}>
         <Text block className={styles.sectionHeading}>Public comments</Text>
         <RecordSubgrid
           label="Public comments in this theme"
@@ -92,7 +94,7 @@ export default function CommentThemeRecord({ caseId }: Props) {
           defaultSort={{ key: 'received', dir: 'asc' }}
           onOpen={id => navigate(`${taskUrl}/comments/${id}`)}
         />
-      </Card>
+      </Card>}
     </div>
   );
 }

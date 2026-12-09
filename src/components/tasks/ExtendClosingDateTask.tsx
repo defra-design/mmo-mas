@@ -53,8 +53,8 @@ const TEXT = {
     section: 'Time to respond',
     started: 'Summary sent',
     period: 'Response period',
-    closing: 'Summary response closing date',
-    passed: 'The summary response closing date passed on',
+    closing: 'Applicant response closing date',
+    passed: 'The applicant response closing date passed on',
   },
 };
 
