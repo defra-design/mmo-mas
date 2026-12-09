@@ -1,5 +1,5 @@
 // A closing date extension record's main form (Consultee closing date
-// extension or Summary response extension), opened full page from the
+// extension or Applicant response extension), opened full page from the
 // Extensions subgrid on the Extend consultee (or applicant) closing date task: Add extension
 // opens a new one, and the Date extended link opens a saved one read-only (it
 // has already moved the closing date). Current closing date is the case's
@@ -33,7 +33,7 @@ const TEXT = {
     current: 'Current closing date', next: 'New closing date',
   },
   applicant: {
-    table: 'Summary response extension', add: 'Add extension to time to respond',
+    table: 'Applicant response extension', add: 'Add extension to time to respond',
     current: 'Current applicant response closing date', next: 'New applicant response closing date',
   },
 };
