@@ -34,7 +34,7 @@ const TEXT = {
   },
   applicant: {
     table: 'Summary response extension', add: 'Add extension to time to respond',
-    current: 'Current summary response closing date', next: 'New summary response closing date',
+    current: 'Current applicant response closing date', next: 'New applicant response closing date',
   },
 };
 type Required = keyof typeof LABELS;
