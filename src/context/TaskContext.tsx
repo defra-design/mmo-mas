@@ -179,7 +179,7 @@ export interface RejectionState {
 // independence rule as `transfers` above.
 export type RejectionsState = Record<string, RejectionState>;
 
-// One extension to a case's consultee closing date: a Consultee closing date extension (or Summary response extension)
+// One extension to a case's consultee closing date: a Consultee closing date extension (or Applicant response extension)
 // record, related to the case. `dateExtended` is an ISO date; the new closing
 // date follows from the extensions before it (see utils/consultationCase).
 export interface ConsultationExtension {
