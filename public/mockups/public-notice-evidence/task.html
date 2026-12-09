@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review public notice evidence task (revisited)</title>
+  <link rel="stylesheet" href="evidence.css">
+  <link rel="stylesheet" href="scenarios.css">
+</head>
+<body>
+  <!-- Not part of the design: switches the scenario. -->
+  <form class="scenarios" id="scenarios" aria-label="Mockup controls">
+    <a class="scenarios-back" href="../index.html">Back to design explorations</a>
+    <div class="scenarios-groups">
+      <fieldset>
+        <legend>Scenario</legend>
+        <label><input type="radio" name="scenario" value="first" checked><span>First submission</span></label>
+        <label><input type="radio" name="scenario" value="resubmitted"><span>After two resubmissions</span></label>
+      </fieldset>
+    </div>
+  </form>
+  <header>
+    <a class="waffle" href="/" target="_top" aria-label="Back to home"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></a>
+    <div class="brand">Dynamics 365 <span>|</span> Marine Applications System</div>
+    <div class="avatar" aria-label="Sam Evans">SE</div>
+  </header>
+  <div class="shell">
+    <aside aria-label="Application navigation, illustration only">
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">☰</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌂</span>Home</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">◷</span>Recent <span style="margin-left:auto">∨</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♧</span>Pinned <span style="margin-left:auto">∨</span></div>
+      <div class="nav-group">My work</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▦</span>Applications dashboard</div>
+      <div class="nav-group">Customers</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Organisations</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♙</span>Applicants</div>
+      <div class="nav-group">Service</div>
+      <div class="nav-item selected"><span class="nav-icon" aria-hidden="true">▣</span>Marine licence cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Exemption cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Coastal Operations Areas</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Marine Plan Areas</div>
+    </aside>
+    <!-- The views (task, location, photograph set) are drawn by evidence.js. -->
+    <main id="view"></main>
+  </div>
+  <div class="sort-menu" id="sort-menu" role="menu" hidden></div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <script src="evidence.js"></script>
+</body>
+</html>
