@@ -23,7 +23,9 @@ const ACTION_FIELD = 'Will this response need a condition or an advisory';
 // A single Choice with a Both option, as on Who needs to be told about this
 // application, rather than a multi-select: it keeps Neither from being picked
 // alongside the others without any form script.
-const actionOptions = ['Condition', 'Advisory', 'Both', 'Neither'];
+// The chosen option shows word for word in the Condition or advisory column on
+// the Consultee responses grid, so each one has to make sense on its own.
+const actionOptions = ['Condition', 'Advisory', 'Condition and advisory', 'None'];
 
 type Props = { caseId: string };
 

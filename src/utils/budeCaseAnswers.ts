@@ -138,7 +138,7 @@ export const BUDE_CONSULTATION_REVIEW: ConsultationReview = {
     'bude-mca': 'We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.',
     'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.',
   },
-  responseActions: { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Both', 'bude-ifca': 'Advisory' },
+  responseActions: { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory' },
   comments: {
     'comment-1': { position: 'We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.' },
     'comment-2': { position: 'We will ask the applicant to confirm the slipway stays open for people on foot, with a marshal when plant is moving.' },

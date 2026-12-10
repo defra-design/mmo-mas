@@ -206,9 +206,11 @@ export interface CommentReview {
 function commentReviewFrom(saved: CommentReview): CommentReview {
   return { position: saved?.position ?? '' };
 }
+// Options saved before they were renamed to read on their own in the grid.
+const RENAMED_ACTIONS: Record<string, string> = { Both: 'Condition and advisory', Neither: 'None' };
 export interface ConsultationReview {
   responses: Record<string, string>;
-  /** Whether each consultee's advice needs a condition, an advisory, both or neither. */
+  /** Whether each consultee's advice needs a condition, an advisory, both (Condition and advisory) or None. */
   responseActions: Record<string, string>;
   comments: Record<string, CommentReview>;
   /** The task's own Two Options "Select to mark the task as complete". */
@@ -351,7 +353,9 @@ function normaliseCase(caseId: string, saved: Partial<CaseState> | undefined): C
     publicNoticeEvidenceResubmissionMeta,
     consultationReview: {
       responses: { ...seed.consultationReview.responses, ...saved?.consultationReview?.responses },
-      responseActions: { ...seed.consultationReview.responseActions, ...saved?.consultationReview?.responseActions },
+      responseActions: Object.fromEntries(Object.entries({
+        ...seed.consultationReview.responseActions, ...saved?.consultationReview?.responseActions,
+      }).map(([id, action]) => [id, RENAMED_ACTIONS[action] ?? action])),
       comments: Object.fromEntries(Object.entries({
         ...seed.consultationReview.comments, ...saved?.consultationReview?.comments,
       }).map(([id, review]) => [id, commentReviewFrom(review)])),

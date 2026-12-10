@@ -75,11 +75,13 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
             caseId={caseId}
             selectable={false}
             columns={[
-              { key: 'consultee', label: 'Consultee', width: 300, primary: true },
-              { key: 'type', label: 'Consultation type', width: 190, choice: true },
-              { key: 'status', label: 'Response status', width: 170, choice: true },
-              { key: 'received', label: 'Date responded', width: 170, date: true },
-              { key: 'review', label: 'Your position', choice: true },
+              // Sized to fit a 1440px screen without scrolling; spare space is shared out.
+              { key: 'consultee', label: 'Consultee', width: 240, primary: true },
+              { key: 'type', label: 'Consultation type', width: 170, choice: true },
+              { key: 'status', label: 'Response status', width: 160, choice: true },
+              { key: 'received', label: 'Date responded', width: 150, date: true },
+              { key: 'action', label: 'Condition or advisory', width: 190, choice: true },
+              { key: 'review', label: 'Your position', width: 140, choice: true },
             ]}
             rows={consulteeReviewRows(caseId, c, consultation)}
             defaultSort={{ key: 'consultee', dir: 'asc' }}
