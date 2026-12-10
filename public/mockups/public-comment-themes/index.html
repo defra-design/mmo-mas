@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public comment themes (removed for MVP)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; border-top: 8px solid #009d45; color: #323130; background: #fff; font: 16px/1.6 'Segoe UI', Arial, sans-serif; }
+    main { max-width: 840px; margin: 0 auto; padding: 40px 24px 64px; }
+    a { color: #0078d4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration: none; }
+    a:focus-visible { outline: 3px solid #0078d4; outline-offset: 4px; }
+    .back { position: relative; display: inline-flex; align-items: center; }
+    .back svg { position: absolute; right: calc(100% + 4px); top: 50%; display: block; width: 20px; height: 20px; transform: translateY(-50%) rotate(180deg); }
+    h1 { font-size: 32px; line-height: 1.25; margin: 32px 0 24px; }
+    h2 { font-size: 24px; line-height: 1.3; margin: 40px 0 16px; }
+    h1, h2 { font-weight: 600; }
+    p { margin: 0 0 16px; }
+    ul { padding-left: 24px; margin: 0 0 16px; }
+    li { padding-left: 4px; margin-bottom: 8px; }
+    .status { display: inline-block; margin: 0 0 24px; padding: 2px 10px; border-radius: 4px; background: #fde7e9; color: #a4262c; font-size: 14px; font-weight: 600; }
+    figure { margin: 24px 0 40px; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid #c8c6c4; }
+    figcaption { margin-top: 8px; color: #605e5c; font-size: 14px; }
+    code { font: 14px Consolas, 'Courier New', monospace; background: #f3f2f1; padding: 1px 4px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.65 4.15c.2-.2.5-.2.7 0l5.49 5.46c.21.22.21.57 0 .78l-5.49 5.46a.5.5 0 0 1-.7-.7L12.8 10 7.65 4.85a.5.5 0 0 1 0-.7Z" /></svg><span>Back to design explorations</span></a>
+    <h1>Public comment themes on Review consultation responses</h1>
+    <p class="status">Removed for MVP</p>
+
+    <p>On Review consultation responses, caseworkers could group public comments about the same topic under a theme, such as noise or beach access. They then recorded one position on the theme, and it covered every comment under it. The team decided in December 2026 to remove themes from MVP. Themes could come back after MVP.</p>
+    <p>For MVP, the caseworker records a position on each public comment.</p>
+
+    <h2>Why it was removed</h2>
+    <ul>
+      <li>It would take more development time.</li>
+      <li>In D365, a comment's theme is a lookup column. With lookups, a comment can only go under a fixed number of themes: we used 3 (Theme, Second theme and Third theme), which isn't flexible enough. Making it flexible would need another subgrid on each public comment, which makes the interaction more complex for caseworkers and adds to the development time.</li>
+      <li>Low complexity marine licence applications might not get enough public comments to need grouping very often. We don't know this yet.</li>
+    </ul>
+
+    <h2>What was built</h2>
+    <ul>
+      <li>A <strong>Public comment themes</strong> subgrid on the task, with Add theme and Remove, showing how many comments are under each theme and whether a position is recorded.</li>
+      <li>A <strong>Theme</strong> column on the Public comments subgrid, which reads "No theme" once a comment has its own position.</li>
+      <li>On the public comment form, up to 3 theme lookups, each shown once the one above is filled. A quick view shows the position on the chosen theme, and there's an optional field for anything the theme doesn't cover. Without a theme, the caseworker records a position on the comment itself.</li>
+      <li>A quick create form for a new theme from the lookup's New button.</li>
+      <li><strong>Choose theme</strong> and <strong>Remove themes</strong> on the Public comments subgrid, to put several selected comments under a theme at once or take them out of their themes.</li>
+      <li>A theme form with the theme name, the position, and a subgrid of the comments under it once saved.</li>
+      <li>On Summarise consultation, Your positions listed each theme with its comment count and position, then the comments with no theme.</li>
+    </ul>
+
+    <figure>
+      <img src="images/task.png" alt="Review consultation responses task. The Public comments subgrid has a Theme column showing Noise and working hours, Beach and car park access, Wildlife and pollution or No theme. Below it, a Public comment themes subgrid lists the 3 themes with their comment counts.">
+      <figcaption>Review consultation responses on the Bude case (MLA/2026/10016), with 13 comments grouped under 3 themes.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/comment.png" alt="A public comment form. Under Your position, the comment is under the Noise and working hours theme, with the position recorded on the theme shown read-only, a Choose another theme lookup, and a field for the position on anything the theme does not cover.">
+      <figcaption>A public comment under a theme.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/theme.png" alt="A Public comment theme form for Noise and working hours, with the theme name, the position, and a Public comments subgrid listing the 4 comments under it.">
+      <figcaption>A Public comment theme record, with the comments under it.</figcaption>
+    </figure>
+
+    <h2>If themes come back</h2>
+    <p>The last version of the prototype with themes is commit <code>5346e55</code> on <code>main</code>. The theme code is in <code>CommentThemeRecord.tsx</code>, <code>CommentThemeDialog.tsx</code>, <code>QuickCreateThemeDrawer.tsx</code> and <code>PublicCommentRecord.tsx</code>, with the state in <code>TaskContext.tsx</code> and the rows in <code>utils/consultationReview.ts</code>.</p>
+  </main>
+</body>
+</html>

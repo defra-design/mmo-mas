@@ -196,34 +196,21 @@ export type ConsultationExtensionsState = Record<string, ConsultationExtension[]
 
 // Review consultation responses: the caseworker's position on each consultee's
 // response (keyed by Consultee record id) and each public comment (keyed by
-// comment record id), and the themes comments can be grouped under. In D365
-// the position is a column on the Consultee record and on a Public comment
-// record, and a theme is a Public comment theme record that comments look up to.
-/** The most themes a comment can go under: Theme, Second theme and Third theme lookups in D365. */
-export const MAX_COMMENT_THEMES = 3;
+// comment record id). In D365 the position is a column on the Consultee record
+// and on a Public comment record. (Grouping comments under themes was removed
+// for MVP in December 2026: see public/mockups/public-comment-themes.)
 export interface CommentReview {
   position: string;
-  /** The Public comment themes it's grouped under, in order, up to MAX_COMMENT_THEMES. */
-  themeIds: string[];
-  /** With a theme: the position on anything its themes do not cover. */
-  extra?: string;
 }
-// Saved before a comment could have more than one theme: a single themeId.
-function commentReviewFrom(saved: CommentReview & { themeId?: string }): CommentReview {
-  const { themeId, ...rest } = saved;
-  return { ...rest, themeIds: Array.isArray(saved.themeIds) ? saved.themeIds : themeId ? [themeId] : [] };
-}
-export interface ConsultationTheme {
-  id: string;
-  name: string;
-  position: string;
+// Saved before themes were removed: keep only the comment's own position.
+function commentReviewFrom(saved: CommentReview): CommentReview {
+  return { position: saved?.position ?? '' };
 }
 export interface ConsultationReview {
   responses: Record<string, string>;
   /** Whether each consultee's advice needs a condition, an advisory, both or neither. */
   responseActions: Record<string, string>;
   comments: Record<string, CommentReview>;
-  themes: ConsultationTheme[];
   /** The task's own Two Options "Select to mark the task as complete". */
   completed: boolean;
 }
@@ -368,8 +355,6 @@ function normaliseCase(caseId: string, saved: Partial<CaseState> | undefined): C
       comments: Object.fromEntries(Object.entries({
         ...seed.consultationReview.comments, ...saved?.consultationReview?.comments,
       }).map(([id, review]) => [id, commentReviewFrom(review)])),
-      themes: Array.isArray(saved?.consultationReview?.themes)
-        ? saved.consultationReview.themes : seed.consultationReview.themes,
       completed: saved?.consultationReview?.completed ?? seed.consultationReview.completed,
     },
     consultationSummaryForm: { ...seed.consultationSummaryForm, ...saved?.consultationSummaryForm },
@@ -463,10 +448,6 @@ export interface CaseTasks extends CaseState {
   markUnsaved: (task: keyof SavedState) => void;
   setResponsePosition: (consulteeId: string, position: string, action: string) => void;
   saveCommentReview: (commentId: string, review: CommentReview) => void;
-  setCommentsTheme: (commentIds: string[], themeId: string) => void;
-  clearCommentsThemes: (commentIds: string[]) => void;
-  saveTheme: (theme: ConsultationTheme) => void;
-  removeThemes: (themeIds: string[]) => void;
   saveConsultationSummary: (form: ConsultationSummaryForm) => void;
   saveDecision: (form: DecisionForm) => void;
   setConsultationReviewCompleted: (completed: boolean) => void;
@@ -768,48 +749,6 @@ export function useCaseTasks(caseId: string): CaseTasks {
     saveCommentReview: (commentId, review) =>
       update(c => ({ consultationReview: {
         ...c.consultationReview, comments: { ...c.consultationReview.comments, [commentId]: review },
-      } })),
-
-    // Choose theme on the comments subgrid: puts each selected comment under
-    // this one theme, replacing any themes it had, and leaves its position alone.
-    // D365's bulk edit only writes fields that are filled in, so clearing the
-    // Second and Third theme lookups needs a small flow or plugin.
-    setCommentsTheme: (commentIds, themeId) =>
-      update(c => {
-        const comments = { ...c.consultationReview.comments };
-        commentIds.forEach(id => {
-          comments[id] = { ...comments[id], position: comments[id]?.position ?? '', themeIds: [themeId] };
-        });
-        return { consultationReview: { ...c.consultationReview, comments } };
-      }),
-
-    // Remove themes on the comments subgrid: takes every theme off the selected
-    // comments, so each needs a theme or a position of its own again. In D365 a
-    // Power Fx command on the subgrid's command bar, as bulk edit can't clear fields.
-    clearCommentsThemes: commentIds =>
-      update(c => {
-        const comments = { ...c.consultationReview.comments };
-        commentIds.forEach(id => { if (comments[id]) comments[id] = { ...comments[id], themeIds: [], extra: '' }; });
-        return { consultationReview: { ...c.consultationReview, comments } };
-      }),
-
-    saveTheme: theme =>
-      update(c => {
-        const themes = c.consultationReview.themes;
-        const next = themes.some(t => t.id === theme.id)
-          ? themes.map(t => (t.id === theme.id ? theme : t))
-          : [...themes, theme];
-        return { consultationReview: { ...c.consultationReview, themes: next } };
-      }),
-
-    // Removing a theme clears the lookup on its comments, as D365 does when
-    // the relationship's delete behaviour is "Remove link".
-    removeThemes: themeIds =>
-      update(c => ({ consultationReview: {
-        ...c.consultationReview,
-        themes: c.consultationReview.themes.filter(t => !themeIds.includes(t.id)),
-        comments: Object.fromEntries(Object.entries(c.consultationReview.comments).map(([id, review]) =>
-          [id, { ...review, themeIds: review.themeIds.filter(themeId => !themeIds.includes(themeId)) }])),
       } })),
 
     saveConsultationSummary: form => update(() => ({ consultationSummaryForm: form })),

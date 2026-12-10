@@ -23,7 +23,6 @@ import PublicNoticeEvidenceLocationTask from './components/tasks/PublicNoticeEvi
 import ReviewConsultationResponsesTask from './components/tasks/ReviewConsultationResponsesTask';
 import ConsultationResponseRecord from './components/tasks/ConsultationResponseRecord';
 import PublicCommentRecord from './components/tasks/PublicCommentRecord';
-import CommentThemeRecord from './components/tasks/CommentThemeRecord';
 import SummariseConsultationTask from './components/tasks/SummariseConsultationTask';
 import RecordDecisionTask from './components/tasks/RecordDecisionTask';
 import { TaskProvider } from './context/TaskContext';
@@ -203,14 +202,6 @@ function App() {
                 element={
                   <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
                     <MarineCaseWrapper render={(id) => <PublicCommentRecord caseId={id} />} />
-                  </Shell>
-                }
-              />
-              <Route
-                path="/receive-assess/cases/:caseId/tasks/review-consultation-responses/themes/:themeId"
-                element={
-                  <Shell navGroups={reviewAssessNavGroups} selectedKey="marine-licence-cases">
-                    <MarineCaseWrapper render={(id) => <CommentThemeRecord caseId={id} />} />
                   </Shell>
                 }
               />
