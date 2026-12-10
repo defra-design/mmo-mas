@@ -12,7 +12,7 @@ export const REVIEWED = 'Recorded';
 export const NOT_REVIEWED = 'Not recorded';
 
 export type ConsulteeReviewRow = {
-  id: string; consultee: string; type: string; status: string; received: string; review: string;
+  id: string; consultee: string; type: string; status: string; received: string; action: string; review: string;
 };
 export type CommentReviewRow = {
   id: string; name: string; received: string; review: string;
@@ -30,6 +30,9 @@ export function consulteeReviewRows(caseId: string, c: CaseTasks, consultation: 
       type: row.consultationType,
       status: response.status,
       received: response.received ?? '',
+      // The answer to "Will this response need a condition or an advisory?",
+      // word for word: a lookup of the choice column in D365, --- until answered.
+      action: responded ? c.consultationReview.responseActions[row.id] ?? '' : '',
       review: responded
         ? (filled(c.consultationReview.responses[row.id]) && filled(c.consultationReview.responseActions[row.id]) ? REVIEWED : NOT_REVIEWED)
         : '',
