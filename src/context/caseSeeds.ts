@@ -68,7 +68,7 @@ export function blankCase(): CaseState {
     siteNoticeForm: { needsNotice: '', rationale: '', summary: '', groups: '' },
     publicNoticeEvidenceMeta: { locations: noReview() },
     publicNoticeEvidenceResubmissionMeta: { reviews: noReview() },
-    consultationReview: { responses: {}, responseActions: {}, comments: {}, themes: [], completed: false },
+    consultationReview: { responses: {}, responseActions: {}, comments: {}, completed: false },
     consultationSummaryForm: { summary: '', responseDays: '', completed: false, sentOn: '', responseReceived: '' },
     decisionForm: { decision: '', reasons: '', completed: false, recordedOn: '' },
     saved: {

@@ -15,9 +15,8 @@ export type ConsulteeReviewRow = {
   id: string; consultee: string; type: string; status: string; received: string; review: string;
 };
 export type CommentReviewRow = {
-  id: string; name: string; received: string; theme: string; review: string;
+  id: string; name: string; received: string; review: string;
 };
-export type ThemeRow = { id: string; name: string; comments: string; review: string };
 
 const filled = (text: string | undefined) => Boolean(text?.trim());
 
@@ -50,15 +49,13 @@ export function consulteePositionRows(caseId: string, c: CaseTasks, consultation
     }));
 }
 
-/** Each comment that isn't under a theme, with its own position. */
-export function unthemedCommentRows(caseId: string, c: CaseTasks, consultation: Consultation) {
-  return commentsFor(caseId, consultation)
-    .filter(comment => !themesOf(c, comment.id).length)
-    .map(comment => ({
-      id: comment.id,
-      name: comment.name,
-      position: c.consultationReview.comments[comment.id]?.position ?? '',
-    }));
+/** Each public comment received, with the position recorded on it. */
+export function commentPositionRows(caseId: string, c: CaseTasks, consultation: Consultation) {
+  return commentsFor(caseId, consultation).map(comment => ({
+    id: comment.id,
+    name: comment.name,
+    position: c.consultationReview.comments[comment.id]?.position ?? '',
+  }));
 }
 
 /**
@@ -67,66 +64,22 @@ export function unthemedCommentRows(caseId: string, c: CaseTasks, consultation: 
  * D365 a Power Automate flow writes it when the review task is completed.
  */
 export function compiledPositions(caseId: string, c: CaseTasks, consultation: Consultation) {
-  const { themes, comments } = c.consultationReview;
-  const arrived = commentsFor(caseId, consultation);
   const consultees = consulteePositionRows(caseId, c, consultation)
     .map(row => `${row.consultee}${row.action ? ` (${row.action})` : ''}\n${row.position || 'No position recorded'}`);
-  const themed = themes.map(theme => {
-    const under = arrived.filter(comment => comments[comment.id]?.themeIds.includes(theme.id));
-    const count = under.length;
-    // Positions on anything a comment raises that its themes do not cover,
-    // shown once, under the comment's first theme.
-    const extras = under
-      .filter(comment => themesOf(c, comment.id)[0]?.id === theme.id && comments[comment.id]?.extra?.trim())
-      .map(comment => `\n\n${comment.name} (not covered by ${themesOf(c, comment.id).length > 1 ? 'its themes' : 'the theme'})\n${comments[comment.id]!.extra}`);
-    return `${theme.name} (${count} comment${count === 1 ? '' : 's'})\n${theme.position || 'No position recorded'}${extras.join('')}`;
-  });
-  const own = unthemedCommentRows(caseId, c, consultation)
+  const comments = commentPositionRows(caseId, c, consultation)
     .map(row => `${row.name}\n${row.position || 'No position recorded'}`);
   return [
     'Consultees', ...consultees,
-    'Public comment themes', ...(themed.length ? themed : ['None']),
-    'Public comments with no theme', ...(own.length ? own : ['None']),
+    'Public comments', ...(comments.length ? comments : ['None']),
   ].join('\n\n');
 }
 
-/** The themes a comment is under, in the order they were chosen. */
-export function themesOf(c: CaseTasks, commentId: string) {
-  const ids = c.consultationReview.comments[commentId]?.themeIds ?? [];
-  return ids.flatMap(id => c.consultationReview.themes.filter(t => t.id === id));
-}
-
-/** A comment is reviewed once every one of its themes has a position or, with no theme, it has its own. */
-export function commentReviewed(c: CaseTasks, commentId: string) {
-  const themes = themesOf(c, commentId);
-  return themes.length
-    ? themes.every(theme => filled(theme.position))
-    : filled(c.consultationReview.comments[commentId]?.position);
-}
-
 export function commentReviewRows(caseId: string, c: CaseTasks, consultation: Consultation): CommentReviewRow[] {
-  return commentsFor(caseId, consultation).map(comment => {
-    const themes = themesOf(c, comment.id);
-    return {
-      id: comment.id,
-      name: comment.name,
-      received: comment.received,
-      // A formula column in D365: the themes' names, "No theme" once the comment
-      // has a position of its own, and empty (---) until then.
-      theme: themes.length ? themes.map(theme => theme.name).join(', ')
-        : c.consultationReview.comments[comment.id]?.position?.trim() ? 'No theme' : '',
-      review: commentReviewed(c, comment.id) ? REVIEWED : NOT_REVIEWED,
-    };
-  });
-}
-
-export function themeRows(caseId: string, c: CaseTasks, consultation: Consultation): ThemeRow[] {
-  const arrived = commentsFor(caseId, consultation).map(comment => comment.id);
-  return c.consultationReview.themes.map(theme => ({
-    id: theme.id,
-    name: theme.name,
-    comments: String(arrived.filter(id => c.consultationReview.comments[id]?.themeIds.includes(theme.id)).length),
-    review: filled(theme.position) ? REVIEWED : NOT_REVIEWED,
+  return commentsFor(caseId, consultation).map(comment => ({
+    id: comment.id,
+    name: comment.name,
+    received: comment.received,
+    review: filled(c.consultationReview.comments[comment.id]?.position) ? REVIEWED : NOT_REVIEWED,
   }));
 }
 

@@ -1,6 +1,6 @@
 // src/components/tasks/RecordLookup.tsx
 // Simulates the OOB D365 Lookup control, for any table: Organisation (Account)
-// through OrganisationLookup, and Public comment theme on a public comment.
+// through OrganisationLookup.
 // Built from Fluent Input + a results flyout — NOT a Combobox, and NOT a PCF.
 // In the real build this is the native model-driven Lookup; no custom control needed.
 //
