@@ -4,7 +4,8 @@
 // how they intend to respond. A Two Options checkbox marks the task complete, as
 // on Prepare for consultation: ticked → Done on save. Completing needs the
 // consultation closed and everything received reviewed; in D365 an OnSave form
-// script that checks the related records and sets the notification.
+// script that checks the related records and sets the notification. The
+// Overview section at the top gives the consultation's dates and counts.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Body1, Card, Checkbox, Text, Title3 } from '@fluentui/react-components';
@@ -12,9 +13,10 @@ import FormCommandBar from '../FormCommandBar';
 import FormNotification from '../FormNotification';
 import RecordSubgrid from '../RecordSubgrid';
 import TaskRow from './TaskRow';
+import ConsultationOverview from './ConsultationOverview';
 import { useConsultationFormStyles } from './consultationFormStyles';
 import { useCaseTasks } from '../../context/TaskContext';
-import { consultationFor, showDate } from '../../utils/consultationCase';
+import { consultationFor } from '../../utils/consultationCase';
 import { consultationClosed } from '../../utils/consultationResponses';
 import { commentReviewRows, consulteeReviewRows, reviewProgress } from '../../utils/consultationReview';
 
@@ -63,13 +65,11 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
       </Card>
 
       {consultation && <>
+        <ConsultationOverview caseId={caseId} c={c} consultation={consultation} />
+
         <Card className={styles.sectionCard}>
           <Text block className={styles.sectionHeading}>Consultee responses</Text>
-          <Body1 block className={styles.intro}>
-            {consultationClosed(consultation)
-              ? `The consultee closing date was ${showDate(consultation.closing)}.`
-              : `The consultee closing date is ${showDate(consultation.closing)}. You can record your position on each response as it arrives.`}
-          </Body1>
+          <Body1 block className={styles.intro}>Record your position on each response.</Body1>
           <RecordSubgrid
             label="Consultee responses"
             caseId={caseId}

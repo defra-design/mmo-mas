@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review consultation responses task</title>
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="scenarios.css">
+</head>
+<body>
+  <!-- Not part of the design: switches the scenario. -->
+  <form class="scenarios" id="scenarios" aria-label="Mockup controls">
+    <a class="scenarios-back" href="../index.html">Back to design explorations</a>
+    <div class="scenarios-groups">
+      <fieldset>
+        <legend>Scenario</legend>
+        <label><input type="radio" name="scenario" value="started" checked><span>Just started – To do</span></label>
+        <label><input type="radio" name="scenario" value="coming-in"><span>Responses coming in – In progress</span></label>
+        <label><input type="radio" name="scenario" value="passed"><span>Closing date passed, 1 did not respond – In progress</span></label>
+        <label><input type="radio" name="scenario" value="extended"><span>Closing date extended – In progress</span></label>
+        <label><input type="radio" name="scenario" value="done"><span>Done</span></label>
+      </fieldset>
+    </div>
+  </form>
+  <header>
+    <span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="brand">Dynamics 365 <span>|</span> Marine Applications System</div>
+    <div class="avatar" aria-label="Sam Evans">SE</div>
+  </header>
+  <div class="shell">
+    <aside aria-label="Application navigation, illustration only">
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">☰</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌂</span>Home</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">◷</span>Recent <span style="margin-left:auto">∨</span></div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♧</span>Pinned <span style="margin-left:auto">∨</span></div>
+      <div class="nav-group">My work</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▦</span>Applications dashboard</div>
+      <div class="nav-group">Customers</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Organisations</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">♙</span>Applicants</div>
+      <div class="nav-group">Service</div>
+      <div class="nav-item selected"><span class="nav-icon" aria-hidden="true">▣</span>Marine licence cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span>Exemption cases</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Coastal Operations Areas</div>
+      <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Marine Plan Areas</div>
+    </aside>
+    <main>
+      <!-- The task form. -->
+      <div id="task-view">
+        <div class="notification read-only" id="done-note" role="note" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="#323130" stroke-width="1.2"/></svg><span id="done-note-text"></span></div>
+        <div class="commands" role="toolbar" aria-label="Task commands, illustration only">
+          <a class="command" href="../index.html" aria-label="Back to design explorations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg></a>
+          <button class="command" type="button" aria-label="Open in new window, illustration only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></button>
+          <span class="divider"></span>
+          <button class="command" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Save and close</button>
+        </div>
+        <section class="card record" aria-labelledby="title">
+          <h1 id="title">Review consultation responses <span>- Saved</span></h1>
+          <div>Task</div>
+        </section>
+        <section class="card" aria-labelledby="overview-heading">
+          <h2 id="overview-heading">Overview</h2>
+          <div class="overview" id="overview"></div>
+        </section>
+        <section class="card" aria-labelledby="consultees-heading">
+          <h2 id="consultees-heading">Consultee responses</h2>
+          <p class="intro">Record your position on each response.</p>
+          <div class="subgrid-wrap">
+            <table class="grid" aria-label="Consultee responses" style="min-width: 1050px">
+              <colgroup><col style="width: 240px"><col style="width: 170px"><col style="width: 160px"><col style="width: 150px"><col style="width: 190px"><col style="width: 140px"></colgroup>
+              <thead><tr id="consultees-head"></tr></thead>
+              <tbody id="consultees-rows"></tbody>
+            </table>
+          </div>
+          <div class="grid-footer"><span id="consultees-count"></span></div>
+          <div class="sort-menu" id="consultees-menu" role="menu" hidden></div>
+        </section>
+        <section class="card" aria-labelledby="comments-heading">
+          <h2 id="comments-heading">Public comments</h2>
+          <p class="intro">Record your position on each comment.</p>
+          <div class="subgrid-wrap">
+            <table class="grid" aria-label="Public comments">
+              <colgroup><col style="width: 300px"><col style="width: 190px"><col></colgroup>
+              <thead><tr id="comments-head"></tr></thead>
+              <tbody id="comments-rows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="comments-empty" hidden><div class="empty-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></svg></div><span>We didn't find anything to show here</span></div>
+          <div class="grid-footer"><span id="comments-count"></span></div>
+          <div class="sort-menu" id="comments-menu" role="menu" hidden></div>
+        </section>
+        <section class="card" aria-labelledby="complete-heading">
+          <h2 id="complete-heading">Complete task</h2>
+          <div class="row"><label class="label" for="complete">Select to mark the task as complete</label><div class="deco" id="complete-deco"></div><div class="fields"><input class="check" id="complete" type="checkbox"></div></div>
+        </section>
+      </div>
+
+      <!-- A Consultee record's main form, opened full page from the subgrid. -->
+      <div id="record-view" hidden>
+        <div class="notification" id="rec-note" role="note"><span class="notification-icon" aria-hidden="true">i</span><span id="rec-note-text"></span></div>
+        <div class="commands" role="toolbar" aria-label="Record commands">
+          <button class="command live" type="button" id="rec-back" aria-label="Back to the task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg></button>
+          <button class="command" type="button" aria-label="Open in new window, illustration only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></button>
+          <span class="divider"></span>
+          <button class="command live" type="button" id="rec-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Save and close</button>
+        </div>
+        <section class="card record" aria-labelledby="rec-title">
+          <h1 id="rec-title"></h1>
+          <div>Consultee response</div>
+        </section>
+        <section class="card" aria-labelledby="rec-response-heading">
+          <h2 id="rec-response-heading">Response</h2>
+          <div class="stack" id="rec-response"></div>
+        </section>
+        <section class="card" id="rec-position-card" aria-labelledby="rec-position-heading" hidden>
+          <h2 id="rec-position-heading">Your position</h2>
+          <p class="intro">Say whether you agree with this response and why. If you disagree, contact the consultee before you record your position. Your position is part of the case record and you'll use it to write the consultation summary. You'll write any conditions and advisories later.</p>
+          <div class="stack" id="rec-position"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <script src="task.js"></script>
+</body>
+</html>

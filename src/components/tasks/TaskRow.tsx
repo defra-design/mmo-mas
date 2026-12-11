@@ -34,6 +34,8 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalL,
     marginLeft: tokens.spacingHorizontalS,
   },
+  // Short values in a two-column section, so they stay beside their label.
+  narrowFields: { flexBasis: '200px' },
 });
 
 interface TaskRowProps {
@@ -44,10 +46,12 @@ interface TaskRowProps {
   locked?: boolean;
   /** Identifies controls that can grow; all native D365 rows are top-aligned. */
   top?: boolean;
+  /** Short value in a multi-column section: wraps under the label later. */
+  narrow?: boolean;
   children: ReactNode;
 }
 
-export default function TaskRow({ label, required, locked, top, children }: TaskRowProps) {
+export default function TaskRow({ label, required, locked, top, narrow, children }: TaskRowProps) {
   const styles = useStyles();
   return (
     <div className={mergeClasses(styles.row, top && styles.topRow)}>
@@ -55,7 +59,7 @@ export default function TaskRow({ label, required, locked, top, children }: Task
         {label}
       </TaskFieldLabel>
       <FieldDecorations required={required} locked={locked} />
-      <div className={styles.fields}>{children}</div>
+      <div className={mergeClasses(styles.fields, narrow && styles.narrowFields)}>{children}</div>
     </div>
   );
 }

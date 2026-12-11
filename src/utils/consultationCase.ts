@@ -20,6 +20,9 @@ import { CLOSED_CONSULTATION_CASE_ID, CONSULTATION_CASE_ID } from './cases';
 
 export { CONSULTATION_CASE_ID };
 export const CONSULTATION_PERIOD_DAYS = 14;
+// Public comments close 21 days after the site notice goes up, taken as the
+// day consultation starts (as on the Consultation responses tab).
+export const PUBLIC_COMMENT_DAYS = 21;
 const TODAY = isoDate(new Date());
 // Days before today that each seeded case was submitted and started consultation.
 const SEEDED: Record<string, { submitted: number; started: number }> = {
