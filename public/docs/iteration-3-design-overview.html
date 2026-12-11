@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iteration 3 – design overview | Marine Applications System prototype</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; border-top: 8px solid #009d45; color: #323130; background: #fff; font: 16px/1.6 "Segoe UI", Arial, sans-serif; }
+      main { max-width: 840px; margin: 0 auto; padding: 40px 24px 64px; }
+      a { color: #0078d4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      a:hover { text-decoration: none; }
+      .back { position: relative; display: inline-flex; align-items: center; }
+      .back svg { position: absolute; right: calc(100% + 4px); top: 50%; display: block; width: 20px; height: 20px; transform: translateY(-50%) rotate(180deg); }
+      .back-to-top { margin: 40px 0 0; }
+      a:focus-visible { outline: 3px solid #0078d4; outline-offset: 4px; }
+      h1 { font-size: 32px; line-height: 1.25; margin: 32px 0 24px; }
+      h2 { font-size: 24px; line-height: 1.3; margin: 40px 0 16px; }
+      h3 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+      h4 { font-size: 16px; line-height: 1.4; margin: 24px 0 12px; }
+      h1, h2, h3, h4 { font-weight: 600; }
+      p { margin: 0 0 16px; }
+      ul { padding-left: 24px; }
+      li { padding-left: 4px; margin-bottom: 28px; }
+      @media print { main { max-width: none; padding: 0; } body { border-top: 0; } .back, .back-to-top { display: none; } h2, h3, h4 { break-after: avoid; } }
+    </style>
+  </head>
+  <body id="top">
+    <main>
+      <a class="back" href="../"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.65 4.15c.2-.2.5-.2.7 0l5.49 5.46c.21.22.21.57 0 .78l-5.49 5.46a.5.5 0 0 1-.7-.7L12.8 10 7.65 4.85a.5.5 0 0 1 0-.7Z" /></svg><span>Back to prototype index</span></a>
+      <h1>Iteration 3 – design overview</h1>
+      <p>Iteration 3 takes cases through consultation towards making and issuing a decision. Every case now shares one design, opening on a Tasks tab, and keeps its own answers. This overview covers the consultation tasks, which appear in the task list once consultation has started. It builds on the <a href="iteration-2-design-overview.html">Iteration 2 design overview</a>.</p>
+
+      <h2>Consultation</h2>
+      <p>Two cases show consultation, with their dates worked out from today so they are always at the same point. MLA/2026/10006, Hayling Island groyne repairs, is mid-consultation, with the consultee closing date 3 days away. MLA/2026/10016, Bude outfall pipe repair, has closed, with every response and public comment in. The “Jump to a stage” links on the prototype index page set up the Bude case for later stages.</p>
+      <p>The Jira ticket for these tasks is <a href="https://eaflood.atlassian.net/jira/browse/ML-1773">ML-1773 – consultation tasks</a>. Each task below links to its write-up in a comment on the ticket.</p>
+      <ul>
+        <li>
+          <h3>Review consultation responses</h3>
+          <p>Consultee responses and public comments arrive from CDP as read-only records, listed in two subgrids. A read-only Overview section at the top gives the consultation dates and how many have responded. The case officer opens each response and comment and records their position on it. For a consultee response, they also say whether it will need a condition, an advisory, both or neither.</p>
+          <p>The case officer can dip in and out as responses arrive. They mark the task as complete once the consultee closing date has passed and every response and comment has a position. Grouping public comments under themes was explored and taken out of MVP. It is kept in the Design explorations section of the prototype.</p>
+          <p>More detail: <a href="https://eaflood.atlassian.net/jira/browse/ML-1773?focusedCommentId=958057">How the Review consultation responses task works</a>.</p>
+        </li>
+        <li>
+          <h3>Extend consultee closing date</h3>
+          <p>An optional task, carried over from Iteration 2. <strong>Add extension</strong> opens an extension record, where the case officer extends the consultee closing date by 7, 14, 21 or 28 days and gives a reason. The new date applies to every consultee, and on Review consultation responses any consultee who did not respond goes back to awaiting a response.</p>
+          <p>More detail: <a href="https://eaflood.atlassian.net/jira/browse/ML-1773?focusedCommentId=958066">How the Extend consultee closing date task works</a>.</p>
+        </li>
+        <li>
+          <h3>Summarise consultation</h3>
+          <p>Can start once Review consultation responses is <strong>Done</strong>. The case officer chooses how long the applicant has to respond, 7, 14 or 21 days, and writes a summary for the applicant. Their positions from the review are shown read-only beside the summary to refer to. Marking the task as complete sends the summary and the full responses to the applicant, and the task becomes read-only.</p>
+          <p>More detail: <a href="https://eaflood.atlassian.net/jira/browse/ML-1773?focusedCommentId=958076">How the Summarise consultation task works</a>.</p>
+        </li>
+        <li>
+          <h3>Extend time to respond to consultation summary</h3>
+          <p>An optional task that appears once the summary has been sent. It works in the same way as Extend consultee closing date, for the applicant’s closing date. Record decision waits until the applicant responds or the closing date passes.</p>
+          <p>More detail: <a href="https://eaflood.atlassian.net/jira/browse/ML-1773?focusedCommentId=958088">How the Extend time to respond to consultation summary task works</a>.</p>
+        </li>
+      </ul>
+
+      <h2>Still being designed</h2>
+      <p>Record decision follows the applicant’s response to the consultation summary. It is in the prototype but is still being designed.</p>
+      <p class="back-to-top"><a href="#top">Back to top</a></p>
+    </main>
+  </body>
+</html>

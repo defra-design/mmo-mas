@@ -88,7 +88,7 @@ const descriptions: Record<number, string> = {
 };
 
 // Iterations whose design overview page exists in public/docs.
-const designOverviews = [1, 2];
+const designOverviews = [1, 2, 3];
 
 // Prototype shortcuts on Iteration 3: each puts Bude at the start of a stage,
 // with everything before it done, and opens the case.
