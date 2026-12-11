@@ -86,6 +86,32 @@ export function commentReviewRows(caseId: string, c: CaseTasks, consultation: Co
   }));
 }
 
+/**
+ * The counts in the Overview section of Review consultation responses, worded
+ * as on the Consultation responses tab: "4 of 6 responded", with ", 1 did not
+ * respond" once the consultee closing date has passed. In D365 these are text
+ * columns on the case, kept up to date as each response arrives.
+ */
+export function consultationCounts(caseId: string, c: CaseTasks, consultation: Consultation) {
+  const consultees = (c.consultees[caseId] ?? []).map(row => ({
+    type: row.consultationType,
+    status: responseFor(caseId, row.id, consultation).status,
+  }));
+  const count = (type: string, withMissed: boolean) => {
+    const list = consultees.filter(row => row.type === type);
+    const responded = list.filter(row => row.status === 'Responded').length;
+    const missed = withMissed ? list.filter(row => row.status === 'Did not respond').length : 0;
+    return `${responded} of ${list.length} responded${missed ? `, ${missed} did not respond` : ''}`;
+  };
+  return {
+    advice: count('Request for advice', true),
+    // A notified consultee isn't asked for advice, so the tab doesn't count
+    // the ones who didn't respond.
+    notifications: count('Application notification', false),
+    comments: `${commentsFor(caseId, consultation).length} received`,
+  };
+}
+
 /** How many of the responses and comments received so far are reviewed, out of how many. */
 export function reviewProgress(caseId: string, c: CaseTasks, consultation: Consultation) {
   const reviews = [
