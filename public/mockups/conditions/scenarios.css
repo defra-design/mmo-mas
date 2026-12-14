@@ -1,0 +1,35 @@
+/* The bar that switches the scenario on the mockup. It is a
+   mockup control, not part of the design. Copied from the withhold information mockups. */
+.scenarios { position: sticky; top: 0; z-index: 1; background: #fff; border-top: 8px solid #009d45; border-bottom: 1px solid #e1dfdd; padding: 8px 24px 12px; color: #323130; font: 14px/1.5 'Segoe UI', Arial, sans-serif; }
+.scenarios fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.scenarios legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.scenarios label { cursor: pointer; }
+.scenarios input { position: absolute; opacity: 0; }
+.scenarios span { display: block; padding: 4px 12px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+.scenarios label:hover span { background: #edebe9; }
+.scenarios input:checked + span { background: #0078d4; border-color: #0078d4; color: #fff; }
+.scenarios input:focus-visible + span { outline: 2px solid #0078d4; outline-offset: 2px; }
+.scenarios-back { display: inline-block; margin-bottom: 4px; color: #0078d4; text-decoration: underline; text-underline-offset: 3px; }
+.scenarios-back::before { content: '‹'; margin-right: 6px; text-decoration: none; display: inline-block; }
+.scenarios-back:hover { text-decoration: none; }
+.scenarios-back:focus-visible { outline: 2px solid #0078d4; outline-offset: 2px; }
+.scenarios-groups { display: flex; flex-wrap: wrap; column-gap: 32px; row-gap: 4px; }
+
+/* Help: a toggle on the bar and a tray from the right, under the bar
+   (its top is set to the bar's height). Mockup controls, not part of the design. */
+.help-btn { font: inherit; color: #0078d4; padding: 4px 4px; margin-left: 4px; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.help-btn:hover { text-decoration: none; }
+.help-btn[aria-expanded="true"] { font-weight: 600; }
+.help-btn:focus-visible, .help-close:focus-visible { outline: 2px solid #0078d4; outline-offset: 2px; }
+.help-tray { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100vw; background: #fff; border-left: 1px solid #e1dfdd; box-shadow: -8px 0 24px #00000026; display: flex; flex-direction: column; color: #323130; font: 14px/1.5 'Segoe UI', Arial, sans-serif; animation: help-in .2s ease-out; }
+.help-tray[hidden] { display: none; }
+@keyframes help-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.help-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px 8px; }
+.help-head h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.help-close { background: none; border: 0; font-size: 18px; line-height: 1; padding: 4px 8px; cursor: pointer; color: #424242; border-radius: 4px; }
+.help-close:hover { background: #f3f2f1; }
+.help-body { flex: 1; overflow: auto; padding: 0 24px 24px; }
+.help-body h3 { margin: 16px 0 4px; font-size: 16px; font-weight: 600; }
+.help-body ol { margin: 0; padding-left: 22px; }
+.help-body li { margin-bottom: 8px; }
+.help-body p { margin: 4px 0 8px; color: #605e5c; }
