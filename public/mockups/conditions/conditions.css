@@ -156,15 +156,14 @@ p { margin: 0; }
 .hint-plain { color: #424242; margin: -4px 0 0; }
 
 /* Draft conditions and advisories mockup ---------------------------------- */
-.command:disabled { color: #a19f9d; cursor: default; }
-.command:disabled:hover { background: transparent; }
 .date { flex: 0 1 220px; min-width: 160px; height: 32px; font: inherit; color: #323130; background: #f5f5f5; border: 0; border-bottom: 1px solid transparent; border-radius: 2px; padding: 0 12px; }
 .date:focus { outline: none; border-bottom: 2px solid #0078d4; }
 .date.invalid { border-bottom: 2px solid #bc2f32; }
 .field-hint { flex-basis: 100%; color: #605e5c; font-size: 12px; margin-top: 4px; }
 .fields:has(.field-hint) { flex-wrap: wrap; }
-/* A subgrid on a record that hasn't been saved yet, as D365 shows it. */
-.not-yet { padding: 24px 0 16px; color: #605e5c; text-align: center; }
+.line { flex: 1; min-width: 140px; height: 32px; font: inherit; color: #323130; background: #f5f5f5; border: 0; border-bottom: 1px solid transparent; border-radius: 2px; padding: 0 12px; }
+.line:focus { outline: none; border-bottom: 2px solid #0078d4; }
+.line.invalid { border-bottom: 2px solid #bc2f32; }
 
 /* OOB "Lookup records" pane for Add existing, sliding in from the right. */
 .scrim { position: fixed; inset: 0; z-index: 10; background: #00000066; }
@@ -176,6 +175,7 @@ p { margin: 0; }
 .pane-close:hover { background: #f3f2f1; }
 .pane-body { flex: 1; overflow: auto; padding: 8px 24px; }
 .pane-body .label-above { font-weight: 600; margin-bottom: 6px; }
+.pane-empty { color: #605e5c; }
 .search { width: 100%; height: 32px; font: inherit; background: #f5f5f5; border: 0; border-bottom: 1px solid #8a8886; border-radius: 2px; padding: 0 12px; margin-bottom: 12px; }
 .search:focus { outline: none; border-bottom: 2px solid #0078d4; }
 .result { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 4px; cursor: pointer; }
@@ -183,16 +183,15 @@ p { margin: 0; }
 .result input { margin-top: 3px; accent-color: #0078d4; }
 .result small { display: block; color: #605e5c; }
 .result.linked { color: #a19f9d; cursor: default; }
-.pane-foot, .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; }
+.pane-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; }
+
+/* OOB confirmation dialog. */
+.dialog { position: fixed; z-index: 11; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 480px; max-width: calc(100vw - 32px); background: #fff; border-radius: 8px; box-shadow: 0 32px 64px #00000038, 0 0 8px #0000001f; }
+.dialog h2 { margin: 0; padding: 24px 24px 8px; font-size: 20px; }
+.dialog p { padding: 0 24px; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; }
 .btn { font: inherit; font-weight: 600; min-width: 96px; height: 32px; padding: 0 12px; border-radius: 4px; border: 1px solid #d1d1d1; background: #fff; color: #242424; cursor: pointer; }
 .btn:hover { background: #f5f5f5; }
 .btn.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
 .btn.primary:hover { background: #115ea3; }
 .btn:disabled { background: #f0f0f0; border-color: #e0e0e0; color: #bdbdbd; cursor: default; }
-/* OOB confirmation dialog. */
-.dialog { position: fixed; z-index: 11; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 480px; max-width: calc(100vw - 32px); background: #fff; border-radius: 8px; box-shadow: 0 32px 64px #00000038, 0 0 8px #0000001f; }
-.dialog h2 { margin: 0; padding: 24px 24px 8px; font-size: 20px; }
-.dialog p { padding: 0 24px; }
-.line { flex: 1; min-width: 140px; height: 32px; font: inherit; color: #323130; background: #f5f5f5; border: 0; border-bottom: 1px solid transparent; border-radius: 2px; padding: 0 12px; }
-.line:focus { outline: none; border-bottom: 2px solid #0078d4; }
-.line.invalid { border-bottom: 2px solid #bc2f32; }
