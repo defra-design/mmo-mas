@@ -99,6 +99,7 @@ export default function ReviewConsultationResponsesTask({ caseId }: Props) {
             columns={[
               { key: 'name', label: 'Name', width: 300, primary: true },
               { key: 'received', label: 'Date received', width: 190, date: true },
+              { key: 'action', label: 'Condition or advisory', width: 190, choice: true },
               { key: 'review', label: 'Your position', choice: true },
             ]}
             rows={commentReviewRows(caseId, c, consultation)}

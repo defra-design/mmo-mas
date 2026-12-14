@@ -201,10 +201,14 @@ export type ConsultationExtensionsState = Record<string, ConsultationExtension[]
 // for MVP in December 2026: see public/mockups/public-comment-themes.)
 export interface CommentReview {
   position: string;
+  /** Whether the comment needs a condition, an advisory, both (Condition and advisory) or None, as on a consultee response. */
+  action: string;
 }
-// Saved before themes were removed: keep only the comment's own position.
-function commentReviewFrom(saved: CommentReview): CommentReview {
-  return { position: saved?.position ?? '' };
+// Saved before themes were removed: keep only the comment's own position and
+// its condition or advisory answer. A comment saved before the answer was added
+// keeps its seeded one.
+function commentReviewFrom(seed: Partial<CommentReview> | undefined, saved: Partial<CommentReview> | undefined): CommentReview {
+  return { position: saved?.position ?? seed?.position ?? '', action: saved?.action ?? seed?.action ?? '' };
 }
 // Options saved before they were renamed to read on their own in the grid.
 const RENAMED_ACTIONS: Record<string, string> = { Both: 'Condition and advisory', Neither: 'None' };
@@ -356,9 +360,9 @@ function normaliseCase(caseId: string, saved: Partial<CaseState> | undefined): C
       responseActions: Object.fromEntries(Object.entries({
         ...seed.consultationReview.responseActions, ...saved?.consultationReview?.responseActions,
       }).map(([id, action]) => [id, RENAMED_ACTIONS[action] ?? action])),
-      comments: Object.fromEntries(Object.entries({
+      comments: Object.fromEntries(Object.keys({
         ...seed.consultationReview.comments, ...saved?.consultationReview?.comments,
-      }).map(([id, review]) => [id, commentReviewFrom(review)])),
+      }).map(id => [id, commentReviewFrom(seed.consultationReview.comments[id], saved?.consultationReview?.comments?.[id])])),
       completed: saved?.consultationReview?.completed ?? seed.consultationReview.completed,
     },
     consultationSummaryForm: { ...seed.consultationSummaryForm, ...saved?.consultationSummaryForm },

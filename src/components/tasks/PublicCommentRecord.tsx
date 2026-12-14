@@ -11,6 +11,7 @@ import FormNotification from '../FormNotification';
 import TaskRow from './TaskRow';
 import TaskValue from './TaskValue';
 import TaskTextarea from './TaskTextarea';
+import TaskChoice from './TaskChoice';
 import { useConsultationFormStyles } from './consultationFormStyles';
 import { useCaseTasks } from '../../context/TaskContext';
 import { consultationFor, showDate } from '../../utils/consultationCase';
@@ -18,6 +19,10 @@ import { commentsFor } from '../../utils/consultationResponses';
 import { notificationMessage, requiredMessage } from '../../utils/validationMessages';
 
 const FIELD_NAME = 'What is your position on this comment';
+const ACTION_FIELD = 'Will this comment need a condition or an advisory';
+// The same choice as on a consultee response, shown word for word in the
+// Condition or advisory column on the Public comments grid.
+const actionOptions = ['Condition', 'Advisory', 'Condition and advisory', 'None'];
 
 type Props = { caseId: string };
 
@@ -28,9 +33,9 @@ export default function PublicCommentRecord({ caseId }: Props) {
   const { commentId = '' } = useParams<{ commentId: string }>();
   const consultation = consultationFor(caseId, c);
   const comment = consultation && commentsFor(caseId, consultation).find(item => item.id === commentId);
-  const [draft, setDraft] = useState(c.consultationReview.comments[commentId] ?? { position: '' });
+  const [draft, setDraft] = useState(c.consultationReview.comments[commentId] ?? { position: '', action: '' });
   const [dirty, setDirty] = useState(false);
-  const [error, setError] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
   const taskUrl = `/receive-assess/cases/${encodeURIComponent(caseId)}/tasks/review-consultation-responses`;
 
   if (!comment) {
@@ -40,16 +45,20 @@ export default function PublicCommentRecord({ caseId }: Props) {
     </div>;
   }
 
-  const change = (next: typeof draft) => { setDraft(next); setDirty(true); setError(false); };
+  // A field's message goes as soon as it has a value.
+  const change = (next: typeof draft, field: string) => {
+    setDraft(next); setDirty(true); setErrors(errors.filter(e => e !== field));
+  };
   const save = () => {
-    if (!draft.position.trim()) return setError(true);
+    const missing = [!draft.position.trim() && FIELD_NAME, !draft.action && ACTION_FIELD].filter(Boolean) as string[];
+    if (missing.length) return setErrors(missing);
     c.saveCommentReview(commentId, draft);
     navigate(taskUrl);
   };
 
   return (
     <div className={styles.page}>
-      {error && <FormNotification level="error">{notificationMessage([FIELD_NAME])}</FormNotification>}
+      {errors.length > 0 && <FormNotification level="error">{notificationMessage(errors)}</FormNotification>}
       <FormCommandBar backTo={taskUrl} saveLabel="Save and close" onSave={save} />
 
       <Card className={styles.headerCard}>
@@ -70,8 +79,16 @@ export default function PublicCommentRecord({ caseId }: Props) {
         <TaskRow label="What is your position on this comment?" required top>
           <TaskTextarea
             value={draft.position}
-            onChange={value => change({ ...draft, position: value })}
-            error={error ? requiredMessage(FIELD_NAME) : undefined}
+            onChange={value => change({ ...draft, position: value }, FIELD_NAME)}
+            error={errors.includes(FIELD_NAME) ? requiredMessage(FIELD_NAME) : undefined}
+          />
+        </TaskRow>
+        <TaskRow label={`${ACTION_FIELD}?`} required>
+          <TaskChoice
+            value={draft.action}
+            options={actionOptions}
+            onSelect={value => change({ ...draft, action: value }, ACTION_FIELD)}
+            error={errors.includes(ACTION_FIELD) ? requiredMessage(ACTION_FIELD) : undefined}
           />
         </TaskRow>
       </Card>

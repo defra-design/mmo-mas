@@ -15,7 +15,7 @@ export type ConsulteeReviewRow = {
   id: string; consultee: string; type: string; status: string; received: string; action: string; review: string;
 };
 export type CommentReviewRow = {
-  id: string; name: string; received: string; review: string;
+  id: string; name: string; received: string; action: string; review: string;
 };
 
 const filled = (text: string | undefined) => Boolean(text?.trim());
@@ -58,6 +58,7 @@ export function commentPositionRows(caseId: string, c: CaseTasks, consultation: 
     id: comment.id,
     name: comment.name,
     position: c.consultationReview.comments[comment.id]?.position ?? '',
+    action: c.consultationReview.comments[comment.id]?.action ?? '',
   }));
 }
 
@@ -70,7 +71,7 @@ export function compiledPositions(caseId: string, c: CaseTasks, consultation: Co
   const consultees = consulteePositionRows(caseId, c, consultation)
     .map(row => `${row.consultee}${row.action ? ` (${row.action})` : ''}\n${row.position || 'No position recorded'}`);
   const comments = commentPositionRows(caseId, c, consultation)
-    .map(row => `${row.name}\n${row.position || 'No position recorded'}`);
+    .map(row => `${row.name}${row.action ? ` (${row.action})` : ''}\n${row.position || 'No position recorded'}`);
   return [
     'Consultees', ...consultees,
     'Public comments', ...(comments.length ? comments : ['None']),
@@ -82,7 +83,11 @@ export function commentReviewRows(caseId: string, c: CaseTasks, consultation: Co
     id: comment.id,
     name: comment.name,
     received: comment.received,
-    review: filled(c.consultationReview.comments[comment.id]?.position) ? REVIEWED : NOT_REVIEWED,
+    // The answer to "Will this comment need a condition or an advisory?", as on
+    // the Consultee responses grid. Recorded once both questions are answered.
+    action: c.consultationReview.comments[comment.id]?.action ?? '',
+    review: filled(c.consultationReview.comments[comment.id]?.position) && filled(c.consultationReview.comments[comment.id]?.action)
+      ? REVIEWED : NOT_REVIEWED,
   }));
 }
 

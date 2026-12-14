@@ -43,11 +43,15 @@
     { id: 'bude-mmo', name: 'Hayle Marine Management Organisation Coastal Office', type: 'Request for advice', on: '2026-11-16', action: 'Condition' },
     { id: 'bude-mca', name: 'Maritime and Coastguard Agency', type: 'Request for advice', on: '2026-11-13', action: 'Condition and advisory' }
   ];
+  // The answer to "Will this comment need a condition or an advisory?" on each
+  // comment, in the order they arrive, as the live case.
+  var COMMENT_ACTIONS = ['Condition', 'Condition', 'Condition', 'Condition', 'None', 'None', 'Condition',
+    'Advisory', 'None', 'Advisory', 'Advisory', 'Condition', 'None'];
   var COMMENTS = [
     ['Helen Treloar', 2], ['Sue Batten', 3], ['Alan Pascoe', 4], ['Mark Jenkins', 5], ['Brian Edwards', 6],
     ['Ian Coombe', 7], ['Gill Penrose', 9], ['Jo Whitfield', 10], ['Pauline Stacey', 11], ['Rachel Moyle', 12],
     ['Tony Hughes', 14], ['Sam Rowe', 16], ['Liam Carter', 18]
-  ].map(function (c, i) { return { id: 'c' + i, name: c[0], received: addDays(STARTED, c[1]), seq: i }; });
+  ].map(function (c, i) { return { id: 'c' + i, name: c[0], received: addDays(STARTED, c[1]), seq: i, action: COMMENT_ACTIONS[i] }; });
 
   // "Today", the closing date now, and which positions are recorded: the
   // consultees by id and the first N comments to arrive.
@@ -77,6 +81,7 @@
       columns: [
         { key: 'name', label: 'Name', sort: AZ, link: true, tip: true },
         { key: 'received', label: 'Date received', sort: DATES, date: true },
+        { key: 'action', label: 'Condition or advisory', sort: AZ },
         { key: 'review', label: 'Your position', sort: AZ }
       ],
       sort: { key: 'received', dir: 1 }
@@ -120,7 +125,8 @@
 
   function commentRows() {
     return COMMENTS.filter(function (c) { return c.received <= s.today; }).map(function (c) {
-      return { id: c.id, name: c.name, received: c.received, review: c.seq < s.comments ? 'Recorded' : 'Not recorded' };
+      var recorded = c.seq < s.comments;
+      return { id: c.id, name: c.name, received: c.received, action: recorded ? c.action : '', review: recorded ? 'Recorded' : 'Not recorded' };
     });
   }
 
