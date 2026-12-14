@@ -13,9 +13,16 @@
     <a class="scenarios-back" href="../index.html">Back to design explorations</a>
     <div class="scenarios-groups">
       <fieldset>
-        <legend>Scenario</legend>
-        <label><input type="radio" name="scenario" value="to-do" checked><span>To do – no conditions yet</span></label>
-        <label><input type="radio" name="scenario" value="drafted"><span>In progress – conditions drafted</span></label>
+        <legend>Link from the condition</legend>
+        <label><input type="radio" name="scenario" value="condition/to-do" checked><span>No conditions yet</span></label>
+        <label><input type="radio" name="scenario" value="condition/written"><span>Conditions written</span></label>
+        <button type="button" class="help-btn" data-help="condition" aria-expanded="false" aria-controls="help">Help</button>
+      </fieldset>
+      <fieldset>
+        <legend>Link from each response and comment</legend>
+        <label><input type="radio" name="scenario" value="record/to-do"><span>No conditions yet</span></label>
+        <label><input type="radio" name="scenario" value="record/written"><span>Conditions written</span></label>
+        <button type="button" class="help-btn" data-help="record" aria-expanded="false" aria-controls="help">Help</button>
       </fieldset>
     </div>
   </form>
@@ -41,12 +48,17 @@
       <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Coastal Operations Areas</div>
       <div class="nav-item"><span class="nav-icon" aria-hidden="true">⌖</span>Case Marine Plan Areas</div>
     </aside>
-    <!-- The views (task, condition, consultee response, return) are drawn by conditions.js. -->
+    <!-- The views (task, condition, consultee response, public comment) are drawn by conditions.js. -->
     <main id="view"></main>
   </div>
   <div class="sort-menu" id="sort-menu" role="menu" hidden></div>
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <div id="overlay"></div>
+  <!-- Not part of the design: step-by-step help for each way of linking. -->
+  <aside class="help-tray" id="help" aria-labelledby="help-title" hidden>
+    <div class="help-head"><h2 id="help-title">Help</h2><button type="button" class="help-close" id="help-close" aria-label="Hide help">✕</button></div>
+    <div class="help-body" id="help-body"></div>
+  </aside>
   <script src="conditions.js"></script>
 </body>
 </html>
