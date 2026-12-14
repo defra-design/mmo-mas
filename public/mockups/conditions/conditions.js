@@ -3,19 +3,23 @@
 // drawn from what the ticket and the TB2 flow say so far. The task opens
 // once Record decision says the case officer intends to grant.
 //
-// Kept simple on purpose: one page per condition, with nothing to save first.
+// One page per condition. Conditions are linked to the responses and
+// comments they address from the condition, as one condition often covers
+// several comments: tick them all at once in the Lookup records pane.
 // What it shows, all as native D365 records and fields:
 // - Consultee responses: every response with its status, its Condition or
 //   advisory flag and how many conditions are linked to it. Opening one shows
-//   the response and position read-only, with the flag editable until the
-//   decision is issued, and the conditions that address it. The case officer
-//   links conditions to a response there (OOB Add existing on an N:N
-//   subgrid). The response is already saved, so there's no save-first step,
-//   and a condition can address any number of responses.
+//   the response and position read-only, the flag editable until the
+//   decision is issued, and a read-only list of the conditions linked to it.
+// - Public comments: the same, but the subgrid's default view shows only the
+//   comments flagged for a condition or an advisory, as a case can have
+//   hundreds. The OOB view selector switches to all public comments.
 // - Conditions: a Condition record per condition: number, title, wording and
 //   whether it needs a return. If it does, a business rule shows the return's
 //   category, priority and target date on the same form. The return itself
-//   is made when the decision is issued.
+//   is made when the decision is issued. N:N subgrids link the condition to
+//   the responses and comments it addresses (OOB Add existing). As in D365,
+//   they can only be used once the condition has been saved.
 // - Advisories: one multiple lines of text field, for the decision letter.
 //
 // Two scenarios on the bar. Views are picked by the hash
@@ -36,17 +40,39 @@
     'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.'
   };
   var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory' };
+  var COMMENT_POSITIONS = {
+    'comment-1': 'We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.',
+    'comment-2': 'We will ask the applicant to confirm the slipway stays open for people on foot, with a marshal when plant is moving.',
+    'comment-3': "Covered by the Environment Agency's advice. We will add a condition to keep plant on the sand and off the rocks, and the pollution prevention plan will cover concrete washout.",
+    'comment-4': 'We will limit use of the breaker to 8am to 6pm on weekdays, with no weekend working, and ask the applicant to tell nearby residents before work starts.',
+    'comment-5': 'Support noted.',
+    'comment-6': 'We will ask the applicant to confirm where the site compound will go and to keep the level spaces near the slipway free.',
+    'comment-7': 'We agree 7am is too early. We will limit use of the breaker to 8am to 6pm on weekdays.',
+    'comment-8': 'We will ask the applicant to avoid using the breaker around high tide while the birds are roosting, and to keep people and plant off the breakwater.',
+    'comment-9': 'Sewage overflows are not part of this application. We will point the commenter to South West Water and the Environment Agency.',
+    'comment-10': 'We will ask the applicant to keep a route along the beach open around the fenced area while work is under way.',
+    'comment-11': 'We will ask the applicant to tell nearby residents which days the breaker will be used, at least a week ahead.',
+    'comment-12': "Covered by the Environment Agency's advice. We will ask the applicant why precast sections are not being used, and the pollution prevention plan will cover wet concrete.",
+    'comment-13': 'We will ask the applicant whether the repair changes what is discharged after heavy rain, and whether the Sea Pool needs to close.'
+  };
+  var START_COMMENT_FLAGS = {
+    'comment-1': 'Condition', 'comment-2': 'Condition', 'comment-3': 'Condition', 'comment-4': 'Condition', 'comment-5': 'None',
+    'comment-6': 'None', 'comment-7': 'Condition', 'comment-8': 'Advisory', 'comment-9': 'None', 'comment-10': 'Advisory',
+    'comment-11': 'Advisory', 'comment-12': 'Condition', 'comment-13': 'None'
+  };
+  // The Public comments subgrid's views. The first is the default.
+  var COMMENT_VIEWS = { flagged: 'Comments needing a condition or advisory', all: 'All public comments' };
 
-  function cond(id, title, wording, responses, needsReturn, ret) {
-    return { id: id, title: title, wording: wording, responses: responses, needsReturn: needsReturn, ret: ret || { category: '', priority: '', target: '' } };
+  function cond(id, title, wording, responses, comments, needsReturn, ret) {
+    return { id: id, title: title, wording: wording, responses: responses, comments: comments, needsReturn: needsReturn, ret: ret || { category: '', priority: '', target: '' } };
   }
   var DRAFTED = [
-    cond('c1', 'Pollution prevention plan', 'The licence holder must submit a pollution prevention plan to the MMO for approval at least 4 weeks before the licensed activities begin. The plan must cover the management of surface water, concrete and cement washout, refuelling, and where plant is kept on the beach. The licensed activities must be carried out in line with the approved plan.', ['bude-ea'], 'Yes', { category: 'Approval - external consultation', priority: 'High', target: '2027-01-11' }),
-    cond('c2', 'Timing of works', 'The licensed activities must be completed before 15 May 2027, the start of the bathing season.', ['bude-ea'], 'No'),
-    cond('c3', 'Working hours', 'The hydraulic breaker must only be used between 8am and 6pm, Monday to Friday. No licensed activities may take place at weekends.', [], 'No'),
-    cond('c4', 'Access to the slipway', 'The licence holder must keep the Summerleaze slipway open to people on foot throughout the works, with a marshal present whenever plant is moving on or near the slipway.', ['bude-mmo'], 'No'),
-    cond('c5', 'Notice to mariners', 'The licence holder must make sure a local notice to mariners is issued at least 14 days before the licensed activities begin, and must tell the UK Hydrographic Office when the works start and finish.', ['bude-mca'], 'Yes', { category: 'Notification', priority: 'Very low', target: '2027-02-15' }),
-    cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', ['bude-mmo'], 'Yes')
+    cond('c1', 'Pollution prevention plan', 'The licence holder must submit a pollution prevention plan to the MMO for approval at least 4 weeks before the licensed activities begin. The plan must cover the management of surface water, concrete and cement washout, refuelling, and where plant is kept on the beach. The licensed activities must be carried out in line with the approved plan.', ['bude-ea'], ['comment-3'], 'Yes', { category: 'Approval - external consultation', priority: 'High', target: '2027-01-11' }),
+    cond('c2', 'Timing of works', 'The licensed activities must be completed before 15 May 2027, the start of the bathing season.', ['bude-ea'], [], 'No'),
+    cond('c3', 'Working hours', 'The hydraulic breaker must only be used between 8am and 6pm, Monday to Friday. No licensed activities may take place at weekends.', [], ['comment-1', 'comment-4', 'comment-7'], 'No'),
+    cond('c4', 'Access to the slipway', 'The licence holder must keep the Summerleaze slipway open to people on foot throughout the works, with a marshal present whenever plant is moving on or near the slipway.', ['bude-mmo'], ['comment-2'], 'No'),
+    cond('c5', 'Notice to mariners', 'The licence holder must make sure a local notice to mariners is issued at least 14 days before the licensed activities begin, and must tell the UK Hydrographic Office when the works start and finish.', ['bude-mca'], [], 'Yes', { category: 'Notification', priority: 'Very low', target: '2027-02-15' }),
+    cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', ['bude-mmo'], [], 'Yes')
   ];
   var DRAFTED_ADVISORIES = 'Cornwall Inshore Fisheries and Conservation Authority advises that you keep the slipway clear when crab and lobster boats are launching or landing, and put up a notice to tell bait diggers about the works.\n\nThe Maritime and Coastguard Agency advises that you contact them if the height of the repaired outfall will differ from the height in your application.';
 
@@ -59,19 +85,36 @@
       { key: 'name', label: 'Consultee', width: 280, link: true, sort: AZ },
       { key: 'status', label: 'Response status', width: 180, sort: AZ },
       { key: 'flag', label: 'Condition or advisory', width: 200, sort: AZ },
-      // A rollup column in D365: it counts the linked conditions on a schedule, not straight away.
+      // Rollup columns in D365: they count the links on a schedule, not straight away.
+      { key: 'count', label: 'Linked conditions', width: 150, sort: NUM },
+      { key: 'position', label: 'Your position', sort: AZ }
+    ],
+    comments: [
+      { key: 'name', label: 'Name', width: 200, link: true, sort: AZ },
+      { key: 'received', label: 'Date received', width: 150, date: true, sort: DATE },
+      { key: 'flag', label: 'Condition or advisory', width: 200, sort: AZ },
       { key: 'count', label: 'Linked conditions', width: 150, sort: NUM },
       { key: 'position', label: 'Your position', sort: AZ }
     ],
     conditions: [
       { key: 'number', label: 'Number', width: 100, sort: NUM },
       { key: 'name', label: 'Title', width: 280, link: true, sort: AZ },
-      // A rollup column, as Linked conditions is.
-      { key: 'linked', label: 'Linked responses', width: 160, sort: NUM },
+      { key: 'responses', label: 'Linked responses', width: 160, sort: NUM },
+      { key: 'comments', label: 'Linked comments', width: 160, sort: NUM },
       { key: 'needsReturn', label: 'Needs a return', width: 150, sort: AZ },
       { key: 'target', label: 'Return target date', date: true, sort: DATE }
     ],
-    'resp-conditions': [
+    'cond-responses': [
+      { key: 'name', label: 'Consultee', width: 320, link: true, sort: AZ },
+      { key: 'flag', label: 'Condition or advisory', sort: AZ }
+    ],
+    'cond-comments': [
+      { key: 'name', label: 'Name', width: 200, link: true, sort: AZ },
+      { key: 'received', label: 'Date received', width: 150, date: true, sort: DATE },
+      { key: 'flag', label: 'Condition or advisory', width: 200, sort: AZ },
+      { key: 'text', label: 'Comment', sort: AZ }
+    ],
+    'linked-conditions': [
       { key: 'number', label: 'Number', width: 100, sort: NUM },
       { key: 'name', label: 'Title', link: true, sort: AZ }
     ]
@@ -79,7 +122,7 @@
 
   var byId = function (id) { return document.getElementById(id); };
   var bar = byId('scenarios'), view = byId('view'), overlay = byId('overlay');
-  var data = { consultees: [] };
+  var data = { consultees: [], comments: [] };
   var state, scenarioName, nextId = 100;
 
   function esc(s) {
@@ -91,6 +134,7 @@
   var LOCK = '<svg class="lock" viewBox="0 0 20 20" aria-label="Read-only" role="img"><path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2M5 8h10v9H5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
   var REQ = '<span class="req" aria-label="Required">*</span>';
   var CHEVRON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+  var CROSS = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg>';
   var TICK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h14"/></svg>';
   var POPOUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg>';
@@ -103,31 +147,51 @@
   // ---------------------------------------------------------------- records
 
   function consultee(id) { return data.consultees.filter(function (c) { return c.id === id; })[0]; }
+  function comment(id) { return data.comments.filter(function (c) { return c.id === id; })[0]; }
   function condition(id) { return state.conditions.filter(function (c) { return c.id === id; })[0]; }
   // Conditions are numbered automatically, in the order they were added.
   function numberOf(c) { return state.conditions.indexOf(c) + 1; }
   function responded(c) { return c.status !== 'No response needed'; }
+  function flagged(flag) { return !!flag && flag !== 'None'; }
+  // How many conditions are linked to a response or comment.
+  function linkCount(kind, id) { return state.conditions.filter(function (k) { return k[kind].indexOf(id) > -1; }).length; }
 
   var ROWS = {
     responses: function () {
       return data.consultees.map(function (c) {
-        var count = state.conditions.filter(function (k) { return k.responses.indexOf(c.id) > -1; }).length;
         return {
           id: c.id, name: c.name, status: responded(c) ? 'Responded' : c.status,
-          flag: responded(c) ? state.flags[c.id] || '---' : '---', count: count, position: POSITIONS[c.id] || '---'
+          flag: responded(c) ? state.flags[c.id] || '---' : '---', count: linkCount('responses', c.id), position: POSITIONS[c.id] || '---'
         };
+      });
+    },
+    // The default view hides comments flagged None.
+    comments: function () {
+      return data.comments.filter(function (c) {
+        var flag = state.commentFlags[c.id];
+        return state.commentView === 'all' || flagged(flag);
+      }).map(function (c) {
+        return { id: c.id, name: c.name, received: c.received, flag: state.commentFlags[c.id] || '---', count: linkCount('comments', c.id), position: COMMENT_POSITIONS[c.id] || '---' };
       });
     },
     conditions: function () {
       return state.conditions.map(function (c) {
         return {
-          id: c.id, number: numberOf(c), name: c.title, linked: c.responses.length,
+          id: c.id, number: numberOf(c), name: c.title, responses: c.responses.length, comments: c.comments.length,
           needsReturn: c.needsReturn || '---', target: c.needsReturn === 'Yes' ? c.ret.target : ''
         };
       });
     },
-    'resp-conditions': function () {
-      return state.conditions.filter(function (c) { return c.responses.indexOf(current.id) > -1; })
+    'cond-responses': function () {
+      return current.record.responses.map(function (id) { var c = consultee(id); return { id: id, name: c.name, flag: state.flags[id] || '---' }; });
+    },
+    'cond-comments': function () {
+      return current.record.comments.map(function (id) { var c = comment(id); return { id: id, name: c.name, received: c.received, flag: state.commentFlags[id] || '---', text: c.text }; });
+    },
+    // On a response or comment: the conditions linked to it, read-only.
+    'linked-conditions': function () {
+      var kind = current.kind === 'response' ? 'responses' : 'comments';
+      return state.conditions.filter(function (c) { return c[kind].indexOf(current.id) > -1; })
         .map(function (c) { return { id: c.id, number: numberOf(c), name: c.title }; });
     }
   };
@@ -139,7 +203,7 @@
   // row to select it, the primary column's link or a double-click opens the
   // record, header sort menu, a tooltip on cut-off cells, the empty state and
   // a Rows / Selected footer.
-  var SELECTABLE = { conditions: true, 'resp-conditions': true };
+  var SELECTABLE = { conditions: true, 'cond-responses': true, 'cond-comments': true };
 
   function gridState(id, sortKey) {
     if (!state.grids[id]) state.grids[id] = { sort: { key: sortKey, dir: 1 }, selected: [] };
@@ -191,6 +255,8 @@
     } else if (create) {
       cmds = selected ? cmd('unlink', BIN, 'Remove') : cmd('link', PLUS, create);
     }
+    // A subgrid with the OOB view selector shows the view's name as its title.
+    if (id === 'comments') title = '<button type="button" class="view-picker" data-view-picker aria-haspopup="menu">' + COMMENT_VIEWS[state.commentView] + CHEVRON + '</button>';
     return '<div class="subgrid-head"><h2>' + title + '</h2><div class="subgrid-commands" data-commands="' + id + '">' + cmds + '</div></div>';
   }
   function cmd(name, icon, label) { return '<button class="command live" type="button" data-cmd="' + name + '">' + icon + label + '</button>'; }
@@ -221,11 +287,14 @@
   function taskView() {
     view.innerHTML = commands() + header('Draft conditions and advisories', 'Task') +
       '<section class="card">' + subgridHead('Consultee responses', 'responses') +
-      '<p class="intro">Once you have added your conditions, open each response that needs a condition and link it to the conditions that address it. ' +
-      'You can also change whether a response needs a condition or an advisory until the decision is issued.</p>' +
+      '<p class="intro">Open a response to change whether it needs a condition or an advisory. You can change this until the decision is issued.</p>' +
       gridHtml('responses', 'Consultee responses', ROWS.responses(), 'name') + '</section>' +
+      '<section class="card">' + subgridHead('', 'comments') +
+      '<p class="intro">' + (state.commentView === 'all' ? 'Showing every public comment.' : 'Showing only comments that need a condition or an advisory. To see every comment, change the view.') +
+      ' Open a comment to change whether it needs a condition or an advisory.</p>' +
+      gridHtml('comments', 'Public comments', ROWS.comments(), 'received') + '</section>' +
       '<section class="card">' + subgridHead('Conditions', 'conditions', 'Add condition') +
-      '<p class="intro">Add a condition for each thing the licence holder must do. Then link each condition to the responses it addresses, from the response.</p>' +
+      '<p class="intro">Add a condition for each thing the licence holder must do. Save it, then open it again to add the responses and comments it addresses.</p>' +
       gridHtml('conditions', 'Conditions', ROWS.conditions(), 'number') + '</section>' +
       '<section class="card"><h2>Advisories</h2><div class="stack">' +
       row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>') +
@@ -251,7 +320,22 @@
           row('Return priority', REQ, choice('priority', 'Return priority', PRIORITIES, c.ret.priority)) +
           row('Return target date', REQ, '<input class="date" type="date" name="target" aria-label="Return target date" value="' + esc(c.ret.target) + '">')
         : '') +
-      '</div></section>';
+      '</div></section>' +
+      linkSection('Consultee responses this condition addresses', 'cond-responses', 'Add response', 'name', isNew) +
+      linkSection('Public comments this condition addresses', 'cond-comments', 'Add comment', 'received', isNew);
+  }
+  // An N:N subgrid on the condition. Until the condition is saved it shows
+  // D365's message instead.
+  function linkSection(title, id, create, sortKey, isNew) {
+    return '<section class="card">' + subgridHead(title, id, isNew ? '' : create) +
+      (isNew ? '<div class="not-yet">To enable this content, save the record.</div>' : gridHtml(id, title, ROWS[id](), sortKey)) + '</section>';
+  }
+  // On a response or comment: the conditions linked to it, read-only.
+  function linkedConditions(what) {
+    var title = 'Conditions that address this ' + what;
+    return '<section class="card">' + subgridHead(title, 'linked-conditions') +
+      '<p class="intro">To link a condition, open it from the task and add this ' + what + ' there.</p>' +
+      gridHtml('linked-conditions', title, ROWS['linked-conditions'](), 'number') + '</section>';
   }
 
   // A Consultee record's form opened from this task: the response and the
@@ -266,22 +350,35 @@
       '</div></section>' +
       (canFlag ? '<section class="card"><h2>Your position</h2><div class="stack">' +
         row('What is your position on this response?', LOCK, value(POSITIONS[c.id], true)) +
-        row('Will this response need a condition or an advisory?', REQ, choice('flag', 'Will this response need a condition or an advisory?', FLAGS, current.flag != null ? current.flag : state.flags[c.id]) +
+        row('Will this response need a condition or an advisory?', REQ, choice('flag', 'Will this response need a condition or an advisory?', FLAGS, state.flags[c.id]) +
           '<div class="field-hint">You can change this until the decision is issued.</div>') +
-        '</div></section>' : '') +
-      '<section class="card">' + subgridHead('Conditions that address this response', 'resp-conditions', canFlag ? 'Add existing condition' : '') +
-      (canFlag ? '<p class="intro">Add the conditions that address this response. To write a new condition, go back to the task.</p>' : '') +
-      gridHtml('resp-conditions', 'Conditions that address this response', ROWS['resp-conditions'](), 'number') + '</section>';
+        '</div></section>' + linkedConditions('response') : '');
   }
 
 
+  // A Public comment record's form opened from this task: the comment and the
+  // position are read-only, and the flag can still be changed.
+  function commentView() {
+    var c = comment(current.id), Q = 'Will this comment need a condition or an advisory?';
+    view.innerHTML = errorBar() + commands() + header(c.name, 'Public comment') +
+      '<section class="card"><h2>Comment</h2><div class="stack">' +
+      row('Name', LOCK, value(c.name)) +
+      row('Date received', LOCK, value(show(c.received))) +
+      row('Comment', LOCK, value(c.text, true)) +
+      '</div></section>' +
+      '<section class="card"><h2>Your position</h2><div class="stack">' +
+      row('What is your position on this comment?', LOCK, value(COMMENT_POSITIONS[c.id], true)) +
+      row(Q, REQ, choice('flag', Q, FLAGS, state.commentFlags[c.id]) + '<div class="field-hint">You can change this until the decision is issued.</div>') +
+      '</div></section>' + linkedConditions('comment');
+  }
+
   // ---------------------------------------------------------------- routing
 
-  // #scenario, #scenario/condition-ID (or condition-new), #scenario/response-ID
+  // #scenario, #scenario/condition-ID (or condition-new), #scenario/response-ID, #scenario/comment-ID
   function parseHash() {
     var parts = location.hash.slice(1).split('/');
     var scenario = SCENARIOS[parts[0]] ? parts[0] : 'to-do';
-    var m = /^(condition|response)-(.+)$/.exec(parts[1] || '');
+    var m = /^(condition|response|comment)-(.+)$/.exec(parts[1] || '');
     return { scenario: scenario, kind: m ? m[1] : 'task', id: m ? m[2] : null };
   }
   function go(hash) { location.hash = hash; }
@@ -293,7 +390,9 @@
     state = {
       grids: {},
       flags: Object.assign({}, START_FLAGS),
-      conditions: s.conditions.map(function (c) { return Object.assign({}, c, { ret: Object.assign({}, c.ret) }); }),
+      commentFlags: Object.assign({}, START_COMMENT_FLAGS),
+      commentView: 'flagged',
+      conditions: s.conditions.map(function (c) { return Object.assign({}, c, { responses: c.responses.slice(), comments: c.comments.slice(), ret: Object.assign({}, c.ret) }); }),
       advisories: s.advisories,
       complete: false
     };
@@ -312,13 +411,18 @@
     if (h.kind === 'condition') {
       var c = h.id === 'new' ? null : condition(h.id);
       if (h.id !== 'new' && !c) return go(taskHash());
-      // Links are kept on the condition itself (OOB associate saves them straight away).
-      current.record = c ? Object.assign({}, c, { ret: Object.assign({}, c.ret) }) : { id: 'c' + (nextId++), title: '', wording: '', responses: [], needsReturn: '', ret: { category: '', priority: '', target: '' } };
+      current.record = c ? Object.assign({}, c, { ret: Object.assign({}, c.ret) }) : { id: 'c' + (nextId++), title: '', wording: '', responses: [], comments: [], needsReturn: '', ret: { category: '', priority: '', target: '' } };
       current.dirty = !c;
+      // Links are saved straight away (OOB associate), so they belong to the record.
+      if (c) { current.record.responses = c.responses; current.record.comments = c.comments; }
+      state.grids['cond-responses'] = null; state.grids['cond-comments'] = null;
       conditionView();
     } else if (h.kind === 'response' && consultee(h.id)) {
-      state.grids['resp-conditions'] = null;
+      state.grids['linked-conditions'] = null;
       responseView();
+    } else if (h.kind === 'comment' && comment(h.id)) {
+      state.grids['linked-conditions'] = null;
+      commentView();
     } else {
       current.kind = 'task';
       taskView();
@@ -328,7 +432,7 @@
   }
   function redraw() {
     var y = window.scrollY;
-    ({ task: taskView, condition: conditionView, response: responseView })[current.kind]();
+    ({ task: taskView, condition: conditionView, response: responseView, comment: commentView })[current.kind]();
     window.scrollTo(0, y);
   }
 
@@ -368,6 +472,11 @@
       if (existing) Object.assign(existing, r); else state.conditions.push(r);
       return true;
     }
+    if (current.kind === 'comment') {
+      if (!check([['flag', 'Condition or advisory']])) return false;
+      state.commentFlags[current.id] = field('flag').value;
+      return true;
+    }
     if (current.kind === 'response') {
       if (field('flag')) {
         if (!check([['flag', 'Condition or advisory']])) return false;
@@ -386,39 +495,99 @@
 
   function closeOverlay() { overlay.innerHTML = ''; }
 
-  // OOB Add existing: the Lookup records pane, with a search box and a list
-  // of conditions to tick. Conditions already linked can't be picked again.
-  function openLookup() {
-    var responseId = current.id;
+  // OOB Add existing: the Lookup records pane. Its "Look for records" field
+  // is drawn as D365's multi-select: click it to drop down the records, tick
+  // records (or Select all), and each pick shows as a tag above the search
+  // text. Add links them all. The lookup view lists only the
+  // responses and comments flagged for a condition or an advisory, and leaves
+  // out ones already linked.
+  function openLookup(kind) {
+    var isResponse = kind === 'responses', linked = current.record[kind], picked = [];
+    var records = (isResponse
+      ? data.consultees.filter(function (c) { return responded(c) && flagged(state.flags[c.id]); })
+        .map(function (c) { return { id: c.id, name: c.name, detail: state.flags[c.id] + ' · ' + c.type }; })
+      : data.comments.filter(function (c) { return flagged(state.commentFlags[c.id]); })
+        .map(function (c) { return { id: c.id, name: c.name, detail: state.commentFlags[c.id] + ' · ' + show(c.received) + ' · ' + c.text }; })
+    ).filter(function (r) { return linked.indexOf(r.id) === -1; });
+    function byRecord(id) { return records.filter(function (r) { return r.id === id; })[0]; }
+
     overlay.innerHTML = '<div class="scrim" data-close></div><div class="pane" role="dialog" aria-modal="true" aria-labelledby="pane-title">' +
       '<div class="pane-head"><h2 id="pane-title">Lookup records</h2><button class="pane-close" type="button" aria-label="Close" data-close>✕</button></div>' +
-      '<div class="pane-body"><div class="label-above">Look for Conditions</div>' +
-      '<input class="search" type="search" placeholder="Search" aria-label="Search" data-search>' +
-      (state.conditions.length ? state.conditions.map(function (c) {
-        var done = c.responses.indexOf(responseId) > -1;
-        var detail = c.wording.length > 110 ? c.wording.slice(0, 110) + '…' : c.wording;
-        return '<label class="result' + (done ? ' linked' : '') + '" data-name="' + esc((c.title + ' ' + c.wording).toLowerCase()) + '"><input type="checkbox" value="' + c.id + '"' + (done ? ' checked disabled' : '') + '><span>' + numberOf(c) + ' ' + esc(c.title) + '<small>' + esc(detail) + '</small></span></label>';
-      }).join('') : '<p class="pane-empty">No conditions yet. Add them on the task first.</p>') + '</div>' +
+      '<div class="pane-body"><div class="label-above">Look for records</div>' +
+      '<div class="lk"><div class="lk-box" data-box><div class="lk-tags" data-tags></div>' +
+      '<div class="lk-line"><input class="lk-input" type="text" aria-label="Look for ' + (isResponse ? 'Consultee responses' : 'Public comments') + '" placeholder="Select or search options" autocomplete="off" data-q>' +
+      '<span class="lk-chevron" aria-hidden="true">' + CHEVRON + '</span></div></div>' +
+      '<div class="lk-flyout" role="listbox" aria-multiselectable="true" data-flyout hidden></div></div></div>' +
       '<div class="pane-foot"><button class="btn primary" type="button" data-add disabled>Add</button><button class="btn" type="button" data-close>Cancel</button></div></div>';
-    var pane = overlay.querySelector('.pane');
-    pane.querySelector('[data-search]').focus();
-    pane.addEventListener('input', function (ev) {
-      if (ev.target.matches('[data-search]')) {
-        var q = ev.target.value.toLowerCase();
-        pane.querySelectorAll('.result').forEach(function (r) { r.hidden = q && r.dataset.name.indexOf(q) === -1; });
+    var pane = overlay.querySelector('.pane'), input = pane.querySelector('[data-q]'), flyout = pane.querySelector('[data-flyout]');
+
+    function drawTags() {
+      var tags = pane.querySelector('[data-tags]');
+      tags.innerHTML = picked.map(function (id) {
+        return '<span class="lk-tag">' + esc(byRecord(id).name) + '<button type="button" aria-label="Remove ' + esc(byRecord(id).name) + '" data-untag="' + id + '">' + CROSS + '</button></span>';
+      }).join('');
+      tags.hidden = !picked.length;
+      pane.querySelector('[data-add]').disabled = !picked.length;
+    }
+    function closeFlyout() { flyout.hidden = true; pane.querySelector('.lk').classList.remove('open'); }
+    function drawFlyout() {
+      var q = input.value.trim().toLowerCase();
+      var found = records.filter(function (r) { return !q || (r.name + ' ' + r.detail).toLowerCase().indexOf(q) > -1; });
+      var all = found.length > 0 && found.every(function (r) { return picked.indexOf(r.id) > -1; });
+      flyout.innerHTML = found.length
+        ? '<button type="button" class="lk-option lk-all" data-pick-all><span class="lk-box-tick' + (all ? ' on' : '') + '" aria-hidden="true">' + TICK + '</span>Select all<span class="lk-count">' + found.length + ' items</span></button>' +
+          found.map(function (r) {
+            var on = picked.indexOf(r.id) > -1;
+            return '<button type="button" class="lk-option' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-pick="' + r.id + '">' +
+              '<span class="lk-box-tick' + (on ? ' on' : '') + '" aria-hidden="true">' + TICK + '</span><span class="lk-text">' + esc(r.name) + '<span class="lk-detail"> · ' + esc(r.detail) + '</span></span></button>';
+          }).join('')
+        : '<div class="lk-none">No records found</div>';
+      flyout.hidden = false;
+      pane.querySelector('.lk').classList.add('open');
+    }
+    pane.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var untag = t.closest('[data-untag]');
+      if (untag) { picked.splice(picked.indexOf(untag.dataset.untag), 1); drawTags(); if (!flyout.hidden) drawFlyout(); return; }
+      var pick = t.closest('[data-pick]');
+      if (pick) {
+        var at = picked.indexOf(pick.dataset.pick);
+        if (at > -1) picked.splice(at, 1); else picked.push(pick.dataset.pick);
+        drawTags(); drawFlyout(); input.focus();
+        return;
       }
-      pane.querySelector('[data-add]').disabled = !pane.querySelector('input[type=checkbox]:checked:not(:disabled)');
+      if (t.closest('[data-pick-all]')) {
+        var q = input.value.trim().toLowerCase();
+        var shown = records.filter(function (r) { return !q || (r.name + ' ' + r.detail).toLowerCase().indexOf(q) > -1; }).map(function (r) { return r.id; });
+        var every = shown.every(function (id) { return picked.indexOf(id) > -1; });
+        if (every) picked = picked.filter(function (id) { return shown.indexOf(id) === -1; });
+        else shown.forEach(function (id) { if (picked.indexOf(id) === -1) picked.push(id); });
+        drawTags(); drawFlyout(); input.focus();
+        return;
+      }
+      if (t.closest('[data-box]')) {
+        input.focus();
+        if (!flyout.hidden && !t.closest('[data-q]')) return closeFlyout();
+        return drawFlyout();
+      }
+      if (!t.closest('[data-flyout]')) closeFlyout();
+    });
+    input.addEventListener('input', drawFlyout);
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !flyout.hidden) { ev.stopPropagation(); closeFlyout(); }
+      if (ev.key === 'Backspace' && !input.value && picked.length) { picked.pop(); drawTags(); if (!flyout.hidden) drawFlyout(); }
     });
     pane.querySelector('[data-add]').addEventListener('click', function () {
-      pane.querySelectorAll('input[type=checkbox]:checked:not(:disabled)').forEach(function (b) { condition(b.value).responses.push(responseId); });
+      picked.forEach(function (id) { linked.push(id); });
       closeOverlay();
       redraw();
     });
+    // The list stays closed until the field is clicked.
+    drawTags();
   }
 
   // OOB confirmation, with Delete relabelled Remove.
   function confirmDialog(title, text, onYes) {
-    keepResponseFields();
     overlay.innerHTML = '<div class="scrim"></div><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title">' +
       '<h2 id="dlg-title">' + title + '</h2><p>' + text + '</p>' +
       '<div class="dialog-foot"><button class="btn primary" type="button" data-yes>Remove</button><button class="btn" type="button" data-close>Cancel</button></div></div>';
@@ -440,19 +609,25 @@
           function () { state.conditions = state.conditions.filter(function (c) { return sel.indexOf(c.id) === -1; }); grid.selected = []; });
       }
     }
-    if (gridId === 'resp-conditions') {
-      if (name === 'link') { keepResponseFields(); return openLookup(); }
-      if (name === 'unlink') {
-        var m = sel.length;
-        return confirmDialog(m === 1 ? 'Remove this link?' : 'Remove ' + m + ' links?',
-          (m === 1 ? 'The condition' : 'The conditions') + ' will no longer be linked to this response. Nothing is deleted.',
-          function () { sel.forEach(function (id) { var k = condition(id); k.responses = k.responses.filter(function (r) { return r !== current.id; }); }); grid.selected = []; });
-      }
+    var kind = gridId === 'cond-responses' ? 'responses' : 'comments', noun = kind === 'responses' ? 'response' : 'comment';
+    if (name === 'link') return openLookup(kind);
+    if (name === 'unlink') {
+      return confirmDialog(sel.length === 1 ? 'Remove this link?' : 'Remove ' + sel.length + ' links?',
+        'The condition will no longer be linked to ' + (sel.length === 1 ? 'this ' + noun : 'these ' + kind) + '. Nothing is deleted.',
+        function () {
+          var kept = current.record[kind].filter(function (id) { return sel.indexOf(id) === -1; });
+          current.record[kind].length = 0;
+          Array.prototype.push.apply(current.record[kind], kept);
+          grid.selected = [];
+        });
     }
   }
 
   function openRow(gridId, id) {
-    var hash = { responses: '/response-', conditions: '/condition-', 'resp-conditions': '/condition-' }[gridId];
+    var hash = {
+      responses: '/response-', comments: '/comment-', conditions: '/condition-',
+      'cond-responses': '/response-', 'cond-comments': '/comment-', 'linked-conditions': '/condition-'
+    }[gridId];
     go(scenarioName + hash + id);
   }
 
@@ -472,7 +647,20 @@
     menu.style.top = (r.bottom + window.scrollY + 4) + 'px';
     menu.hidden = false;
   }
+  // The OOB view selector, drawn in the same menu.
+  function openViewMenu(button) {
+    menu.innerHTML = Object.keys(COMMENT_VIEWS).map(function (k) {
+      return '<button type="button" role="menuitemradio" aria-checked="' + (state.commentView === k) + '" data-view="' + k + '">' + COMMENT_VIEWS[k] + '</button>';
+    }).join('');
+    menu.dataset.grid = 'views';
+    var r = button.getBoundingClientRect();
+    menu.style.left = (r.left + window.scrollX) + 'px';
+    menu.style.top = (r.bottom + window.scrollY + 4) + 'px';
+    menu.hidden = false;
+  }
   menu.addEventListener('click', function (ev) {
+    var pick = ev.target.closest('[data-view]');
+    if (pick) { state.commentView = pick.dataset.view; state.grids.comments = null; closeSortMenu(); return redraw(); }
     var item = ev.target.closest('[data-sort]');
     if (!item) return;
     state.grids[menu.dataset.grid].sort = { key: menu.dataset.col, dir: +item.dataset.sort };
@@ -492,18 +680,14 @@
     if (field('category')) current.record.ret = { category: field('category').value, priority: field('priority').value, target: field('target').value };
   }
 
-  // Keep an unsaved change to the flag when the response's grid redraws.
-  function keepResponseFields() {
-    if (current.kind !== 'response' || !field('flag')) return;
-    current.flag = field('flag').value;
-  }
-
   view.addEventListener('click', function (ev) {
     var t = ev.target;
     if (t.closest('[data-back]')) return leave();
     if (t.closest('[data-save]')) { if (save()) leave(); return; }
     var c = t.closest('[data-cmd]');
-    if (c) { keepTaskFields(); keepConditionFields(); keepResponseFields(); return runCommand(c.dataset.cmd, c.closest('[data-commands]').dataset.commands); }
+    if (c) { keepTaskFields(); keepConditionFields(); return runCommand(c.dataset.cmd, c.closest('[data-commands]').dataset.commands); }
+    var picker = t.closest('[data-view-picker]');
+    if (picker) { ev.stopPropagation(); keepTaskFields(); return menu.hidden || menu.dataset.grid !== 'views' ? openViewMenu(picker) : closeSortMenu(); }
     var head = t.closest('.hmenu');
     if (head) {
       ev.stopPropagation();
@@ -515,7 +699,7 @@
     var link = t.closest('[data-open]');
     if (link) return openRow(gridId, link.dataset.open);
     if (!SELECTABLE[gridId]) return;
-    keepTaskFields(); keepConditionFields(); keepResponseFields();
+    keepTaskFields(); keepConditionFields();
     if (t.closest('[data-select-all]')) {
       var ids = Array.prototype.map.call(table.querySelectorAll('tbody tr'), function (r) { return r.dataset.id; });
       grid.selected = grid.selected.length === ids.length ? [] : ids;
@@ -590,9 +774,10 @@
   var depth = 0;
   window.addEventListener('hashchange', function () { depth++; route(); });
 
-  // The responses come from the Bude consultation data on CDP.
+  // The responses and comments come from the Bude consultation data on CDP.
   fetch('/cdp/consultation-responses-bude.json').then(function (r) { return r.json(); }).then(function (json) {
     data.consultees = json.consultees.map(function (c) { return Object.assign({}, c, { received: c.day ? addDays(STARTED, c.day) : '' }); });
+    data.comments = json.comments.map(function (c, i) { return Object.assign({}, c, { id: 'comment-' + (i + 1), received: addDays(STARTED, c.day) }); });
     route();
   });
 })();
