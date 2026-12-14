@@ -290,8 +290,8 @@
         row('Will this response need a condition or an advisory?', REQ, choice('flag', 'Will this response need a condition or an advisory?', FLAGS, state.flags[c.id]) +
           '<div class="field-hint">You can change this until the decision is issued.</div>') +
         '</div></section>' : '') +
-      '<section class="card">' + subgridHead('Conditions', 'resp-conditions') +
-      gridHtml('resp-conditions', 'Conditions linked to this response', ROWS['resp-conditions'](), 'number') + '</section>';
+      '<section class="card">' + subgridHead('Conditions that address this response', 'resp-conditions') +
+      gridHtml('resp-conditions', 'Conditions that address this response', ROWS['resp-conditions'](), 'number') + '</section>';
   }
 
   // A Return record's form. A flow creates it from the condition, so its name
