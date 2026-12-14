@@ -272,11 +272,14 @@
 
   // ---------------------------------------------------------------- views
 
-  function commands() {
+  // withSave adds D365's own Save, which keeps the form open. Only the
+  // Condition form has it, so it doesn't appear on any task.
+  function commands(withSave) {
     return '<div class="commands" role="toolbar" aria-label="Commands">' +
       '<button class="command live" type="button" data-back aria-label="Back">' + BACK + '</button>' +
       '<button class="command" type="button" aria-label="Open in new window, illustration only">' + POPOUT + '</button>' +
       '<span class="divider"></span>' +
+      (withSave ? '<button class="command live" type="button" data-save-only>' + SAVE + 'Save</button>' : '') +
       '<button class="command live" type="button" data-save>' + SAVE + 'Save and close</button></div>';
   }
   function errorBar() { return '<div class="notification" id="error" role="alert" hidden><span class="notification-icon" aria-hidden="true">✕</span><span id="error-text"></span></div>'; }
@@ -306,7 +309,7 @@
       gridHtml('comments', 'Public comments', ROWS.comments(), 'received') + '</section>' +
       '<section class="card">' + subgridHead('Conditions', 'conditions', 'Add condition') +
       '<p class="intro">Add a condition for each thing the licence holder must do. ' +
-      (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Save it, then open it again to add the responses and comments it addresses.') + '</p>' +
+      (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.') + '</p>' +
       gridHtml('conditions', 'Conditions', ROWS.conditions(), 'number') + '</section>' +
       '<section class="card"><h2>Advisories</h2><div class="stack">' +
       row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>') +
@@ -320,7 +323,7 @@
   // return's fields and makes them required.
   function conditionView() {
     var c = current.record, isNew = !condition(c.id), RQ = 'Does the licence holder need to send a return for this condition?';
-    view.innerHTML = errorBar() + commands() +
+    view.innerHTML = errorBar() + commands(!FROM_RECORD) +
       header(isNew ? 'New condition' : c.title, 'Condition') +
       '<section class="card"><h2>Condition</h2><div class="stack">' +
       row('Number', LOCK, value(isNew ? '---' : numberOf(condition(c.id)))) +
@@ -720,6 +723,15 @@
     var t = ev.target;
     if (t.closest('[data-back]')) return leave();
     if (t.closest('[data-save]')) { if (save()) leave(); return; }
+    if (t.closest('[data-save-only]')) {
+      // Save keeps the condition open. A new one gets its number, and its
+      // subgrids can now be used.
+      if (save()) {
+        history.replaceState(null, '', '#' + scenarioName + '/condition-' + current.record.id);
+        route();
+      }
+      return;
+    }
     var c = t.closest('[data-cmd]');
     if (c) { keepTaskFields(); keepConditionFields(); return runCommand(c.dataset.cmd, c.closest('[data-commands]').dataset.commands); }
     var picker = t.closest('[data-view-picker]');
@@ -810,36 +822,45 @@
   });
   // Help tray (a mockup control): each way of linking has its own
   // button on the bar, which shows that way's steps.
-  var STEPS_START = [
+  var READ = [
     'Read the <b>Consultee responses</b> and the <b>Comments needing a condition or advisory</b>. To see every comment, change the view.',
-    'If a response or comment needs a different flag, open it, change <b>Will this … need a condition or an advisory?</b> and select <b>Save and close</b>.',
-    'Select <b>Add condition</b>. Enter the <b>Title</b> and <b>Condition wording</b>, and answer <b>Does the licence holder need to send a return for this condition?</b>',
-    'If a return is needed, fill in <b>Return category</b>, <b>Return priority</b> and <b>Return target date</b>. Select <b>Save and close</b>.',
-    'Repeat for each condition.'
+    'If a response or comment needs a different flag, open it, change <b>Will this … need a condition or an advisory?</b> and select <b>Save and close</b>.'
   ];
-  var STEPS_END = [
+  var WRITE = [
+    'Select <b>Add condition</b>. Enter the <b>Title</b> and <b>Condition wording</b>, and answer <b>Does the licence holder need to send a return for this condition?</b>',
+    'If a return is needed, fill in <b>Return category</b>, <b>Return priority</b> and <b>Return target date</b>.'
+  ];
+  var FINISH = [
     'Check the <b>Linked conditions</b> column on the task. A response or comment that needs a condition but shows 0 is not covered yet.',
     'Write the <b>Advisories</b>. They go in the decision letter, not the licence.',
     'Select <b>Select to mark the task as complete</b>, then <b>Save and close</b>.'
   ];
+  // Each way's steps, in sections.
   var HELP = {
     condition: {
       title: 'Linking from the condition',
-      when: 'You can link a condition once it has been saved.',
-      steps: [
-        'Open each condition again from the <b>Conditions</b> grid.',
-        'Under <b>Consultee responses this condition addresses</b>, select <b>Add response</b>. Select the field to open the list, tick the responses the condition covers, then select <b>Add</b>.',
-        'Under <b>Public comments this condition addresses</b>, do the same with <b>Add comment</b>. Select <b>Save and close</b>.',
-        'Repeat for each condition.'
+      sections: [
+        { heading: 'Read the responses and comments', steps: READ },
+        { heading: 'Write and link each condition', steps: WRITE.concat([
+          'Select <b>Save</b>. The condition stays open, gets its number, and the grids under it can now be used.',
+          'Under <b>Consultee responses this condition addresses</b>, select <b>Add response</b>. Select the field to open the list, tick the responses the condition covers, then select <b>Add</b>.',
+          'Under <b>Public comments this condition addresses</b>, do the same with <b>Add comment</b>.',
+          'Select <b>Save and close</b>. Repeat for each condition.'
+        ]) },
+        { heading: 'Finish', steps: FINISH }
       ]
     },
     record: {
       title: 'Linking from each response and comment',
-      when: 'You can link a condition to a response or comment once the condition has been added.',
-      steps: [
-        'Open each response that needs a condition. Under <b>Conditions that address this response</b>, select <b>Add existing condition</b>.',
-        'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.',
-        'Do the same for each comment in <b>Comments needing a condition or advisory</b>.'
+      sections: [
+        { heading: 'Read the responses and comments', steps: READ },
+        { heading: 'Write the conditions', steps: WRITE.concat(['Select <b>Save and close</b>. Repeat for each condition.']) },
+        { heading: 'Link them from each response and comment', steps: [
+          'Open each response that needs a condition. Under <b>Conditions that address this response</b>, select <b>Add existing condition</b>.',
+          'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.',
+          'Do the same for each comment in <b>Comments needing a condition or advisory</b>.'
+        ] },
+        { heading: 'Finish', steps: FINISH }
       ]
     }
   };
@@ -857,10 +878,12 @@
     var h = HELP[way];
     helpTray.style.top = bar.getBoundingClientRect().bottom + 'px';
     byId('help-title').textContent = h.title;
-    byId('help-body').innerHTML =
-      '<h3>Write the conditions</h3>' + list(STEPS_START, 1) +
-      '<h3>Link them</h3><p>' + h.when + '</p>' + list(h.steps, STEPS_START.length + 1) +
-      '<h3>Finish</h3>' + list(STEPS_END, STEPS_START.length + h.steps.length + 1);
+    var n = 1;
+    byId('help-body').innerHTML = h.sections.map(function (sec) {
+      var html = '<h3>' + sec.heading + '</h3>' + list(sec.steps, n);
+      n += sec.steps.length;
+      return html;
+    }).join('');
     byId('help-close').focus();
   }
   helpButtons.forEach(function (b) { b.addEventListener('click', function () { showHelp(helpShown === b.dataset.help ? null : b.dataset.help); }); });
