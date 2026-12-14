@@ -290,16 +290,27 @@
   function field(name) { return view.querySelector('[name="' + name + '"]'); }
   function markUnsaved() { var s = view.querySelector('[data-save-state]'); if (s) s.textContent = '- Unsaved'; }
 
+  // D365's inline message under a required field left empty: shown on a failed
+  // save, gone as soon as the field has a value. Pass no message to clear it.
+  function fieldError(el, message) {
+    var box = el.closest('.fields'), old = box.querySelector('.field-error');
+    if (old) old.remove();
+    if (!message) return;
+    var m = document.createElement('div');
+    m.className = 'field-error';
+    m.textContent = message;
+    box.appendChild(m);
+  }
   // OOB required-field check, as the live location form.
   function check() {
     var missing = [];
     var d = field('decision'), c = field('comments');
     var number = current.location + 1;
-    d.classList.toggle('invalid', !d.value);
     if (!d.value) missing.push('Location ' + number + ' photograph acceptance');
+    fieldError(d, d.value ? '' : 'Location ' + number + ' photograph acceptance' + ': Required fields must be filled in.');
     var needsComments = d.value === NOT_ACCEPTED && !c.value.trim();
-    c.classList.toggle('invalid', needsComments);
     if (needsComments) missing.push('Location ' + number + ' photograph comments');
+    fieldError(c, needsComments ? 'Location ' + number + ' photograph comments' + ': Required fields must be filled in.' : '');
     byId('error').hidden = missing.length === 0;
     byId('error-text').textContent = missing.length ? missing.join(', ') + ' : Required fields must be filled in.' : '';
     return missing.length === 0;

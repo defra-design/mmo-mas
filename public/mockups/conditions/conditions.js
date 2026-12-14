@@ -460,11 +460,22 @@
   function field(name) { return view.querySelector('[name="' + name + '"]'); }
   function markUnsaved() { current.dirty = true; var s = view.querySelector('[data-save-state]'); if (s) s.textContent = '- Unsaved'; }
 
+  // D365's inline message under a required field left empty: shown on a failed
+  // save, gone as soon as the field has a value. Pass no message to clear it.
+  function fieldError(el, message) {
+    var box = el.closest('.fields'), old = box.querySelector('.field-error');
+    if (old) old.remove();
+    if (!message) return;
+    var m = document.createElement('div');
+    m.className = 'field-error';
+    m.textContent = message;
+    box.appendChild(m);
+  }
   // OOB required-field check: the fields left empty, then the standard message.
   function check(fields) {
     var missing = fields.filter(function (f) {
       var el = field(f[0]), empty = !el.value.trim();
-      el.classList.toggle('invalid', empty);
+      fieldError(el, empty ? f[1] + ': Required fields must be filled in.' : '');
       return empty;
     }).map(function (f) { return f[1]; });
     byId('error').hidden = missing.length === 0;
@@ -782,7 +793,7 @@
     markUnsaved();
     keepTaskFields();
     if (!byId('error') || byId('error').hidden) return;
-    ev.target.classList.toggle('invalid', !ev.target.value.trim());
+    if (ev.target.value.trim() && ev.target.closest('.fields')) fieldError(ev.target);
   });
   view.addEventListener('change', function (ev) {
     if (!ev.target.name) return;

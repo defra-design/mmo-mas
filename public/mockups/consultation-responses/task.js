@@ -153,13 +153,28 @@
 
   function setSaved(saved) { byId('save-state').textContent = saved ? '- Saved' : '- Unsaved'; }
 
+  // D365's inline message under a required field left empty: shown on a failed
+  // save, gone as soon as the field has a value. Pass no message to clear it.
+  function fieldError(el, message) {
+    var box = el.closest('.fields'), old = box.querySelector('.field-error');
+    if (old) old.remove();
+    if (!message) return;
+    var m = document.createElement('div');
+    m.className = 'field-error';
+    m.textContent = message;
+    box.appendChild(m);
+  }
   // OOB required field check on the new extension.
   function check() {
     var missing = [['days', 'Extend by'], ['reason', 'Reason']]
-      .filter(function (f) { return !input(f[0]).value.trim(); })
+      .filter(function (f) {
+        var empty = !input(f[0]).value.trim();
+        fieldError(input(f[0]), empty ? f[1] + ': Required fields must be filled in.' : '');
+        return empty;
+      })
       .map(function (f) { return f[1]; });
     byId('rec-error').hidden = missing.length === 0;
-    byId('rec-error-text').textContent = missing.length ? 'Required fields must be filled in: ' + missing.join(', ') + '.' : '';
+    byId('rec-error-text').textContent = missing.length ? missing.join(', ') + ' : Required fields must be filled in.' : '';
     return missing.length === 0;
   }
 
@@ -257,6 +272,10 @@
 
   document.addEventListener('change', function (e) {
     if (e.target.name === 'days') updateNewDeadline();
+  });
+  // A field's message goes as soon as it has a value.
+  byId('rec-fields').addEventListener('input', function (e) {
+    if (e.target.name && e.target.value.trim()) fieldError(e.target);
   });
   Array.prototype.forEach.call(document.querySelectorAll('.command.back-to-case.live'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); saveAndClose(); });

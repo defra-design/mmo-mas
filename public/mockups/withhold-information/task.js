@@ -96,7 +96,11 @@
     var message = e.target.parentNode.querySelector('.field-error');
     if (message && e.target.value) message.remove();
   });
-  form.addEventListener('input', function () { setSaved(false); });
+  form.addEventListener('input', function (e) {
+    setSaved(false);
+    var message = e.target.parentNode.querySelector('.field-error');
+    if (message && e.target.value.trim()) message.remove();
+  });
   byId('save').addEventListener('click', save);
   byId('scenarios').addEventListener('change', applyScenario);
 
