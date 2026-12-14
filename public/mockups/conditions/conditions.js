@@ -109,9 +109,16 @@
       { key: 'number', label: 'Number', width: 100, sort: NUM },
       { key: 'name', label: 'Title', width: 280, link: true, sort: AZ },
       { key: 'responses', label: 'Linked responses', width: 160, sort: NUM },
-      { key: 'comments', label: 'Linked comments', width: 160, sort: NUM },
-      { key: 'needsReturn', label: 'Needs a return', width: 150, sort: AZ },
-      { key: 'target', label: 'Return target date', date: true, sort: DATE }
+      { key: 'comments', label: 'Linked comments', sort: NUM }
+    ],
+    // The same Condition table, through a second view filtered to the ones
+    // that need a return. Priority sorts in the choice's own order, as D365 does.
+    returns: [
+      { key: 'reference', label: 'Reference', width: 190, link: true, sort: NUM },
+      { key: 'name', label: 'Name', width: 260, sort: AZ },
+      { key: 'category', label: 'Category', width: 260, sort: AZ },
+      { key: 'priority', label: 'Priority', width: 130, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
+      { key: 'target', label: 'Target date', date: true, sort: DATE }
     ],
     'cond-responses': [
       { key: 'name', label: 'Consultee', width: 320, link: true, sort: AZ },
@@ -186,8 +193,18 @@
     conditions: function () {
       return state.conditions.map(function (c) {
         return {
-          id: c.id, number: numberOf(c), name: c.title, responses: c.responses.length, comments: c.comments.length,
-          needsReturn: c.needsReturn || '---', target: c.needsReturn === 'Yes' ? c.ret.target : ''
+          id: c.id, number: numberOf(c), name: c.title, responses: c.responses.length, comments: c.comments.length
+        };
+      });
+    },
+    // Every condition marked as needing a return, numbered R1, R2… in
+    // condition order. Its name and description are the condition's title and
+    // wording, so there is nothing to fill in here.
+    returns: function () {
+      return state.conditions.filter(function (c) { return c.needsReturn === 'Yes'; }).map(function (c, i) {
+        return {
+          id: c.id, reference: CASE_REF + ' R' + (i + 1), name: c.title, category: c.ret.category || '---',
+          priority: c.ret.priority || '---', priorityRank: c.ret.priority ? PRIORITIES.indexOf(c.ret.priority) : 99, target: c.ret.target
         };
       });
     },
@@ -219,7 +236,9 @@
     return state.grids[id];
   }
   function sorted(id, rows) {
-    var g = state.grids[id], key = g.sort.key, dir = g.sort.dir;
+    var g = state.grids[id], dir = g.sort.dir;
+    var col = COLUMNS[id].filter(function (c) { return c.key === g.sort.key; })[0];
+    var key = (col && col.sortBy) || g.sort.key;
     return rows.slice().sort(function (a, b) {
       var x = a[key], y = b[key];
       if (typeof x === 'number') return (x - y) * dir;
@@ -311,6 +330,9 @@
       '<p class="intro">Add a condition for each thing the licence holder must do. ' +
       (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.') + '</p>' +
       gridHtml('conditions', 'Conditions', ROWS.conditions(), 'number') + '</section>' +
+      '<section class="card">' + subgridHead('Returns', 'returns') +
+      '<p class="intro">Every condition that needs a return is listed here. To change a return\'s category, priority or target date, open its condition.</p>' +
+      gridHtml('returns', 'Returns', ROWS.returns(), 'reference') + '</section>' +
       '<section class="card"><h2>Advisories</h2><div class="stack">' +
       row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>') +
       '</div></section>' +
@@ -675,7 +697,7 @@
 
   function openRow(gridId, id) {
     var hash = {
-      responses: '/response-', comments: '/comment-', conditions: '/condition-',
+      responses: '/response-', comments: '/comment-', conditions: '/condition-', returns: '/condition-',
       'cond-responses': '/response-', 'cond-comments': '/comment-', 'linked-conditions': '/condition-'
     }[gridId];
     go(scenarioName + hash + id);
@@ -839,9 +861,10 @@
   ];
   var WRITE = [
     'Select <b>Add condition</b>. Enter the <b>Title</b> and <b>Condition wording</b>, and answer <b>Does the licence holder need to send a return for this condition?</b>',
-    'If a return is needed, fill in <b>Return category</b>, <b>Return priority</b> and <b>Return target date</b>.'
+    'If a return is needed, select <b>Yes</b>, then fill in <b>Return category</b>, <b>Return priority</b> and <b>Return target date</b>. Once you save the condition, its return appears in the <b>Returns</b> grid on the task.'
   ];
   var FINISH = [
+    'Check the <b>Returns</b> grid. Each return should have the right category, priority and target date. To change one, open it.',
     'Check the <b>Linked conditions</b> column on the task. A response or comment that needs a condition but shows 0 is not covered yet.',
     'Write the <b>Advisories</b>. They go in the decision letter, not the licence.',
     'Select <b>Select to mark the task as complete</b>, then <b>Save and close</b>.'
