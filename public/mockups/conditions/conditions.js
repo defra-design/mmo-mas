@@ -53,9 +53,22 @@
     'bude-ea': 'We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.',
     'bude-mmo': 'We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.',
     'bude-mca': 'We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.',
-    'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.'
+    'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.',
+    'bude-he': 'No objection and no further comments. Nothing in the response needs a condition or an advisory.'
   };
-  var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory' };
+  var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory', 'bude-he': 'None' };
+  // Only on the version with public comments removed: a response that needs
+  // neither a condition nor an advisory, to show how one looks in the grid.
+  var EXTRA_CONSULTEE = {
+    id: 'bude-he', name: 'Historic England', type: 'Request for advice',
+    asked: 'We would like your advice on any effect on the historic environment, including heritage assets on or near Summerleaze beach.',
+    day: 9, by: 'Helen Treloar',
+    response: [
+      'Thank you for consulting Historic England. We have no objection to the application.',
+      'The works repair an existing outfall pipe along its current line, and the ground has already been disturbed when the pipe was laid. We do not think the works will harm any heritage asset or its setting.',
+      'We have no further comments.'
+    ]
+  };
   var COMMENT_POSITIONS = {
     'comment-1': 'We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.',
     'comment-2': 'We will ask the applicant to confirm the slipway stays open for people on foot, with a marshal when plant is moving.',
@@ -89,7 +102,7 @@
     cond('c3', 'Working hours', 'The hydraulic breaker must only be used between 8am and 6pm, Monday to Friday. No licensed activities may take place at weekends.', [], [], 'No'),
     cond('c4', 'Access to the slipway', 'The licence holder must keep the Summerleaze slipway open to people on foot throughout the works, with a marshal present whenever plant is moving on or near the slipway.', [], [], 'No'),
     cond('c5', 'Notice to mariners', 'The licence holder must make sure a local notice to mariners is issued at least 14 days before the licensed activities begin, and must tell the UK Hydrographic Office when the works start and finish.', [], [], 'Yes', { category: 'Notification', priority: 'Very low', target: '2027-02-15' }),
-    cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', [], [], 'Yes')
+    cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', [], [], 'Yes', { category: 'Information', priority: 'Low', target: '2027-05-25' })
   ];
   var WRITTEN_ADVISORIES = 'Cornwall Inshore Fisheries and Conservation Authority advises that you keep the slipway clear when crab and lobster boats are launching or landing, and put up a notice to tell bait diggers about the works.\n\nThe Maritime and Coastguard Agency advises that you contact them if the height of the repaired outfall will differ from the height in your application.';
 
@@ -970,6 +983,7 @@
 
   // The responses and comments come from the Bude consultation data on CDP.
   fetch('/cdp/consultation-responses-bude.json').then(function (r) { return r.json(); }).then(function (json) {
+    if (NO_COMMENTS) json.consultees.push(EXTRA_CONSULTEE);
     data.consultees = json.consultees.map(function (c) { return Object.assign({}, c, { received: c.day ? addDays(STARTED, c.day) : '' }); });
     data.comments = json.comments.map(function (c, i) { return Object.assign({}, c, { id: 'comment-' + (i + 1), received: addDays(STARTED, c.day) }); });
     route();
