@@ -22,19 +22,27 @@
 //   they can only be used once the condition has been saved.
 // - Advisories: one multiple lines of text field, for the decision letter.
 //
-// Two ways of linking, to compare (?link=record picks the second):
-// - From the condition (default): N:N subgrids on the condition form, and a
-//   read-only list of conditions on each response and comment.
-// - From the response or comment: the condition form has no links, and each
-//   response and comment links the conditions that address it.
+// Three versions, to compare (picked by ?link=):
+// - From each response, public comments removed (default): Greg's content.
+//   Public comments are not used to make conditions, so the task and the
+//   conditions only deal with consultee responses. Each response links the
+//   conditions that address it. This is the favoured way: there are only a
+//   few responses to read, and each condition's title says what it is.
+// - From each response and comment (?link=record): the condition form has no
+//   links, and each response and comment links the conditions that address it.
+// - From the condition (?link=condition): N:N subgrids on the condition form,
+//   and a read-only list of conditions on each response and comment.
 //
-// Four scenarios on the bar: each way of linking, with no conditions yet or
+// Six scenarios on the bar: each version, at the start of the task or
 // with conditions written but nothing linked. Views are picked by the hash
 // (#written/condition-c1) so the browser's back button works. Nothing is
 // kept: switching the bar or reloading starts again.
 (function () {
   var CASE_REF = 'MLA/2026/10016';
-  var FROM_RECORD = new URLSearchParams(location.search).get('link') === 'record';
+  var LINK = new URLSearchParams(location.search).get('link');
+  if (LINK !== 'record' && LINK !== 'condition') LINK = 'response';
+  var FROM_RECORD = LINK !== 'condition';
+  var NO_COMMENTS = LINK === 'response';
   var STARTED = '2026-11-02';
   var FLAGS = ['Condition', 'Advisory', 'Condition and advisory', 'None'];
   var CATEGORIES = ['Notification', 'Information', 'Disposal approval - MMO', 'Approval - external consultation'];
@@ -45,9 +53,22 @@
     'bude-ea': 'We agree with the objection. We will ask the applicant for a pollution prevention plan covering surface water, concrete and cement washout, refuelling and plant on the beach. If it is acceptable we will make it a condition, with the works finished before the bathing season starts on 15 May 2027.',
     'bude-mmo': 'We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.',
     'bude-mca': 'We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.',
-    'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.'
+    'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.',
+    'bude-he': 'No objection and no further comments. Nothing in the response needs a condition or an advisory.'
   };
-  var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory' };
+  var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory', 'bude-he': 'None' };
+  // Only on the version with public comments removed: a response that needs
+  // neither a condition nor an advisory, to show how one looks in the grid.
+  var EXTRA_CONSULTEE = {
+    id: 'bude-he', name: 'Historic England', type: 'Request for advice',
+    asked: 'We would like your advice on any effect on the historic environment, including heritage assets on or near Summerleaze beach.',
+    day: 9, by: 'Helen Treloar',
+    response: [
+      'Thank you for consulting Historic England. We have no objection to the application.',
+      'The works repair an existing outfall pipe along its current line, and the ground has already been disturbed when the pipe was laid. We do not think the works will harm any heritage asset or its setting.',
+      'We have no further comments.'
+    ]
+  };
   var COMMENT_POSITIONS = {
     'comment-1': 'We agree 7am is too early near homes. We will limit use of the breaker to 8am to 6pm on weekdays and ask the applicant to tell nearby residents before work starts.',
     'comment-2': 'We will ask the applicant to confirm the slipway stays open for people on foot, with a marshal when plant is moving.',
@@ -81,7 +102,7 @@
     cond('c3', 'Working hours', 'The hydraulic breaker must only be used between 8am and 6pm, Monday to Friday. No licensed activities may take place at weekends.', [], [], 'No'),
     cond('c4', 'Access to the slipway', 'The licence holder must keep the Summerleaze slipway open to people on foot throughout the works, with a marshal present whenever plant is moving on or near the slipway.', [], [], 'No'),
     cond('c5', 'Notice to mariners', 'The licence holder must make sure a local notice to mariners is issued at least 14 days before the licensed activities begin, and must tell the UK Hydrographic Office when the works start and finish.', [], [], 'Yes', { category: 'Notification', priority: 'Very low', target: '2027-02-15' }),
-    cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', [], [], 'Yes')
+    cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', [], [], 'Yes', { category: 'Information', priority: 'Low', target: '2027-05-25' })
   ];
   var WRITTEN_ADVISORIES = 'Cornwall Inshore Fisheries and Conservation Authority advises that you keep the slipway clear when crab and lobster boats are launching or landing, and put up a notice to tell bait diggers about the works.\n\nThe Maritime and Coastguard Agency advises that you contact them if the height of the repaired outfall will differ from the height in your application.';
 
@@ -92,12 +113,12 @@
   var COLUMNS = {
     responses: [
       { key: 'name', label: 'Consultee', width: 280, link: true, sort: AZ },
-      { key: 'status', label: 'Response status', width: 180, sort: AZ },
+    ].concat(NO_COMMENTS ? [] : [{ key: 'status', label: 'Response status', width: 180, sort: AZ }]).concat([
       { key: 'flag', label: 'Condition or advisory', width: 200, sort: AZ },
       // Rollup columns in D365: they count the links on a schedule, not straight away.
       { key: 'count', label: 'Linked conditions', width: 150, sort: NUM },
       { key: 'position', label: 'Your position', sort: AZ }
-    ],
+    ]),
     comments: [
       { key: 'name', label: 'Name', width: 200, link: true, sort: AZ },
       { key: 'received', label: 'Date received', width: 150, date: true, sort: DATE },
@@ -108,9 +129,8 @@
     conditions: [
       { key: 'number', label: 'Number', width: 100, sort: NUM },
       { key: 'name', label: 'Title', width: 280, link: true, sort: AZ },
-      { key: 'responses', label: 'Linked responses', width: 160, sort: NUM },
-      { key: 'comments', label: 'Linked comments', sort: NUM }
-    ],
+      { key: 'responses', label: 'Linked responses', width: NO_COMMENTS ? null : 160, sort: NUM }
+    ].concat(NO_COMMENTS ? [] : [{ key: 'comments', label: 'Linked comments', sort: NUM }]),
     // The same Condition table, through a second view filtered to the ones
     // that need a return. Priority sorts in the choice's own order, as D365 does.
     returns: [
@@ -173,8 +193,10 @@
   function linkCount(kind, id) { return state.conditions.filter(function (k) { return k[kind].indexOf(id) > -1; }).length; }
 
   var ROWS = {
+    // With public comments removed, the view is filtered to consultees who
+    // have responded: a notification with no response can't need a condition.
     responses: function () {
-      return data.consultees.map(function (c) {
+      return data.consultees.filter(function (c) { return !NO_COMMENTS || responded(c); }).map(function (c) {
         return {
           id: c.id, name: c.name, status: responded(c) ? 'Responded' : c.status,
           flag: responded(c) ? state.flags[c.id] || '---' : '---', count: linkCount('responses', c.id), position: POSITIONS[c.id] || '---'
@@ -318,23 +340,29 @@
   function taskView() {
     view.innerHTML = commands() + header('Draft conditions and advisories', 'Task') +
       '<section class="card">' + subgridHead('Consultee responses', 'responses') +
-      '<p class="intro">' + (FROM_RECORD ? 'Once you have added your conditions, open each response that needs a condition to link it to them. ' : '') +
-      'Open a response to change whether it needs a condition or an advisory. You can change this until the decision is issued.</p>' +
+      '<p class="intro">' + (NO_COMMENTS
+        ? 'When you have added your conditions, open each response that needs a condition and link it to the conditions that cover it. You can change whether a response needs a condition or an advisory until the decision is issued.'
+        : (FROM_RECORD ? 'Once you have added your conditions, open each response that needs a condition to link it to them. ' : '') +
+          'Open a response to change whether it needs a condition or an advisory. You can change this until the decision is issued.') + '</p>' +
       gridHtml('responses', 'Consultee responses', ROWS.responses(), 'name') + '</section>' +
-      '<section class="card">' + subgridHead('', 'comments') +
+      (NO_COMMENTS ? '' : '<section class="card">' + subgridHead('', 'comments') +
       '<p class="intro">' + (state.commentView === 'all' ? 'Showing every public comment.' : 'Showing only comments that need a condition or an advisory. To see every comment, change the view.') +
       (FROM_RECORD ? ' Once you have added your conditions, open each comment that needs a condition to link it to them.' : '') +
       ' Open a comment to change whether it needs a condition or an advisory.</p>' +
-      gridHtml('comments', 'Public comments', ROWS.comments(), 'received') + '</section>' +
+      gridHtml('comments', 'Public comments', ROWS.comments(), 'received') + '</section>') +
       '<section class="card">' + subgridHead('Conditions', 'conditions', 'Add condition') +
-      '<p class="intro">Add a condition for each thing the licence holder must do. ' +
-      (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.') + '</p>' +
+      '<p class="intro">' + (NO_COMMENTS
+        ? 'Add a condition for each requirement the licence holder must meet. If a condition covers more than one response, add it once and link each response to it. Conditions are numbered in the order you add them. This is the order they will appear in the licence.'
+        : 'Add a condition for each thing the licence holder must do. ' +
+          (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.')) + '</p>' +
       gridHtml('conditions', 'Conditions', ROWS.conditions(), 'number') + '</section>' +
       '<section class="card">' + subgridHead('Returns', 'returns') +
       '<p class="intro">Every condition that needs a return is listed here. To change a return\'s category, priority or target date, open its condition.</p>' +
       gridHtml('returns', 'Returns', ROWS.returns(), 'reference') + '</section>' +
       '<section class="card"><h2>Advisories</h2><div class="stack">' +
-      row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>') +
+      (NO_COMMENTS
+        ? row('Advisory wording', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisory wording">' + esc(state.advisories) + '</textarea>')
+        : row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>')) +
       '</div></section>' +
       '<section class="card"><h2>Complete task</h2>' +
       row('Select to mark the task as complete', '', '<input class="check" name="complete" type="checkbox"' + (state.complete ? ' checked' : '') + '>') + '</section>';
@@ -437,7 +465,7 @@
       advisories: s.advisories,
       complete: false
     };
-    bar.querySelector('input[value="' + (FROM_RECORD ? 'record' : 'condition') + '/' + scenario + '"]').checked = true;
+    bar.querySelector('input[value="' + LINK + '/' + scenario + '"]').checked = true;
   }
 
   var current = {};
@@ -847,9 +875,9 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSortMenu(); closeOverlay(); } });
 
   bar.addEventListener('change', function (ev) {
-    // Values are "link/scenario". Switching how conditions are linked reloads the page.
+    // Values are "version/scenario". Switching version reloads the page.
     var parts = bar.querySelector('[name="scenario"]:checked').value.split('/'), scenario = parts[1];
-    if ((parts[0] === 'record') !== FROM_RECORD) { location.href = location.pathname + (parts[0] === 'record' ? '?link=record' : '') + '#' + scenario; return; }
+    if (parts[0] !== LINK) { location.href = location.pathname + (parts[0] === 'response' ? '' : '?link=' + parts[0]) + '#' + scenario; return; }
     reset(scenario);
     if (location.hash === '#' + scenario) route(); else go(scenario);
   });
@@ -871,6 +899,26 @@
   ];
   // Each way's steps, in sections.
   var HELP = {
+    response: {
+      title: 'Linking from each response',
+      sections: [
+        { heading: 'Read the responses', steps: [
+          'Read the <b>Consultee responses</b>.',
+          'If a response needs a different flag, open it, change <b>Will this response need a condition or an advisory?</b> and select <b>Save and close</b>.'
+        ] },
+        { heading: 'Write the conditions', steps: WRITE.concat(['Select <b>Save and close</b>. Repeat for each condition.']) },
+        { heading: 'Link them from each response', steps: [
+          'Open each response that needs a condition. Under <b>Conditions that address this response</b>, select <b>Add existing condition</b>.',
+          'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.'
+        ] },
+        { heading: 'Finish', steps: [
+          FINISH[0],
+          'Check the <b>Linked conditions</b> column on the task. A response that needs a condition but shows 0 is not covered yet.',
+          'Write the <b>Advisory wording</b>.',
+          FINISH[3]
+        ] }
+      ]
+    },
     condition: {
       title: 'Linking from the condition',
       sections: [
@@ -935,6 +983,7 @@
 
   // The responses and comments come from the Bude consultation data on CDP.
   fetch('/cdp/consultation-responses-bude.json').then(function (r) { return r.json(); }).then(function (json) {
+    if (NO_COMMENTS) json.consultees.push(EXTRA_CONSULTEE);
     data.consultees = json.consultees.map(function (c) { return Object.assign({}, c, { received: c.day ? addDays(STARTED, c.day) : '' }); });
     data.comments = json.comments.map(function (c, i) { return Object.assign({}, c, { id: 'comment-' + (i + 1), received: addDays(STARTED, c.day) }); });
     route();
