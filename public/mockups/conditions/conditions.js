@@ -33,7 +33,7 @@
 // - From the condition (?link=condition): N:N subgrids on the condition form,
 //   and a read-only list of conditions on each response and comment.
 //
-// Six scenarios on the bar: each version, with no conditions yet or
+// Six scenarios on the bar: each version, at the start of the task or
 // with conditions written but nothing linked. Views are picked by the hash
 // (#written/condition-c1) so the browser's back button works. Nothing is
 // kept: switching the bar or reloading starts again.
