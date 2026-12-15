@@ -22,19 +22,27 @@
 //   they can only be used once the condition has been saved.
 // - Advisories: one multiple lines of text field, for the decision letter.
 //
-// Two ways of linking, to compare (?link=record picks the second):
-// - From the condition (default): N:N subgrids on the condition form, and a
-//   read-only list of conditions on each response and comment.
-// - From the response or comment: the condition form has no links, and each
-//   response and comment links the conditions that address it.
+// Three versions, to compare (picked by ?link=):
+// - From each response, public comments removed (default): Greg's content.
+//   Public comments are not used to make conditions, so the task and the
+//   conditions only deal with consultee responses. Each response links the
+//   conditions that address it. This is the favoured way: there are only a
+//   few responses to read, and each condition's title says what it is.
+// - From each response and comment (?link=record): the condition form has no
+//   links, and each response and comment links the conditions that address it.
+// - From the condition (?link=condition): N:N subgrids on the condition form,
+//   and a read-only list of conditions on each response and comment.
 //
-// Four scenarios on the bar: each way of linking, with no conditions yet or
+// Six scenarios on the bar: each version, with no conditions yet or
 // with conditions written but nothing linked. Views are picked by the hash
 // (#written/condition-c1) so the browser's back button works. Nothing is
 // kept: switching the bar or reloading starts again.
 (function () {
   var CASE_REF = 'MLA/2026/10016';
-  var FROM_RECORD = new URLSearchParams(location.search).get('link') === 'record';
+  var LINK = new URLSearchParams(location.search).get('link');
+  if (LINK !== 'record' && LINK !== 'condition') LINK = 'response';
+  var FROM_RECORD = LINK !== 'condition';
+  var NO_COMMENTS = LINK === 'response';
   var STARTED = '2026-11-02';
   var FLAGS = ['Condition', 'Advisory', 'Condition and advisory', 'None'];
   var CATEGORIES = ['Notification', 'Information', 'Disposal approval - MMO', 'Approval - external consultation'];
@@ -92,12 +100,12 @@
   var COLUMNS = {
     responses: [
       { key: 'name', label: 'Consultee', width: 280, link: true, sort: AZ },
-      { key: 'status', label: 'Response status', width: 180, sort: AZ },
+    ].concat(NO_COMMENTS ? [] : [{ key: 'status', label: 'Response status', width: 180, sort: AZ }]).concat([
       { key: 'flag', label: 'Condition or advisory', width: 200, sort: AZ },
       // Rollup columns in D365: they count the links on a schedule, not straight away.
       { key: 'count', label: 'Linked conditions', width: 150, sort: NUM },
       { key: 'position', label: 'Your position', sort: AZ }
-    ],
+    ]),
     comments: [
       { key: 'name', label: 'Name', width: 200, link: true, sort: AZ },
       { key: 'received', label: 'Date received', width: 150, date: true, sort: DATE },
@@ -108,9 +116,8 @@
     conditions: [
       { key: 'number', label: 'Number', width: 100, sort: NUM },
       { key: 'name', label: 'Title', width: 280, link: true, sort: AZ },
-      { key: 'responses', label: 'Linked responses', width: 160, sort: NUM },
-      { key: 'comments', label: 'Linked comments', sort: NUM }
-    ],
+      { key: 'responses', label: 'Linked responses', width: NO_COMMENTS ? null : 160, sort: NUM }
+    ].concat(NO_COMMENTS ? [] : [{ key: 'comments', label: 'Linked comments', sort: NUM }]),
     // The same Condition table, through a second view filtered to the ones
     // that need a return. Priority sorts in the choice's own order, as D365 does.
     returns: [
@@ -173,8 +180,10 @@
   function linkCount(kind, id) { return state.conditions.filter(function (k) { return k[kind].indexOf(id) > -1; }).length; }
 
   var ROWS = {
+    // With public comments removed, the view is filtered to consultees who
+    // have responded: a notification with no response can't need a condition.
     responses: function () {
-      return data.consultees.map(function (c) {
+      return data.consultees.filter(function (c) { return !NO_COMMENTS || responded(c); }).map(function (c) {
         return {
           id: c.id, name: c.name, status: responded(c) ? 'Responded' : c.status,
           flag: responded(c) ? state.flags[c.id] || '---' : '---', count: linkCount('responses', c.id), position: POSITIONS[c.id] || '---'
@@ -318,23 +327,29 @@
   function taskView() {
     view.innerHTML = commands() + header('Draft conditions and advisories', 'Task') +
       '<section class="card">' + subgridHead('Consultee responses', 'responses') +
-      '<p class="intro">' + (FROM_RECORD ? 'Once you have added your conditions, open each response that needs a condition to link it to them. ' : '') +
-      'Open a response to change whether it needs a condition or an advisory. You can change this until the decision is issued.</p>' +
+      '<p class="intro">' + (NO_COMMENTS
+        ? 'When you have added your conditions, open each response that needs a condition and link it to the conditions that cover it. You can change whether a response needs a condition or an advisory until the decision is issued.'
+        : (FROM_RECORD ? 'Once you have added your conditions, open each response that needs a condition to link it to them. ' : '') +
+          'Open a response to change whether it needs a condition or an advisory. You can change this until the decision is issued.') + '</p>' +
       gridHtml('responses', 'Consultee responses', ROWS.responses(), 'name') + '</section>' +
-      '<section class="card">' + subgridHead('', 'comments') +
+      (NO_COMMENTS ? '' : '<section class="card">' + subgridHead('', 'comments') +
       '<p class="intro">' + (state.commentView === 'all' ? 'Showing every public comment.' : 'Showing only comments that need a condition or an advisory. To see every comment, change the view.') +
       (FROM_RECORD ? ' Once you have added your conditions, open each comment that needs a condition to link it to them.' : '') +
       ' Open a comment to change whether it needs a condition or an advisory.</p>' +
-      gridHtml('comments', 'Public comments', ROWS.comments(), 'received') + '</section>' +
+      gridHtml('comments', 'Public comments', ROWS.comments(), 'received') + '</section>') +
       '<section class="card">' + subgridHead('Conditions', 'conditions', 'Add condition') +
-      '<p class="intro">Add a condition for each thing the licence holder must do. ' +
-      (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.') + '</p>' +
+      '<p class="intro">' + (NO_COMMENTS
+        ? 'Add a condition for each requirement the licence holder must meet. If a condition covers more than one response, add it once and link each response to it. Conditions are numbered in the order you add them. This is the order they will appear in the licence.'
+        : 'Add a condition for each thing the licence holder must do. ' +
+          (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.')) + '</p>' +
       gridHtml('conditions', 'Conditions', ROWS.conditions(), 'number') + '</section>' +
       '<section class="card">' + subgridHead('Returns', 'returns') +
       '<p class="intro">Every condition that needs a return is listed here. To change a return\'s category, priority or target date, open its condition.</p>' +
       gridHtml('returns', 'Returns', ROWS.returns(), 'reference') + '</section>' +
       '<section class="card"><h2>Advisories</h2><div class="stack">' +
-      row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>') +
+      (NO_COMMENTS
+        ? row('Advisory wording', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisory wording">' + esc(state.advisories) + '</textarea>')
+        : row('Advisories', '', '<textarea class="text" name="advisories" rows="8" aria-label="Advisories">' + esc(state.advisories) + '</textarea><div class="field-hint">These go in the decision letter under other matters. They are not part of the licence.</div>')) +
       '</div></section>' +
       '<section class="card"><h2>Complete task</h2>' +
       row('Select to mark the task as complete', '', '<input class="check" name="complete" type="checkbox"' + (state.complete ? ' checked' : '') + '>') + '</section>';
@@ -437,7 +452,7 @@
       advisories: s.advisories,
       complete: false
     };
-    bar.querySelector('input[value="' + (FROM_RECORD ? 'record' : 'condition') + '/' + scenario + '"]').checked = true;
+    bar.querySelector('input[value="' + LINK + '/' + scenario + '"]').checked = true;
   }
 
   var current = {};
@@ -847,9 +862,9 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSortMenu(); closeOverlay(); } });
 
   bar.addEventListener('change', function (ev) {
-    // Values are "link/scenario". Switching how conditions are linked reloads the page.
+    // Values are "version/scenario". Switching version reloads the page.
     var parts = bar.querySelector('[name="scenario"]:checked').value.split('/'), scenario = parts[1];
-    if ((parts[0] === 'record') !== FROM_RECORD) { location.href = location.pathname + (parts[0] === 'record' ? '?link=record' : '') + '#' + scenario; return; }
+    if (parts[0] !== LINK) { location.href = location.pathname + (parts[0] === 'response' ? '' : '?link=' + parts[0]) + '#' + scenario; return; }
     reset(scenario);
     if (location.hash === '#' + scenario) route(); else go(scenario);
   });
@@ -871,6 +886,26 @@
   ];
   // Each way's steps, in sections.
   var HELP = {
+    response: {
+      title: 'Linking from each response',
+      sections: [
+        { heading: 'Read the responses', steps: [
+          'Read the <b>Consultee responses</b>.',
+          'If a response needs a different flag, open it, change <b>Will this response need a condition or an advisory?</b> and select <b>Save and close</b>.'
+        ] },
+        { heading: 'Write the conditions', steps: WRITE.concat(['Select <b>Save and close</b>. Repeat for each condition.']) },
+        { heading: 'Link them from each response', steps: [
+          'Open each response that needs a condition. Under <b>Conditions that address this response</b>, select <b>Add existing condition</b>.',
+          'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.'
+        ] },
+        { heading: 'Finish', steps: [
+          FINISH[0],
+          'Check the <b>Linked conditions</b> column on the task. A response that needs a condition but shows 0 is not covered yet.',
+          'Write the <b>Advisory wording</b>.',
+          FINISH[3]
+        ] }
+      ]
+    },
     condition: {
       title: 'Linking from the condition',
       sections: [
