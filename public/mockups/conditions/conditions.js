@@ -29,7 +29,11 @@
 //   subgrid for when it is due more than once (R3.1, R3.2), as in the legacy
 //   system. A return has its own name and description, written by the
 //   caseworker; a sub-return has its own description, priority and target
-//   date. The reference is given when the record is saved.
+//   date. When the caseworker can't give a date, they write a deadline
+//   description instead: one or the other is needed, through a business rule
+//   that makes both required while both are empty. The condition and return
+//   lookups show just the record's name, as D365 does. The reference is given
+//   when the record is saved.
 // - From each response, public comments removed (?link=response): Greg's content.
 //   Public comments are not used to make conditions, so the task and the
 //   conditions only deal with consultee responses. Each response links the
@@ -120,11 +124,11 @@
     { id: 'r1', condition: 'c1', name: 'Pollution prevention plan', description: 'Submit a pollution prevention plan to the MMO for approval at least 4 weeks before the licensed activities begin.', category: 'Approval - external consultation', priority: 'High', target: '2027-01-11' },
     { id: 'r2', condition: 'c5', name: 'Local notice to mariners', description: 'Make sure a local notice to mariners is issued at least 14 days before the licensed activities begin.', category: 'Notification', priority: 'Very low', target: '2027-02-15' },
     { id: 'r3', condition: 'c5', name: 'Tell the UK Hydrographic Office', description: 'Tell the UK Hydrographic Office when the works start and when they finish.', category: 'Notification', priority: 'Very low', target: '2027-03-01' },
-    { id: 'r4', condition: 'c6', name: 'Completion report', description: 'Within 10 days of completing the licensed activities, confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', category: 'Information', priority: 'Low', target: '2027-05-25' }
+    { id: 'r4', condition: 'c6', name: 'Completion report', description: 'Within 10 days of completing the licensed activities, confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', category: 'Information', priority: 'Low', target: '', deadline: 'Within 10 days of the works finishing' }
   ];
   var WRITTEN_SUBRETURNS = [
     { id: 's1', ret: 'r3', description: 'Tell the UK Hydrographic Office that the works have started.', priority: 'Very low', target: '2027-03-01' },
-    { id: 's2', ret: 'r3', description: 'Tell the UK Hydrographic Office that the works have finished.', priority: 'Very low', target: '2027-05-14' }
+    { id: 's2', ret: 'r3', description: 'Tell the UK Hydrographic Office that the works have finished.', priority: 'Very low', target: '', deadline: 'Within 1 week of the works finishing' }
   ];
   var WRITTEN_ADVISORIES = 'Cornwall Inshore Fisheries and Conservation Authority advises that you keep the slipway clear when crab and lobster boats are launching or landing, and put up a notice to tell bait diggers about the works.\n\nThe Maritime and Coastguard Agency advises that you contact them if the height of the repaired outfall will differ from the height in your application.';
 
@@ -163,10 +167,11 @@
     returns: RETURNS ? [
       { key: 'reference', label: 'Reference', width: 190, link: true, sort: NUM },
       { key: 'name', label: 'Name', width: 240, sort: AZ },
-      { key: 'condition', label: 'Condition', width: 220, sort: NUM },
+      { key: 'condition', label: 'Condition', width: 220, sort: AZ },
       { key: 'category', label: 'Category', width: 250, sort: AZ },
       { key: 'priority', label: 'Priority', width: 120, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
       { key: 'target', label: 'Target date', width: 130, date: true, sort: DATE },
+      { key: 'deadline', label: 'Deadline description', width: 260, sort: AZ },
       { key: 'subs', label: 'Sub-returns', sort: NUM }
     ] : [
       { key: 'reference', label: 'Reference', width: 190, link: true, sort: NUM },
@@ -182,13 +187,15 @@
       { key: 'category', label: 'Category', width: 250, sort: AZ },
       { key: 'priority', label: 'Priority', width: 120, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
       { key: 'target', label: 'Target date', width: 130, date: true, sort: DATE },
+      { key: 'deadline', label: 'Deadline description', width: 260, sort: AZ },
       { key: 'subs', label: 'Sub-returns', sort: NUM }
     ],
     'return-subs': [
       { key: 'reference', label: 'Reference', width: 220, link: true, sort: NUM },
       { key: 'description', label: 'Description', width: 360, sort: AZ },
       { key: 'priority', label: 'Priority', width: 160, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
-      { key: 'target', label: 'Target date', date: true, sort: DATE }
+      { key: 'target', label: 'Target date', width: 130, date: true, sort: DATE },
+      { key: 'deadline', label: 'Deadline description', sort: AZ }
     ],
     'cond-responses': [
       { key: 'name', label: 'Consultee', width: 320, link: true, sort: AZ },
@@ -260,8 +267,8 @@
   function returnRow(r) {
     var c = condition(r.condition);
     return {
-      id: r.id, reference: returnRef(r), name: r.name, condition: 'Condition ' + numberOf(c) + ': ' + c.title, category: r.category || '---',
-      priority: r.priority || '---', priorityRank: rank(r.priority), target: r.target, subs: subsOf(r.id).length
+      id: r.id, reference: returnRef(r), name: r.name, condition: c.title, category: r.category || '---',
+      priority: r.priority || '---', priorityRank: rank(r.priority), target: r.target, deadline: r.deadline || '---', subs: subsOf(r.id).length
     };
   }
   function linkCount(kind, id) { return state.conditions.filter(function (k) { return k[kind].indexOf(id) > -1; }).length; }
@@ -311,7 +318,7 @@
     },
     'return-subs': function () {
       return subsOf(current.record.id).map(function (s) {
-        return { id: s.id, name: subRef(s), reference: subRef(s), description: s.description || '---', priority: s.priority || '---', priorityRank: rank(s.priority), target: s.target };
+        return { id: s.id, name: subRef(s), reference: subRef(s), description: s.description || '---', priority: s.priority || '---', priorityRank: rank(s.priority), target: s.target, deadline: s.deadline || '---' };
       });
     },
     'cond-responses': function () {
@@ -487,12 +494,12 @@
       header(isNew ? 'New return' : returnRef(returnRecord(r.id)), 'Return') +
       '<section class="card"><h2>Return</h2><div class="stack">' +
       row('Reference', LOCK, value(isNew ? '---' : returnRef(returnRecord(r.id)))) +
-      row('Condition this return is for', LOCK, value('Condition ' + numberOf(c) + ': ' + c.title)) +
+      row('Condition this return is for', LOCK, value(c.title)) +
       row('Name', REQ, '<input class="line" name="name" autocomplete="off" aria-label="Name" value="' + esc(r.name) + '">') +
       row('Description', REQ, '<textarea class="text" name="description" rows="4" aria-label="Description">' + esc(r.description) + '</textarea>') +
       row('Category', REQ, choice('category', 'Category', CATEGORIES, r.category)) +
       row('Priority', REQ, choice('priority', 'Priority', PRIORITIES, r.priority)) +
-      row('Target date', REQ, '<input class="date" type="date" name="target" aria-label="Target date" value="' + esc(r.target) + '">') +
+      dueRows(r) +
       '</div></section>' +
       '<section class="card">' + subgridHead('Sub-returns', 'return-subs', isNew ? '' : 'Add sub-return') +
       (isNew ? '<div class="not-yet">To enable this content, save the record.</div>'
@@ -507,11 +514,23 @@
       header(isNew ? 'New sub-return' : subRef(subRecord(s.id)), 'Sub-return') +
       '<section class="card"><h2>Sub-return</h2><div class="stack">' +
       row('Reference', LOCK, value(isNew ? '---' : subRef(subRecord(s.id)))) +
-      row('Return this sub-return is for', LOCK, value(returnRef(r) + ': ' + r.name)) +
+      row('Return this sub-return is for', LOCK, value(r.name)) +
       row('Description', REQ, '<textarea class="text" name="description" rows="4" aria-label="Description">' + esc(s.description) + '</textarea>') +
       row('Priority', REQ, choice('priority', 'Priority', PRIORITIES, s.priority)) +
-      row('Target date', REQ, '<input class="date" type="date" name="target" aria-label="Target date" value="' + esc(s.target) + '">') +
+      dueRows(s) +
       '</div></section>';
+  }
+  // Target date or Deadline description: one or the other. A business rule
+  // makes both required while both are empty, and neither once one is filled.
+  function dueRows(x) {
+    var req = !x.target && !(x.deadline || '').trim() ? REQ : '';
+    return row('Target date', '<span data-due-req>' + req + '</span>', '<input class="date" type="date" name="target" aria-label="Target date" value="' + esc(x.target) + '">') +
+      row('Deadline description', '<span data-due-req>' + req + '</span>', '<input class="line" name="deadline" autocomplete="off" aria-label="Deadline description" value="' + esc(x.deadline || '') + '">');
+  }
+  function dueEmpty() { return !field('target').value && !field('deadline').value.trim(); }
+  function updateDueRequired() {
+    var req = dueEmpty() ? REQ : '';
+    Array.prototype.forEach.call(view.querySelectorAll('[data-due-req]'), function (el) { el.innerHTML = req; });
   }
 
   // An N:N subgrid on the condition. Until the condition is saved it shows
@@ -620,14 +639,14 @@
       // #…/return-new.c1 adds a return to condition c1.
       var r = returnRecord(h.id), parent = r ? null : condition(h.id.slice(4));
       current.record = r ? Object.assign({}, r)
-        : { id: 'r' + (nextId++), condition: parent.id, name: '', description: '', category: '', priority: '', target: '' };
+        : { id: 'r' + (nextId++), condition: parent.id, name: '', description: '', category: '', priority: '', target: '', deadline: '' };
       current.dirty = !r;
       state.grids['return-subs'] = null;
       returnView();
     } else if (h.kind === 'subreturn' && RETURNS && (subRecord(h.id) || returnRecord(h.id.replace(/^new\./, '')))) {
       // #…/subreturn-new.r3 adds a sub-return to return r3.
       var x = subRecord(h.id), ret = x ? null : returnRecord(h.id.slice(4));
-      current.record = x ? Object.assign({}, x) : { id: 's' + (nextId++), ret: ret.id, description: '', priority: '', target: '' };
+      current.record = x ? Object.assign({}, x) : { id: 's' + (nextId++), ret: ret.id, description: '', priority: '', target: '', deadline: '' };
       current.dirty = !x;
       subreturnView();
     } else if (h.kind === 'response' && consultee(h.id)) {
@@ -677,6 +696,9 @@
     return missing.length === 0;
   }
 
+  // Both required while both are empty.
+  function dueRequired() { return dueEmpty() ? [['target', 'Target date'], ['deadline', 'Deadline description']] : []; }
+
   // Returns true once saved.
   function save() {
     if (current.kind === 'task') {
@@ -697,18 +719,18 @@
       return true;
     }
     if (current.kind === 'return') {
-      if (!check([['name', 'Name'], ['description', 'Description'], ['category', 'Category'], ['priority', 'Priority'], ['target', 'Target date']])) return false;
+      if (!check([['name', 'Name'], ['description', 'Description'], ['category', 'Category'], ['priority', 'Priority']].concat(dueRequired()))) return false;
       keepRecordFields();
       var rr = current.record, had = returnRecord(rr.id);
-      rr.name = rr.name.trim(); rr.description = rr.description.trim();
+      rr.name = rr.name.trim(); rr.description = rr.description.trim(); rr.deadline = rr.deadline.trim();
       if (had) Object.assign(had, rr); else state.returns.push(rr);
       return true;
     }
     if (current.kind === 'subreturn') {
-      if (!check([['description', 'Description'], ['priority', 'Priority'], ['target', 'Target date']])) return false;
+      if (!check([['description', 'Description'], ['priority', 'Priority']].concat(dueRequired()))) return false;
       keepRecordFields();
       var sr = current.record, was = subRecord(sr.id);
-      sr.description = sr.description.trim();
+      sr.description = sr.description.trim(); sr.deadline = sr.deadline.trim();
       if (was) Object.assign(was, sr); else state.subreturns.push(sr);
       return true;
     }
@@ -966,7 +988,7 @@
   }
   // Returns version: keep what's typed on a return or sub-return.
   function keepRecordFields() {
-    var names = { 'return': ['name', 'description', 'category', 'priority', 'target'], subreturn: ['description', 'priority', 'target'] }[current.kind];
+    var names = { 'return': ['name', 'description', 'category', 'priority', 'target', 'deadline'], subreturn: ['description', 'priority', 'target', 'deadline'] }[current.kind];
     (names || []).forEach(function (f) { current.record[f] = field(f).value; });
   }
   function keepConditionFields() {
@@ -1038,12 +1060,19 @@
     if (!ev.target.name) return;
     markUnsaved();
     keepTaskFields();
+    var due = ev.target.name === 'target' || ev.target.name === 'deadline';
+    if (due) updateDueRequired();
     if (!byId('error') || byId('error').hidden) return;
-    if (ev.target.value.trim() && ev.target.closest('.fields')) fieldError(ev.target);
+    if (ev.target.value.trim() && ev.target.closest('.fields')) {
+      fieldError(ev.target);
+      // Filling either one clears the required error on both.
+      if (due) { fieldError(field('target')); fieldError(field('deadline')); }
+    }
   });
   view.addEventListener('change', function (ev) {
     if (!ev.target.name) return;
     markUnsaved();
+    if (ev.target.name === 'target' || ev.target.name === 'deadline') updateDueRequired();
     // Business rule: the return's fields show only when a return is needed.
     if (ev.target.name === 'needsReturn') { keepConditionFields(); redraw(); }
   });
@@ -1105,8 +1134,8 @@
         { heading: 'Write the conditions and their returns', steps: [
           'Select <b>Add condition</b>. Enter the <b>Title</b> and <b>Condition wording</b>, then select <b>Save</b>.',
           'If the licence holder must send something under this condition, select <b>Add return</b> under <b>Returns</b>. Enter its <b>Name</b> and <b>Description</b>.',
-          'Fill in <b>Category</b>, <b>Priority</b> and <b>Target date</b>, then select <b>Save</b>. The return gets its reference.',
-          'If the return is due more than once, select <b>Add sub-return</b> under <b>Sub-returns</b>. Describe what is due that time, and fill in its priority and target date and select <b>Save and close</b>. Repeat for each time it is due.',
+          'Fill in <b>Category</b> and <b>Priority</b>. Enter a <b>Target date</b>, or if you can\'t give a date, a <b>Deadline description</b>. Then select <b>Save</b>. The return gets its reference.',
+          'If the return is due more than once, select <b>Add sub-return</b> under <b>Sub-returns</b>. Describe what is due that time, fill in its priority and its target date or deadline description, and select <b>Save and close</b>. Repeat for each time it is due.',
           'Select <b>Save and close</b> on the return. Add any other returns the condition needs, then select <b>Save and close</b> on the condition. Repeat for each condition.'
         ] },
         { heading: 'Link them from each response', steps: [
@@ -1114,7 +1143,7 @@
           'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.'
         ] },
         { heading: 'Finish', steps: [
-          'Check the <b>Returns</b> grid on the task. Each return should have the right category, priority and target date. To change one, open it.',
+          'Check the <b>Returns</b> grid on the task. Each return should have the right category, priority, and target date or deadline description. To change one, open it.',
           'Check the <b>Linked conditions</b> column on the task. A response that needs a condition but shows 0 is not covered yet.',
           'Write the <b>Advisory wording</b>.',
           FINISH[3]
