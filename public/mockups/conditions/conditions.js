@@ -771,7 +771,8 @@
       : current.record[kind];
     var looking = isCondition ? 'Conditions' : isResponse ? 'Consultee responses' : 'Public comments';
     var records = (isCondition
-      ? state.conditions.map(function (c) { return { id: c.id, name: numberOf(c) + ' ' + c.title, detail: c.wording }; })
+      // A lookup lists each record by its name only, as D365 does.
+      ? state.conditions.map(function (c) { return { id: c.id, name: c.title, detail: '' }; })
       : isResponse
       ? data.consultees.filter(function (c) { return responded(c) && flagged(state.flags[c.id]); })
         .map(function (c) { return { id: c.id, name: c.name, detail: state.flags[c.id] + ' · ' + c.type }; })
@@ -808,7 +809,7 @@
           found.map(function (r) {
             var on = picked.indexOf(r.id) > -1;
             return '<button type="button" class="lk-option' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-pick="' + r.id + '">' +
-              '<span class="lk-box-tick' + (on ? ' on' : '') + '" aria-hidden="true">' + TICK + '</span><span class="lk-text">' + esc(r.name) + '<span class="lk-detail"> · ' + esc(r.detail) + '</span></span></button>';
+              '<span class="lk-box-tick' + (on ? ' on' : '') + '" aria-hidden="true">' + TICK + '</span><span class="lk-text">' + esc(r.name) + (r.detail ? '<span class="lk-detail"> · ' + esc(r.detail) + '</span>' : '') + '</span></button>';
           }).join('')
         : '<div class="lk-none">No records found</div>';
       flyout.hidden = false;
