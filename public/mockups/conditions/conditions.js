@@ -398,10 +398,14 @@
   }
   // On a response or comment: the conditions linked to it. Read-only when
   // linking is done from the condition, otherwise an N:N subgrid.
+  // The version with public comments removed uses Greg's wording: "cover" and
+  // "link", as on the task, since "Add" there means writing a new condition.
   function linkedConditions(what) {
-    var title = 'Conditions that address this ' + what;
-    return '<section class="card">' + subgridHead(title, 'linked-conditions', FROM_RECORD ? 'Add existing condition' : '') +
-      '<p class="intro">' + (FROM_RECORD
+    var title = NO_COMMENTS ? 'Conditions that cover this response' : 'Conditions that address this ' + what;
+    return '<section class="card">' + subgridHead(title, 'linked-conditions', NO_COMMENTS ? 'Link existing condition' : FROM_RECORD ? 'Add existing condition' : '') +
+      '<p class="intro">' + (NO_COMMENTS
+        ? 'Link the conditions that cover this response. To write a new condition, go to the Draft conditions and advisories task.'
+        : FROM_RECORD
         ? 'Add the conditions that address this ' + what + '. To write a new condition, go back to the task.'
         : 'To link a condition, open it from the task and add this ' + what + ' there.') + '</p>' +
       gridHtml('linked-conditions', title, ROWS['linked-conditions'](), 'number') + '</section>';
@@ -420,7 +424,7 @@
       (canFlag ? '<section class="card"><h2>Your position</h2><div class="stack">' +
         row('What is your position on this response?', LOCK, value(POSITIONS[c.id], true)) +
         row('Will this response need a condition or an advisory?', REQ, choice('flag', 'Will this response need a condition or an advisory?', FLAGS, state.flags[c.id]) +
-          '<div class="field-hint">You can change this until the decision is issued.</div>') +
+          (NO_COMMENTS ? '' : '<div class="field-hint">You can change this until the decision is issued.</div>')) +
         '</div></section>' + linkedConditions('response') : '');
   }
 
@@ -908,7 +912,7 @@
         ] },
         { heading: 'Write the conditions', steps: WRITE.concat(['Select <b>Save and close</b>. Repeat for each condition.']) },
         { heading: 'Link them from each response', steps: [
-          'Open each response that needs a condition. Under <b>Conditions that address this response</b>, select <b>Add existing condition</b>.',
+          'Open each response that needs a condition. Under <b>Conditions that cover this response</b>, select <b>Link existing condition</b>.',
           'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.'
         ] },
         { heading: 'Finish', steps: [
