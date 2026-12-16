@@ -160,11 +160,11 @@ p { margin: 0; }
 
 /* Draft conditions and advisories mockup ---------------------------------- */
 .date { flex: 0 1 220px; min-width: 160px; height: 32px; font: inherit; color: #323130; background: #f5f5f5; border: 0; border-bottom: 1px solid transparent; border-radius: 2px; padding: 0 12px; }
-.date:focus { outline: none; border-bottom: 2px solid #0078d4; }
+.date:focus { outline: none; }
 .field-hint { flex-basis: 100%; color: #605e5c; font-size: 12px; margin-top: 4px; }
 .fields:has(.field-hint) { flex-wrap: wrap; }
 .line { flex: 1; min-width: 140px; height: 32px; font: inherit; color: #323130; background: #f5f5f5; border: 0; border-bottom: 1px solid transparent; border-radius: 2px; padding: 0 12px; }
-.line:focus { outline: none; border-bottom: 2px solid #0078d4; }
+.line:focus { outline: none; }
 
 /* The OOB view selector on a subgrid: the view's name, with a chevron. */
 .view-picker { font: inherit; font-size: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 2px 4px; margin-left: -4px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }

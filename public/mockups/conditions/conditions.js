@@ -463,7 +463,7 @@
       header(isNew ? 'New condition' : c.title, 'Condition') +
       '<section class="card"><h2>Condition</h2><div class="stack">' +
       row('Number', LOCK, value(isNew ? '---' : numberOf(condition(c.id)))) +
-      row('Title', REQ, '<input class="line" name="title" aria-label="Title" value="' + esc(c.title) + '">') +
+      row('Title', REQ, '<input class="line" name="title" autocomplete="off" aria-label="Title" value="' + esc(c.title) + '">') +
       row('Condition wording', REQ, '<textarea class="text" name="wording" rows="6" aria-label="Condition wording">' + esc(c.wording) + '</textarea>') +
       (RETURNS ? '' : row(RQ, REQ, choice('needsReturn', RQ, ['Yes', 'No'], c.needsReturn))) +
       (!RETURNS && c.needsReturn === 'Yes'
@@ -488,7 +488,7 @@
       '<section class="card"><h2>Return</h2><div class="stack">' +
       row('Reference', LOCK, value(isNew ? '---' : returnRef(returnRecord(r.id)))) +
       row('Condition this return is for', LOCK, value('Condition ' + numberOf(c) + ': ' + c.title)) +
-      row('Name', REQ, '<input class="line" name="name" aria-label="Name" value="' + esc(r.name) + '">') +
+      row('Name', REQ, '<input class="line" name="name" autocomplete="off" aria-label="Name" value="' + esc(r.name) + '">') +
       row('Description', REQ, '<textarea class="text" name="description" rows="4" aria-label="Description">' + esc(r.description) + '</textarea>') +
       row('Category', REQ, choice('category', 'Category', CATEGORIES, r.category)) +
       row('Priority', REQ, choice('priority', 'Priority', PRIORITIES, r.priority)) +
