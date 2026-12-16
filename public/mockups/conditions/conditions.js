@@ -62,9 +62,10 @@
     'bude-mmo': 'We agree. We will add conditions to keep the slipway clear, with a marshal when plant is moving, and to check that no concrete or steel is left on the beach when the works are finished.',
     'bude-mca': 'We agree with telling the UK Hydrographic Office and issuing a local notice to mariners, and will add these. We do not think a lit marker is needed at this height and have contacted the Maritime and Coastguard Agency to discuss it.',
     'bude-ifca': 'No objection. We will add an advisory to keep the slipway clear when the crab and lobster boats are launching or landing, and to put up a notice for bait diggers.',
-    'bude-he': 'No objection and no further comments. Nothing in the response needs a condition or an advisory.'
+    'bude-he': 'No objection and no further comments. Nothing in the response needs a condition or an advisory.',
+    'bude-cornwall': 'No objection. Planning permission for the site compound is for Cornwall Council to decide, not something the marine licence covers. The applicant will need to contact their planning team before work starts.'
   };
-  var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory', 'bude-he': 'None' };
+  var START_FLAGS = { 'bude-ea': 'Condition', 'bude-mmo': 'Condition', 'bude-mca': 'Condition and advisory', 'bude-ifca': 'Advisory', 'bude-he': 'None', 'bude-cornwall': 'None' };
   // Only on the version with public comments removed: a response that needs
   // neither a condition nor an advisory, to show how one looks in the grid.
   var EXTRA_CONSULTEE = {
@@ -236,7 +237,10 @@
   function condition(id) { return state.conditions.filter(function (c) { return c.id === id; })[0]; }
   // Conditions are numbered automatically, in the order they were added.
   function numberOf(c) { return state.conditions.indexOf(c) + 1; }
-  function responded(c) { return c.status !== 'No response needed'; }
+  // Responded if the data has a response. The consultation has closed, so a
+  // consultee asked for advice who hasn't responded (Natural England) never will.
+  function responded(c) { return Boolean(c.response); }
+  function statusOf(c) { return responded(c) ? 'Responded' : c.status || 'Did not respond'; }
   function flagged(flag) { return !!flag && flag !== 'None'; }
   // How many conditions are linked to a response or comment.
   // Returns version. Returns are numbered R1, R2… in condition order, then
@@ -264,11 +268,11 @@
 
   var ROWS = {
     // With public comments removed, the view is filtered to consultees who
-    // have responded: a notification with no response can't need a condition.
+    // have responded: a consultee with no response can't need a condition.
     responses: function () {
       return data.consultees.filter(function (c) { return !NO_COMMENTS || responded(c); }).map(function (c) {
         return {
-          id: c.id, name: c.name, status: responded(c) ? 'Responded' : c.status,
+          id: c.id, name: c.name, status: statusOf(c),
           flag: responded(c) ? state.flags[c.id] || '---' : '---', count: linkCount('responses', c.id), position: POSITIONS[c.id] || '---'
         };
       });
@@ -538,7 +542,7 @@
     view.innerHTML = errorBar() + commands() + header(c.name, 'Consultee response') +
       '<section class="card"><h2>Response</h2><div class="stack">' +
       row('Consultation type', LOCK, value(c.type)) +
-      row('Response status', LOCK, value(canFlag ? 'Responded' : c.status)) +
+      row('Response status', LOCK, value(statusOf(c))) +
       (canFlag ? row('Responded by', LOCK, value(c.by)) + row('Date responded', LOCK, value(show(c.received))) + row('Response', LOCK, value(c.response.join('\n\n'), true)) : '') +
       '</div></section>' +
       (canFlag ? '<section class="card"><h2>Your position</h2><div class="stack">' +
