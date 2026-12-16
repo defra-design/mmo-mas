@@ -1119,6 +1119,22 @@
           'Write the <b>Advisory wording</b>.',
           FINISH[3]
         ] }
+      ],
+      // Background for testers and the team, after the numbered steps.
+      notes: [
+        { heading: 'Responses in this mockup', intro: 'The responses cover every answer to <b>Will this response need a condition or an advisory?</b>', items: [
+          '<b>Condition</b>: Environment Agency, and Hayle Marine Management Organisation Coastal Office.',
+          '<b>Advisory</b>: Cornwall Inshore Fisheries and Conservation Authority.',
+          '<b>Condition and advisory</b>: Maritime and Coastguard Agency.',
+          '<b>None</b>: Historic England, which was asked for advice, and Cornwall Council, which was only told about the application but responded anyway.',
+          'Natural England was asked for advice and did not respond. It is not in the grid, because only a response can need a condition.'
+        ] },
+        { heading: 'Rules for completing the task', intro: 'These run when you mark the task as complete. They are agreed but not built in this mockup.', items: [
+          'Every response that needs a <b>Condition</b>, or a <b>Condition and advisory</b>, must have at least one linked condition.',
+          'If any response needs an <b>Advisory</b>, or a <b>Condition and advisory</b>, the <b>Advisory wording</b> must be filled in.',
+          'A response that needs only an <b>Advisory</b> does not need a linked condition. Advisories go in the Advisory wording, not on the responses.',
+          'A response that needs <b>None</b> needs nothing.'
+        ] }
       ]
     },
     response: {
@@ -1187,6 +1203,9 @@
       var html = '<h3>' + sec.heading + '</h3>' + list(sec.steps, n);
       n += sec.steps.length;
       return html;
+    }).join('') + (h.notes || []).map(function (sec) {
+      return '<h3>' + sec.heading + '</h3>' + (sec.intro ? '<p>' + sec.intro + '</p>' : '') +
+        '<ul>' + sec.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
     }).join('');
     byId('help-close').focus();
   }
