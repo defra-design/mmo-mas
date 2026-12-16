@@ -22,8 +22,15 @@
 //   they can only be used once the condition has been saved.
 // - Advisories: one multiple lines of text field, for the decision letter.
 //
-// Three versions, to compare (picked by ?link=):
-// - From each response, public comments removed (default): Greg's content.
+// Four versions, to compare (picked by ?link=):
+// - From each response, including returns and sub-returns (default): as the
+//   next one, but a return is its own record. A condition has a Returns
+//   subgrid (more than one return each), and a return has a Sub-returns
+//   subgrid for when it is due more than once (R3.1, R3.2), as in the legacy
+//   system. A return has its own name and description, written by the
+//   caseworker; a sub-return has its own description, priority and target
+//   date. The reference is given when the record is saved.
+// - From each response, public comments removed (?link=response): Greg's content.
 //   Public comments are not used to make conditions, so the task and the
 //   conditions only deal with consultee responses. Each response links the
 //   conditions that address it. This is the favoured way: there are only a
@@ -33,16 +40,17 @@
 // - From the condition (?link=condition): N:N subgrids on the condition form,
 //   and a read-only list of conditions on each response and comment.
 //
-// Six scenarios on the bar: each version, at the start of the task or
+// Eight scenarios on the bar: each version, at the start of the task or
 // with conditions written but nothing linked. Views are picked by the hash
 // (#written/condition-c1) so the browser's back button works. Nothing is
 // kept: switching the bar or reloading starts again.
 (function () {
   var CASE_REF = 'MLA/2026/10016';
   var LINK = new URLSearchParams(location.search).get('link');
-  if (LINK !== 'record' && LINK !== 'condition') LINK = 'response';
+  if (LINK !== 'response' && LINK !== 'record' && LINK !== 'condition') LINK = 'returns';
+  var RETURNS = LINK === 'returns';
   var FROM_RECORD = LINK !== 'condition';
-  var NO_COMMENTS = LINK === 'response';
+  var NO_COMMENTS = RETURNS || LINK === 'response';
   var STARTED = '2026-11-02';
   var FLAGS = ['Condition', 'Advisory', 'Condition and advisory', 'None'];
   var CATEGORIES = ['Notification', 'Information', 'Disposal approval - MMO', 'Approval - external consultation'];
@@ -104,9 +112,25 @@
     cond('c5', 'Notice to mariners', 'The licence holder must make sure a local notice to mariners is issued at least 14 days before the licensed activities begin, and must tell the UK Hydrographic Office when the works start and finish.', [], [], 'Yes', { category: 'Notification', priority: 'Very low', target: '2027-02-15' }),
     cond('c6', 'Completion report', 'Within 10 days of completing the licensed activities, the licence holder must confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', [], [], 'Yes', { category: 'Information', priority: 'Low', target: '2027-05-25' })
   ];
+  // Returns version: the returns on the written conditions. Notice to mariners
+  // has two returns, and telling the UK Hydrographic Office is due twice, so
+  // it has two sub-returns.
+  var WRITTEN_RETURNS = [
+    { id: 'r1', condition: 'c1', name: 'Pollution prevention plan', description: 'Submit a pollution prevention plan to the MMO for approval at least 4 weeks before the licensed activities begin.', category: 'Approval - external consultation', priority: 'High', target: '2027-01-11' },
+    { id: 'r2', condition: 'c5', name: 'Local notice to mariners', description: 'Make sure a local notice to mariners is issued at least 14 days before the licensed activities begin.', category: 'Notification', priority: 'Very low', target: '2027-02-15' },
+    { id: 'r3', condition: 'c5', name: 'Tell the UK Hydrographic Office', description: 'Tell the UK Hydrographic Office when the works start and when they finish.', category: 'Notification', priority: 'Very low', target: '2027-03-01' },
+    { id: 'r4', condition: 'c6', name: 'Completion report', description: 'Within 10 days of completing the licensed activities, confirm to the MMO in writing that no concrete, steel or other materials have been left on the beach.', category: 'Information', priority: 'Low', target: '2027-05-25' }
+  ];
+  var WRITTEN_SUBRETURNS = [
+    { id: 's1', ret: 'r3', description: 'Tell the UK Hydrographic Office that the works have started.', priority: 'Very low', target: '2027-03-01' },
+    { id: 's2', ret: 'r3', description: 'Tell the UK Hydrographic Office that the works have finished.', priority: 'Very low', target: '2027-05-14' }
+  ];
   var WRITTEN_ADVISORIES = 'Cornwall Inshore Fisheries and Conservation Authority advises that you keep the slipway clear when crab and lobster boats are launching or landing, and put up a notice to tell bait diggers about the works.\n\nThe Maritime and Coastguard Agency advises that you contact them if the height of the repaired outfall will differ from the height in your application.';
 
-  var SCENARIOS = { 'to-do': { conditions: [], advisories: '' }, written: { conditions: WRITTEN, advisories: WRITTEN_ADVISORIES } };
+  var SCENARIOS = {
+    'to-do': { conditions: [], returns: [], subreturns: [], advisories: '' },
+    written: { conditions: WRITTEN, returns: WRITTEN_RETURNS, subreturns: WRITTEN_SUBRETURNS, advisories: WRITTEN_ADVISORIES }
+  };
 
   // Columns. Choice columns sort A to Z, dates by date.
   var AZ = ['A to Z', 'Z to A'], NUM = ['Smallest to largest', 'Largest to smallest'], DATE = ['Older to Newer', 'Newer to Older'];
@@ -129,15 +153,40 @@
     conditions: [
       { key: 'number', label: 'Number', width: 100, sort: NUM },
       { key: 'name', label: 'Title', width: 280, link: true, sort: AZ },
-      { key: 'responses', label: 'Linked responses', width: NO_COMMENTS ? null : 160, sort: NUM }
-    ].concat(NO_COMMENTS ? [] : [{ key: 'comments', label: 'Linked comments', sort: NUM }]),
+      { key: 'responses', label: 'Linked responses', width: NO_COMMENTS && !RETURNS ? null : 160, sort: NUM }
+    ].concat(NO_COMMENTS ? [] : [{ key: 'comments', label: 'Linked comments', sort: NUM }])
+     .concat(RETURNS ? [{ key: 'returns', label: 'Returns', sort: NUM }] : []),
     // The same Condition table, through a second view filtered to the ones
     // that need a return. Priority sorts in the choice's own order, as D365 does.
-    returns: [
+    // Returns version: the Return table, every return on the case.
+    returns: RETURNS ? [
+      { key: 'reference', label: 'Reference', width: 190, link: true, sort: NUM },
+      { key: 'name', label: 'Name', width: 240, sort: AZ },
+      { key: 'condition', label: 'Condition', width: 220, sort: NUM },
+      { key: 'category', label: 'Category', width: 250, sort: AZ },
+      { key: 'priority', label: 'Priority', width: 120, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
+      { key: 'target', label: 'Target date', width: 130, date: true, sort: DATE },
+      { key: 'subs', label: 'Sub-returns', sort: NUM }
+    ] : [
       { key: 'reference', label: 'Reference', width: 190, link: true, sort: NUM },
       { key: 'name', label: 'Name', width: 260, sort: AZ },
       { key: 'category', label: 'Category', width: 260, sort: AZ },
       { key: 'priority', label: 'Priority', width: 130, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
+      { key: 'target', label: 'Target date', date: true, sort: DATE }
+    ],
+    // On a condition: its returns. On a return: its sub-returns.
+    'cond-returns': [
+      { key: 'reference', label: 'Reference', width: 190, link: true, sort: NUM },
+      { key: 'name', label: 'Name', width: 240, sort: AZ },
+      { key: 'category', label: 'Category', width: 250, sort: AZ },
+      { key: 'priority', label: 'Priority', width: 120, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
+      { key: 'target', label: 'Target date', width: 130, date: true, sort: DATE },
+      { key: 'subs', label: 'Sub-returns', sort: NUM }
+    ],
+    'return-subs': [
+      { key: 'reference', label: 'Reference', width: 220, link: true, sort: NUM },
+      { key: 'description', label: 'Description', width: 360, sort: AZ },
+      { key: 'priority', label: 'Priority', width: 160, sort: ['Very low to very high', 'Very high to very low'], sortBy: 'priorityRank' },
       { key: 'target', label: 'Target date', date: true, sort: DATE }
     ],
     'cond-responses': [
@@ -190,6 +239,27 @@
   function responded(c) { return c.status !== 'No response needed'; }
   function flagged(flag) { return !!flag && flag !== 'None'; }
   // How many conditions are linked to a response or comment.
+  // Returns version. Returns are numbered R1, R2… in condition order, then
+  // in the order they were added; sub-returns R3.1, R3.2… within their return.
+  function returnRecord(id) { return state.returns.filter(function (r) { return r.id === id; })[0]; }
+  function subRecord(id) { return state.subreturns.filter(function (s) { return s.id === id; })[0]; }
+  function orderedReturns() {
+    return state.conditions.reduce(function (all, c) {
+      return all.concat(state.returns.filter(function (r) { return r.condition === c.id; }));
+    }, []);
+  }
+  function returnNumber(r) { return orderedReturns().indexOf(r) + 1; }
+  function subsOf(retId) { return state.subreturns.filter(function (s) { return s.ret === retId; }); }
+  function returnRef(r) { return CASE_REF + ' R' + returnNumber(r); }
+  function subRef(s) { return returnRef(returnRecord(s.ret)) + '.' + (subsOf(s.ret).indexOf(s) + 1); }
+  function rank(priority) { return priority ? PRIORITIES.indexOf(priority) : 99; }
+  function returnRow(r) {
+    var c = condition(r.condition);
+    return {
+      id: r.id, reference: returnRef(r), name: r.name, condition: 'Condition ' + numberOf(c) + ': ' + c.title, category: r.category || '---',
+      priority: r.priority || '---', priorityRank: rank(r.priority), target: r.target, subs: subsOf(r.id).length
+    };
+  }
   function linkCount(kind, id) { return state.conditions.filter(function (k) { return k[kind].indexOf(id) > -1; }).length; }
 
   var ROWS = {
@@ -215,7 +285,8 @@
     conditions: function () {
       return state.conditions.map(function (c) {
         return {
-          id: c.id, number: numberOf(c), name: c.title, responses: c.responses.length, comments: c.comments.length
+          id: c.id, number: numberOf(c), name: c.title, responses: c.responses.length, comments: c.comments.length,
+          returns: RETURNS ? state.returns.filter(function (r) { return r.condition === c.id; }).length : 0
         };
       });
     },
@@ -223,11 +294,20 @@
     // condition order. Its name and description are the condition's title and
     // wording, so there is nothing to fill in here.
     returns: function () {
+      if (RETURNS) return orderedReturns().map(returnRow);
       return state.conditions.filter(function (c) { return c.needsReturn === 'Yes'; }).map(function (c, i) {
         return {
           id: c.id, reference: CASE_REF + ' R' + (i + 1), name: c.title, category: c.ret.category || '---',
           priority: c.ret.priority || '---', priorityRank: c.ret.priority ? PRIORITIES.indexOf(c.ret.priority) : 99, target: c.ret.target
         };
+      });
+    },
+    'cond-returns': function () {
+      return orderedReturns().filter(function (r) { return r.condition === current.record.id; }).map(returnRow);
+    },
+    'return-subs': function () {
+      return subsOf(current.record.id).map(function (s) {
+        return { id: s.id, name: subRef(s), reference: subRef(s), description: s.description || '---', priority: s.priority || '---', priorityRank: rank(s.priority), target: s.target };
       });
     },
     'cond-responses': function () {
@@ -251,7 +331,7 @@
   // row to select it, the primary column's link or a double-click opens the
   // record, header sort menu, a tooltip on cut-off cells, the empty state and
   // a Rows / Selected footer.
-  var SELECTABLE = { conditions: true, 'cond-responses': true, 'cond-comments': true, 'linked-conditions': FROM_RECORD };
+  var SELECTABLE = { conditions: true, 'cond-returns': true, 'return-subs': true, 'cond-responses': true, 'cond-comments': true, 'linked-conditions': FROM_RECORD };
 
   function gridState(id, sortKey) {
     if (!state.grids[id]) state.grids[id] = { sort: { key: sortKey, dir: 1 }, selected: [] };
@@ -300,8 +380,8 @@
   function subgridHead(title, id, create) {
     var selected = (state.grids[id] || { selected: [] }).selected.length;
     var cmds = '';
-    if (id === 'conditions') {
-      cmds = selected ? (selected === 1 ? cmd('edit', EDIT, 'Edit') : '') + cmd('remove', BIN, 'Remove') : cmd('add', PLUS, create);
+    if (id === 'conditions' || id === 'cond-returns' || id === 'return-subs') {
+      cmds = selected ? (selected === 1 ? cmd('edit', EDIT, 'Edit') : '') + cmd('remove', BIN, 'Remove') : create ? cmd('add', PLUS, create) : '';
     } else if (create) {
       cmds = selected ? cmd('unlink', BIN, 'Remove') : cmd('link', PLUS, create);
     }
@@ -357,7 +437,9 @@
           (FROM_RECORD ? 'Then link it from each response and comment it addresses.' : 'Select Save on the condition, then add the responses and comments it addresses.')) + '</p>' +
       gridHtml('conditions', 'Conditions', ROWS.conditions(), 'number') + '</section>' +
       '<section class="card">' + subgridHead('Returns', 'returns') +
-      '<p class="intro">Every condition that needs a return is listed here. To change a return\'s category, priority or target date, open its condition.</p>' +
+      '<p class="intro">' + (RETURNS
+        ? 'Every return on the conditions is listed here. To add a return, open its condition. To change a return or its sub-returns, open it.'
+        : 'Every condition that needs a return is listed here. To change a return\'s category, priority or target date, open its condition.') + '</p>' +
       gridHtml('returns', 'Returns', ROWS.returns(), 'reference') + '</section>' +
       '<section class="card"><h2>Advisories</h2><div class="stack">' +
       (NO_COMMENTS
@@ -373,23 +455,61 @@
   // return's fields and makes them required.
   function conditionView() {
     var c = current.record, isNew = !condition(c.id), RQ = 'Does the licence holder need to send a return for this condition?';
-    view.innerHTML = errorBar() + commands(!FROM_RECORD) +
+    view.innerHTML = errorBar() + commands(!FROM_RECORD || RETURNS) +
       header(isNew ? 'New condition' : c.title, 'Condition') +
       '<section class="card"><h2>Condition</h2><div class="stack">' +
       row('Number', LOCK, value(isNew ? '---' : numberOf(condition(c.id)))) +
       row('Title', REQ, '<input class="line" name="title" aria-label="Title" value="' + esc(c.title) + '">') +
       row('Condition wording', REQ, '<textarea class="text" name="wording" rows="6" aria-label="Condition wording">' + esc(c.wording) + '</textarea>') +
-      row(RQ, REQ, choice('needsReturn', RQ, ['Yes', 'No'], c.needsReturn)) +
-      (c.needsReturn === 'Yes'
+      (RETURNS ? '' : row(RQ, REQ, choice('needsReturn', RQ, ['Yes', 'No'], c.needsReturn))) +
+      (!RETURNS && c.needsReturn === 'Yes'
         ? row('Return category', REQ, choice('category', 'Return category', CATEGORIES, c.ret.category)) +
           row('Return priority', REQ, choice('priority', 'Return priority', PRIORITIES, c.ret.priority)) +
           row('Return target date', REQ, '<input class="date" type="date" name="target" aria-label="Return target date" value="' + esc(c.ret.target) + '">')
         : '') +
       '</div></section>' +
+      (RETURNS ? '<section class="card">' + subgridHead('Returns', 'cond-returns', isNew ? '' : 'Add return') +
+        (isNew ? '<div class="not-yet">To enable this content, save the record.</div>'
+          : '<p class="intro">Add a return for each thing the licence holder must send to the MMO under this condition.</p>' +
+            gridHtml('cond-returns', 'Returns', ROWS['cond-returns'](), 'reference')) + '</section>' : '') +
       (FROM_RECORD ? '' :
         linkSection('Consultee responses this condition addresses', 'cond-responses', 'Add response', 'name', isNew) +
         linkSection('Public comments this condition addresses', 'cond-comments', 'Add comment', 'received', isNew));
   }
+  // Returns version: a Return record's main form.
+  function returnView() {
+    var r = current.record, isNew = !returnRecord(r.id), c = condition(r.condition);
+    view.innerHTML = errorBar() + commands(true) +
+      header(isNew ? 'New return' : returnRef(returnRecord(r.id)), 'Return') +
+      '<section class="card"><h2>Return</h2><div class="stack">' +
+      row('Reference', LOCK, value(isNew ? '---' : returnRef(returnRecord(r.id)))) +
+      row('Condition this return is for', LOCK, value('Condition ' + numberOf(c) + ': ' + c.title)) +
+      row('Name', REQ, '<input class="line" name="name" aria-label="Name" value="' + esc(r.name) + '">') +
+      row('Description', REQ, '<textarea class="text" name="description" rows="4" aria-label="Description">' + esc(r.description) + '</textarea>') +
+      row('Category', REQ, choice('category', 'Category', CATEGORIES, r.category)) +
+      row('Priority', REQ, choice('priority', 'Priority', PRIORITIES, r.priority)) +
+      row('Target date', REQ, '<input class="date" type="date" name="target" aria-label="Target date" value="' + esc(r.target) + '">') +
+      '</div></section>' +
+      '<section class="card">' + subgridHead('Sub-returns', 'return-subs', isNew ? '' : 'Add sub-return') +
+      (isNew ? '<div class="not-yet">To enable this content, save the record.</div>'
+        : '<p class="intro">If the return is due more than once, add a sub-return for each time it is due, saying what is due that time.</p>' +
+          gridHtml('return-subs', 'Sub-returns', ROWS['return-subs'](), 'reference')) + '</section>';
+  }
+  // A Sub-return record's main form: what is due this time, its priority and
+  // its target date.
+  function subreturnView() {
+    var s = current.record, isNew = !subRecord(s.id), r = returnRecord(s.ret);
+    view.innerHTML = errorBar() + commands() +
+      header(isNew ? 'New sub-return' : subRef(subRecord(s.id)), 'Sub-return') +
+      '<section class="card"><h2>Sub-return</h2><div class="stack">' +
+      row('Reference', LOCK, value(isNew ? '---' : subRef(subRecord(s.id)))) +
+      row('Return this sub-return is for', LOCK, value(returnRef(r) + ': ' + r.name)) +
+      row('Description', REQ, '<textarea class="text" name="description" rows="4" aria-label="Description">' + esc(s.description) + '</textarea>') +
+      row('Priority', REQ, choice('priority', 'Priority', PRIORITIES, s.priority)) +
+      row('Target date', REQ, '<input class="date" type="date" name="target" aria-label="Target date" value="' + esc(s.target) + '">') +
+      '</div></section>';
+  }
+
   // An N:N subgrid on the condition. Until the condition is saved it shows
   // D365's message instead.
   function linkSection(title, id, create, sortKey, isNew) {
@@ -451,7 +571,7 @@
   function parseHash() {
     var parts = location.hash.slice(1).split('/');
     var scenario = SCENARIOS[parts[0]] ? parts[0] : 'to-do';
-    var m = /^(condition|response|comment)-(.+)$/.exec(parts[1] || '');
+    var m = /^(condition|response|comment|return|subreturn)-(.+)$/.exec(parts[1] || '');
     return { scenario: scenario, kind: m ? m[1] : 'task', id: m ? m[2] : null };
   }
   function go(hash) { location.hash = hash; }
@@ -466,6 +586,8 @@
       commentFlags: Object.assign({}, START_COMMENT_FLAGS),
       commentView: 'flagged',
       conditions: s.conditions.map(function (c) { return Object.assign({}, c, { responses: c.responses.slice(), comments: c.comments.slice(), ret: Object.assign({}, c.ret) }); }),
+      returns: s.returns.map(function (r) { return Object.assign({}, r); }),
+      subreturns: s.subreturns.map(function (x) { return Object.assign({}, x); }),
       advisories: s.advisories,
       complete: false
     };
@@ -488,8 +610,22 @@
       current.dirty = !c;
       // Links are saved straight away (OOB associate), so they belong to the record.
       if (c) { current.record.responses = c.responses; current.record.comments = c.comments; }
-      state.grids['cond-responses'] = null; state.grids['cond-comments'] = null;
+      state.grids['cond-responses'] = null; state.grids['cond-comments'] = null; state.grids['cond-returns'] = null;
       conditionView();
+    } else if (h.kind === 'return' && RETURNS && (returnRecord(h.id) || condition(h.id.replace(/^new\./, '')))) {
+      // #…/return-new.c1 adds a return to condition c1.
+      var r = returnRecord(h.id), parent = r ? null : condition(h.id.slice(4));
+      current.record = r ? Object.assign({}, r)
+        : { id: 'r' + (nextId++), condition: parent.id, name: '', description: '', category: '', priority: '', target: '' };
+      current.dirty = !r;
+      state.grids['return-subs'] = null;
+      returnView();
+    } else if (h.kind === 'subreturn' && RETURNS && (subRecord(h.id) || returnRecord(h.id.replace(/^new\./, '')))) {
+      // #…/subreturn-new.r3 adds a sub-return to return r3.
+      var x = subRecord(h.id), ret = x ? null : returnRecord(h.id.slice(4));
+      current.record = x ? Object.assign({}, x) : { id: 's' + (nextId++), ret: ret.id, description: '', priority: '', target: '' };
+      current.dirty = !x;
+      subreturnView();
     } else if (h.kind === 'response' && consultee(h.id)) {
       state.grids['linked-conditions'] = null;
       responseView();
@@ -505,7 +641,7 @@
   }
   function redraw() {
     var y = window.scrollY;
-    ({ task: taskView, condition: conditionView, response: responseView, comment: commentView })[current.kind]();
+    ({ task: taskView, condition: conditionView, 'return': returnView, subreturn: subreturnView, response: responseView, comment: commentView })[current.kind]();
     window.scrollTo(0, y);
   }
 
@@ -545,7 +681,7 @@
       return true;
     }
     if (current.kind === 'condition') {
-      var required = [['title', 'Title'], ['wording', 'Condition wording'], ['needsReturn', 'Return needed']];
+      var required = [['title', 'Title'], ['wording', 'Condition wording']].concat(RETURNS ? [] : [['needsReturn', 'Return needed']]);
       if (field('category')) required = required.concat([['category', 'Return category'], ['priority', 'Return priority'], ['target', 'Return target date']]);
       if (!check(required)) return false;
       keepConditionFields();
@@ -554,6 +690,22 @@
       r.wording = r.wording.trim();
       if (r.needsReturn !== 'Yes') r.ret = { category: '', priority: '', target: '' };
       if (existing) Object.assign(existing, r); else state.conditions.push(r);
+      return true;
+    }
+    if (current.kind === 'return') {
+      if (!check([['name', 'Name'], ['description', 'Description'], ['category', 'Category'], ['priority', 'Priority'], ['target', 'Target date']])) return false;
+      keepRecordFields();
+      var rr = current.record, had = returnRecord(rr.id);
+      rr.name = rr.name.trim(); rr.description = rr.description.trim();
+      if (had) Object.assign(had, rr); else state.returns.push(rr);
+      return true;
+    }
+    if (current.kind === 'subreturn') {
+      if (!check([['description', 'Description'], ['priority', 'Priority'], ['target', 'Target date']])) return false;
+      keepRecordFields();
+      var sr = current.record, was = subRecord(sr.id);
+      sr.description = sr.description.trim();
+      if (was) Object.assign(was, sr); else state.subreturns.push(sr);
       return true;
     }
     if (current.kind === 'comment') {
@@ -687,6 +839,11 @@
   }
   overlay.addEventListener('click', function (ev) { if (ev.target.closest('[data-close]')) closeOverlay(); });
 
+  // Removing a return removes its sub-returns (OOB cascade delete).
+  function removeReturns(ids) {
+    state.returns = state.returns.filter(function (r) { return ids.indexOf(r.id) === -1; });
+    state.subreturns = state.subreturns.filter(function (s) { return ids.indexOf(s.ret) === -1; });
+  }
   function runCommand(name, gridId) {
     var grid = state.grids[gridId] || { selected: [] };
     var sel = grid.selected;
@@ -696,9 +853,33 @@
       if (name === 'remove') {
         var n = sel.length;
         return confirmDialog(n === 1 ? 'Remove this condition?' : 'Remove ' + n + ' conditions?',
-          'The conditions after ' + (n === 1 ? 'it' : 'them') + ' will be renumbered.',
-          function () { state.conditions = state.conditions.filter(function (c) { return sel.indexOf(c.id) === -1; }); grid.selected = []; });
+          'The conditions after ' + (n === 1 ? 'it' : 'them') + ' will be renumbered.' + (RETURNS ? ' ' + (n === 1 ? 'Its' : 'Their') + ' returns and sub-returns will be removed too.' : ''),
+          function () {
+            state.conditions = state.conditions.filter(function (c) { return sel.indexOf(c.id) === -1; });
+            removeReturns(state.returns.filter(function (r) { return sel.indexOf(r.condition) > -1; }).map(function (r) { return r.id; }));
+            grid.selected = [];
+          });
       }
+    }
+    if (gridId === 'cond-returns') {
+      if (name === 'add') return go(scenarioName + '/return-new.' + current.record.id);
+      if (name === 'edit') return openRow(gridId, sel[0]);
+      if (name === 'remove') {
+        return confirmDialog(sel.length === 1 ? 'Remove this return?' : 'Remove ' + sel.length + ' returns?',
+          'Its sub-returns will be removed too, and the returns after it will be renumbered.',
+          function () { removeReturns(sel); grid.selected = []; });
+      }
+      return;
+    }
+    if (gridId === 'return-subs') {
+      if (name === 'add') return go(scenarioName + '/subreturn-new.' + current.record.id);
+      if (name === 'edit') return openRow(gridId, sel[0]);
+      if (name === 'remove') {
+        return confirmDialog(sel.length === 1 ? 'Remove this sub-return?' : 'Remove ' + sel.length + ' sub-returns?',
+          'The sub-returns after it will be renumbered.',
+          function () { state.subreturns = state.subreturns.filter(function (s) { return sel.indexOf(s.id) === -1; }); grid.selected = []; });
+      }
+      return;
     }
     if (gridId === 'linked-conditions') {
       var from = current.kind === 'response' ? 'responses' : 'comments';
@@ -729,7 +910,8 @@
 
   function openRow(gridId, id) {
     var hash = {
-      responses: '/response-', comments: '/comment-', conditions: '/condition-', returns: '/condition-',
+      responses: '/response-', comments: '/comment-', conditions: '/condition-', returns: RETURNS ? '/return-' : '/condition-',
+      'cond-returns': '/return-', 'return-subs': '/subreturn-',
       'cond-responses': '/response-', 'cond-comments': '/comment-', 'linked-conditions': '/condition-'
     }[gridId];
     go(scenarioName + hash + id);
@@ -778,9 +960,15 @@
     state.advisories = field('advisories').value;
     state.complete = field('complete').checked;
   }
+  // Returns version: keep what's typed on a return or sub-return.
+  function keepRecordFields() {
+    var names = { 'return': ['name', 'description', 'category', 'priority', 'target'], subreturn: ['description', 'priority', 'target'] }[current.kind];
+    (names || []).forEach(function (f) { current.record[f] = field(f).value; });
+  }
   function keepConditionFields() {
+    keepRecordFields();
     if (current.kind !== 'condition') return;
-    ['title', 'wording', 'needsReturn'].forEach(function (f) { current.record[f] = field(f).value; });
+    ['title', 'wording', 'needsReturn'].forEach(function (f) { if (field(f)) current.record[f] = field(f).value; });
     if (field('category')) current.record.ret = { category: field('category').value, priority: field('priority').value, target: field('target').value };
   }
 
@@ -789,10 +977,10 @@
     if (t.closest('[data-back]')) return leave();
     if (t.closest('[data-save]')) { if (save()) leave(); return; }
     if (t.closest('[data-save-only]')) {
-      // Save keeps the condition open. A new one gets its number, and its
-      // subgrids can now be used.
+      // Save keeps the condition or return open. A new one gets its number,
+      // and its subgrids can now be used.
       if (save()) {
-        history.replaceState(null, '', '#' + scenarioName + '/condition-' + current.record.id);
+        history.replaceState(null, '', '#' + scenarioName + '/' + current.kind + '-' + current.record.id);
         route();
       }
       return;
@@ -881,7 +1069,7 @@
   bar.addEventListener('change', function (ev) {
     // Values are "version/scenario". Switching version reloads the page.
     var parts = bar.querySelector('[name="scenario"]:checked').value.split('/'), scenario = parts[1];
-    if (parts[0] !== LINK) { location.href = location.pathname + (parts[0] === 'response' ? '' : '?link=' + parts[0]) + '#' + scenario; return; }
+    if (parts[0] !== LINK) { location.href = location.pathname + (parts[0] === 'returns' ? '' : '?link=' + parts[0]) + '#' + scenario; return; }
     reset(scenario);
     if (location.hash === '#' + scenario) route(); else go(scenario);
   });
@@ -903,6 +1091,32 @@
   ];
   // Each way's steps, in sections.
   var HELP = {
+    returns: {
+      title: 'Linking from each response, with returns',
+      sections: [
+        { heading: 'Read the responses', steps: [
+          'Read the <b>Consultee responses</b>.',
+          'If a response needs a different flag, open it, change <b>Will this response need a condition or an advisory?</b> and select <b>Save and close</b>.'
+        ] },
+        { heading: 'Write the conditions and their returns', steps: [
+          'Select <b>Add condition</b>. Enter the <b>Title</b> and <b>Condition wording</b>, then select <b>Save</b>.',
+          'If the licence holder must send something under this condition, select <b>Add return</b> under <b>Returns</b>. Enter its <b>Name</b> and <b>Description</b>.',
+          'Fill in <b>Category</b>, <b>Priority</b> and <b>Target date</b>, then select <b>Save</b>. The return gets its reference.',
+          'If the return is due more than once, select <b>Add sub-return</b> under <b>Sub-returns</b>. Describe what is due that time, and fill in its priority and target date and select <b>Save and close</b>. Repeat for each time it is due.',
+          'Select <b>Save and close</b> on the return. Add any other returns the condition needs, then select <b>Save and close</b> on the condition. Repeat for each condition.'
+        ] },
+        { heading: 'Link them from each response', steps: [
+          'Open each response that needs a condition. Under <b>Conditions that cover this response</b>, select <b>Link existing condition</b>.',
+          'Select the field to open the list, tick the conditions that cover the response, then select <b>Add</b>. Select <b>Save and close</b>.'
+        ] },
+        { heading: 'Finish', steps: [
+          'Check the <b>Returns</b> grid on the task. Each return should have the right category, priority and target date. To change one, open it.',
+          'Check the <b>Linked conditions</b> column on the task. A response that needs a condition but shows 0 is not covered yet.',
+          'Write the <b>Advisory wording</b>.',
+          FINISH[3]
+        ] }
+      ]
+    },
     response: {
       title: 'Linking from each response',
       sections: [

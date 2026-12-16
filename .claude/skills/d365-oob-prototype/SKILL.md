@@ -44,6 +44,7 @@ Every task form follows these rules. They mirror how a real D365 form behaves, s
   - the **Save and close** command, which just returns to the Case summary without changing any status.
 - **Live tasks.** The applicant's data carries a padlock (the same `FieldLock`) because the caseworker cannot edit it. Caseworker outcome fields have no padlock.
 - **Text fields.** All single-line and multi-line text fields have the grey background (`colorNeutralBackground3`) and no border, including on focus, as in the existing tasks. Use `TaskTextarea` for multi-line text rather than a new Textarea.
+- **No hint text under fields.** Don't add help or hint text under a text box, choice or date field (in React or in static mockups) unless the user asks for it. Our D365 instance doesn't support it out of the box and it isn't used anywhere else, so it keeps having to be removed. Use the field label, the section's description or the task's help instead. Existing `TaskHint` uses can stay.
 - **Accordion help text.** Guidance under a field uses `TaskHint`. Open, it is an info icon with the guidance always visible. Pass `title` to collapse it behind a "Help with ..." accordion instead: link-coloured text, start-position chevron, no icon, and the open panel sits flush beneath it (the GOV.UK details pattern drawn in Fluent). Closed, it uses a small bottom gap; open, the full gap. In real D365 this is injected HTML in a web resource, not a native control.
 
 ## Grid and subgrid conventions
