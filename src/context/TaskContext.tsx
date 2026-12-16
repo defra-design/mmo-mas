@@ -515,11 +515,7 @@ export function TaskProvider({ children }: PropsWithChildren) {
       const c = prev.cases[caseId] ?? seed;
       const today = isoDate(new Date());
       const summary = stage === 'summarise' ? seed.consultationSummaryForm : {
-        ...budeConsultationSummary(today, {
-          consultations: prev.consultations,
-          consultationExtensions: prev.consultationExtensions,
-          prepForConsulteeMeta: c.prepForConsulteeMeta,
-        }),
+        ...budeConsultationSummary(today),
         responseReceived: stage === 'responded' ? today : '',
       };
       return {
